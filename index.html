@@ -1,0 +1,3859 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Sổ Viết Tay</title>
+    <meta name="description" content="Ứng dụng ghi chú viết tay thông minh 1 file HTML duy nhất, nét bút đậm nhạt tự nhiên, tự động đưa chữ về dòng và lưu nhiều trang ghi chú." />
+    <meta property="og:title" content="Sổ Viết Tay" />
+    <meta property="og:description" content="Ứng dụng ghi chú viết tay thông minh 1 file HTML duy nhất, nét bút đậm nhạt tự nhiên, tự động đưa chữ về dòng và lưu nhiều trang ghi chú." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      :root {
+        --bg-paper: #fffef8;
+        --bg-bar: #f7f4ec;
+        --bg-surface: #ffffff;
+        --border-subtle: #e5dfd0;
+        --border-strong: #d4cbb8;
+        --ink-primary: #1c1917;
+        --ink-secondary: #57534e;
+        --ink-muted: #8c8478;
+        --accent: #1d4ed8;
+        --accent-soft: #e8effe;
+        --danger: #b91c1c;
+        --danger-soft: #fef2f2;
+        --bar-h: 44px;
+        --shadow-pop: 0 12px 32px rgba(28, 25, 23, 0.14), 0 2px 6px rgba(28, 25, 23, 0.06);
+        --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg-paper);
+        color: var(--ink-primary);
+        font-family: var(--font-ui);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #app-shell {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100dvh;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Ultra-slim top bar so the writing page occupies ~94-95% of viewport */
+      .topbar {
+        position: relative;
+        z-index: 40;
+        height: var(--bar-h);
+        min-height: var(--bar-h);
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 0 10px;
+        background: var(--bg-bar);
+        border-bottom: 1px solid var(--border-subtle);
+        user-select: none;
+      }
+
+      .bar-group {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+      }
+
+      .bar-divider {
+        width: 1px;
+        height: 20px;
+        background: var(--border-subtle);
+        margin: 0 3px;
+        flex-shrink: 0;
+      }
+
+      .tb-btn {
+        appearance: none;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--ink-primary);
+        font-family: var(--font-ui);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1;
+        height: 32px;
+        min-width: 32px;
+        padding: 0 8px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      }
+
+      .tb-btn:hover:not(:disabled) {
+        background: rgba(28, 25, 23, 0.06);
+      }
+
+      .tb-btn:active:not(:disabled) {
+        background: rgba(28, 25, 23, 0.1);
+      }
+
+      .tb-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .tb-btn:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+
+      .tb-btn svg {
+        width: 16px;
+        height: 16px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+      }
+
+      .tb-btn.active {
+        background: var(--accent-soft);
+        border-color: rgba(29, 78, 216, 0.28);
+        color: var(--accent);
+      }
+
+      .tb-btn.primary-mode {
+        background: var(--ink-primary);
+        color: #ffffff;
+        padding: 0 10px;
+      }
+
+      .tb-btn.primary-mode:hover {
+        background: #292524;
+      }
+
+      .tb-btn.primary-mode.pen-on {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .tb-btn.primary-mode.pen-on:hover {
+        background: #1e40af;
+      }
+
+      .tb-pages-trigger {
+        max-width: 220px;
+        padding: 0 9px;
+        border-color: var(--border-subtle);
+        background: var(--bg-surface);
+      }
+
+      .tb-page-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 115px;
+        font-weight: 600;
+      }
+
+      .tb-page-counter {
+        color: var(--ink-muted);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Ink swatches */
+      .ink-swatches {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 0 2px;
+      }
+
+      .ink-swatch {
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        background: transparent;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.12s ease, border-color 0.12s ease;
+      }
+
+      .ink-swatch::before {
+        content: "";
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: var(--swatch-color);
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+      }
+
+      .ink-swatch:hover {
+        transform: scale(1.1);
+      }
+
+      .ink-swatch.active {
+        border-color: var(--ink-primary);
+      }
+
+      .ink-swatch:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      /* Segmented width selector */
+      .seg-group {
+        display: inline-flex;
+        align-items: center;
+        background: rgba(28, 25, 23, 0.05);
+        border: 1px solid var(--border-subtle);
+        border-radius: 7px;
+        padding: 2px;
+        gap: 1px;
+      }
+
+      .seg-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--ink-secondary);
+        font-family: var(--font-ui);
+        font-size: 12px;
+        font-weight: 500;
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 5px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.12s ease, color 0.12s ease;
+      }
+
+      .seg-btn.active {
+        background: var(--bg-surface);
+        color: var(--ink-primary);
+        box-shadow: 0 1px 2px rgba(28, 25, 23, 0.1);
+      }
+
+      .seg-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      /* Main full-bleed writing stage */
+      #paper-stage {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        overflow: hidden;
+        background: var(--bg-paper);
+      }
+
+      #hw-paper-scroll {
+        position: absolute;
+        inset: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        background: var(--bg-paper);
+      }
+
+      #handwriting-page-canvas {
+        display: block;
+        width: 100%;
+      }
+
+      #hw-paper-hint {
+        position: absolute;
+        left: 50%;
+        top: 44%;
+        transform: translate(-50%, -50%);
+        max-width: min(460px, 82vw);
+        text-align: center;
+        color: var(--ink-muted);
+        font-size: 14px;
+        line-height: 1.55;
+        pointer-events: none;
+        user-select: none;
+        transition: opacity 0.2s ease;
+      }
+
+      #hw-paper-hint.hidden {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      #handwriting-capture-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 20;
+        pointer-events: none;
+        touch-action: auto;
+      }
+
+      #handwriting-capture-canvas.active {
+        pointer-events: auto;
+        touch-action: none;
+        cursor: crosshair;
+      }
+
+      #handwriting-fly-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 25;
+        pointer-events: none;
+      }
+
+      /* Unobtrusive live auto-flow micro-bar at bottom center */
+      #handwriting-live-pill {
+        position: absolute;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%) translateY(8px);
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px 8px;
+        border-radius: 10px;
+        background: rgba(28, 25, 23, 0.9);
+        color: #fafaf9;
+        font-size: 12px;
+        box-shadow: 0 8px 24px rgba(28, 25, 23, 0.22);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.16s ease, transform 0.16s ease;
+        overflow: hidden;
+        max-width: calc(100vw - 24px);
+      }
+
+      #handwriting-live-pill.visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+        pointer-events: auto;
+      }
+
+      #hw-live-pill-text {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .hw-live-btn {
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        font-family: var(--font-ui);
+        font-size: 11.5px;
+        font-weight: 500;
+        padding: 4px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .hw-live-btn:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .hw-live-btn.cancel {
+        border-color: transparent;
+        background: transparent;
+        color: #d6d3d1;
+      }
+
+      .hw-live-progress-track {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      #hw-live-progress-bar {
+        width: 0%;
+        height: 100%;
+        background: #60a5fa;
+        transition: width 0.04s linear;
+      }
+
+      /* Compact Settings Popover */
+      .popover-backdrop {
+        position: fixed;
+        top: var(--bar-h);
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        display: none;
+      }
+
+      .popover-backdrop.open {
+        display: block;
+      }
+
+      #settings-popover {
+        position: fixed;
+        top: calc(var(--bar-h) + 6px);
+        right: 10px;
+        z-index: 60;
+        width: min(296px, calc(100vw - 20px));
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        box-shadow: var(--shadow-pop);
+        padding: 12px;
+        display: none;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      #settings-popover.open {
+        display: flex;
+      }
+
+      .pop-section {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .pop-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .pop-label {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ink-secondary);
+      }
+
+      .pop-value {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pop-hr {
+        height: 1px;
+        background: var(--border-subtle);
+        margin: 0;
+        border: none;
+      }
+
+      .pop-slider {
+        width: 100%;
+        accent-color: var(--accent);
+        cursor: pointer;
+        margin: 2px 0;
+      }
+
+      .pop-action-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+
+      .pop-btn {
+        appearance: none;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-bar);
+        color: var(--ink-primary);
+        font-family: var(--font-ui);
+        font-size: 12.5px;
+        font-weight: 500;
+        min-height: 34px;
+        padding: 0 10px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.14s ease, border-color 0.14s ease;
+      }
+
+      .pop-btn:hover {
+        background: #eee9dc;
+      }
+
+      .pop-btn.active {
+        background: var(--accent-soft);
+        border-color: rgba(29, 78, 216, 0.35);
+        color: var(--accent);
+      }
+
+      .pop-btn.danger {
+        color: var(--danger);
+        background: var(--danger-soft);
+        border-color: rgba(185, 28, 28, 0.22);
+      }
+
+      .pop-btn.danger.confirming {
+        background: var(--danger);
+        color: #ffffff;
+        border-color: var(--danger);
+      }
+
+      .mobile-only-pop {
+        display: none;
+      }
+
+      /* Slide-over Saved Pages Drawer */
+      #pages-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 70;
+        background: rgba(28, 25, 23, 0.28);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+
+      #pages-backdrop.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      #pages-drawer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 80;
+        width: min(332px, 88vw);
+        background: var(--bg-bar);
+        border-right: 1px solid var(--border-subtle);
+        box-shadow: 12px 0 36px rgba(28, 25, 23, 0.16);
+        display: flex;
+        flex-direction: column;
+        transform: translateX(-100%);
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      #pages-drawer.open {
+        transform: translateX(0);
+      }
+
+      .drawer-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border-subtle);
+        background: var(--bg-surface);
+      }
+
+      .drawer-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ink-primary);
+      }
+
+      .drawer-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .page-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        padding: 8px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        cursor: pointer;
+        transition: border-color 0.14s ease, box-shadow 0.14s ease;
+      }
+
+      .page-card:hover {
+        border-color: var(--border-strong);
+      }
+
+      .page-card.active {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+
+      .page-thumb {
+        width: 56px;
+        height: 68px;
+        border-radius: 6px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-paper);
+        flex-shrink: 0;
+        display: block;
+      }
+
+      .page-info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .page-name {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--ink-primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .page-meta {
+        font-size: 12px;
+        color: var(--ink-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .page-rename-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .page-rename-input {
+        width: 100%;
+        min-width: 0;
+        height: 28px;
+        padding: 0 7px;
+        border-radius: 6px;
+        border: 1px solid var(--accent);
+        font-family: var(--font-ui);
+        font-size: 13px;
+        color: var(--ink-primary);
+        background: #ffffff;
+      }
+
+      .page-actions {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-top: 2px;
+      }
+
+      .page-act-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--ink-secondary);
+        font-family: var(--font-ui);
+        font-size: 11.5px;
+        padding: 4px 6px;
+        border-radius: 5px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+      }
+
+      .page-act-btn:hover {
+        background: rgba(28, 25, 23, 0.06);
+        color: var(--ink-primary);
+      }
+
+      .page-act-btn.danger:hover,
+      .page-act-btn.danger.confirming {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      .page-act-btn.danger.confirming {
+        font-weight: 600;
+      }
+
+      .drawer-footer {
+        padding: 10px 12px;
+        border-top: 1px solid var(--border-subtle);
+        background: var(--bg-surface);
+        display: flex;
+        gap: 8px;
+      }
+
+      .drawer-cta {
+        appearance: none;
+        flex: 1;
+        height: 40px;
+        border: none;
+        border-radius: 9px;
+        background: var(--ink-primary);
+        color: #ffffff;
+        font-family: var(--font-ui);
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .drawer-cta:hover {
+        background: #292524;
+      }
+
+      /* Toast notification (non-blocking replacement for alert) */
+      #app-toast {
+        position: fixed;
+        top: calc(var(--bar-h) + 10px);
+        left: 50%;
+        transform: translateX(-50%) translateY(-6px);
+        z-index: 95;
+        background: rgba(28, 25, 23, 0.92);
+        color: #ffffff;
+        font-size: 12.5px;
+        padding: 7px 13px;
+        border-radius: 8px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.18s ease, transform 0.18s ease;
+        white-space: nowrap;
+      }
+
+      #app-toast.visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* Responsive tuning: keep writing area maximized & touch targets comfortable on mobile */
+      @media (max-width: 820px) {
+        .hide-md {
+          display: none !important;
+        }
+        .mobile-only-pop {
+          display: flex;
+        }
+      }
+
+      @media (max-width: 560px) {
+        :root {
+          --bar-h: 48px;
+        }
+        .topbar {
+          padding: 0 6px;
+          gap: 4px;
+        }
+        .tb-btn {
+          height: 40px;
+          min-width: 40px;
+          padding: 0 7px;
+        }
+        .tb-pages-trigger {
+          padding: 0 8px;
+          max-width: 140px;
+        }
+        .tb-page-title {
+          max-width: 64px;
+        }
+        .hide-sm {
+          display: none !important;
+        }
+        .ink-swatch {
+          width: 34px;
+          height: 34px;
+        }
+        .ink-swatch::before {
+          width: 20px;
+          height: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body data-pen-mode="write" data-page-count="1" data-active-page-index="1" data-active-page-words="0">
+    <div id="app-shell">
+      <header class="topbar" role="toolbar" aria-label="Thanh công cụ sổ viết tay">
+        <div class="bar-group">
+          <button
+            type="button"
+            id="btn-pages-drawer"
+            class="tb-btn tb-pages-trigger"
+            aria-label="Mở danh sách trang ghi chú"
+            aria-expanded="false"
+            aria-controls="pages-drawer"
+            title="Danh sách các trang ghi chú"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+            <span class="tb-page-title" id="topbar-page-title">Trang 1</span>
+            <span class="tb-page-counter" id="topbar-page-counter" data-testid="page-counter">1/1</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-prev-page"
+            class="tb-btn hide-sm"
+            aria-label="Trang trước"
+            title="Trang trước"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+          </button>
+
+          <button
+            type="button"
+            id="btn-next-page"
+            class="tb-btn hide-sm"
+            aria-label="Trang sau"
+            title="Trang sau"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
+
+          <button
+            type="button"
+            id="btn-new-page"
+            class="tb-btn"
+            aria-label="Tạo trang mới"
+            title="Thêm trang ghi chú mới"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14" />
+              <path d="M5 12h14" />
+            </svg>
+            <span class="hide-md">Trang mới</span>
+          </button>
+        </div>
+
+        <div class="bar-group">
+          <button
+            type="button"
+            id="btn-mode-toggle"
+            class="tb-btn primary-mode pen-on"
+            aria-pressed="true"
+            aria-label="Chế độ viết tay"
+            title="Chuyển giữa Viết tay và Cuộn xem"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 19l7-7 3 3-7 7-3-3z" />
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+              <path d="M2 2l7.586 7.586" />
+            </svg>
+            <span id="mode-toggle-label">Viết</span>
+          </button>
+
+          <div class="bar-divider hide-md" aria-hidden="true"></div>
+
+          <div class="ink-swatches hide-md" id="bar-ink-swatches" role="group" aria-label="Màu mực">
+            <button type="button" class="ink-swatch active" data-hw-color="#1d4ed8" style="--swatch-color:#1d4ed8" aria-label="Mực xanh" title="Mực xanh"></button>
+            <button type="button" class="ink-swatch" data-hw-color="#0f172a" style="--swatch-color:#0f172a" aria-label="Mực đen" title="Mực đen"></button>
+            <button type="button" class="ink-swatch" data-hw-color="#dc2626" style="--swatch-color:#dc2626" aria-label="Mực đỏ" title="Mực đỏ"></button>
+            <button type="button" class="ink-swatch" data-hw-color="#15803d" style="--swatch-color:#15803d" aria-label="Mực xanh lá" title="Mực xanh lá"></button>
+            <button type="button" class="ink-swatch" data-hw-color="#7e22ce" style="--swatch-color:#7e22ce" aria-label="Mực tím" title="Mực tím"></button>
+          </div>
+
+          <div class="seg-group hide-md" role="group" aria-label="Độ dày nét bút">
+            <button type="button" class="seg-btn" data-hw-width="2.4">Mảnh</button>
+            <button type="button" class="seg-btn active" data-hw-width="4.2">Vừa</button>
+            <button type="button" class="seg-btn" data-hw-width="6.4">Đậm</button>
+          </div>
+        </div>
+
+        <div class="bar-group">
+          <button
+            type="button"
+            id="btn-space"
+            class="tb-btn hide-sm"
+            aria-label="Chèn khoảng cách"
+            title="Chèn khoảng trắng (Space)"
+          >
+            <span>Cách</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-newline"
+            class="tb-btn"
+            aria-label="Xuống dòng"
+            title="Xuống dòng mới (Enter hoặc viết \\)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="9 10 4 15 9 20" />
+              <path d="M20 4v7a4 4 0 0 1-4 4H4" />
+            </svg>
+            <span class="hide-md">Dòng</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-undo"
+            class="tb-btn"
+            aria-label="Xóa từ vừa viết"
+            title="Xóa nét / từ cuối (Backspace)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+              <line x1="18" y1="9" x2="12" y2="15" />
+              <line x1="12" y1="9" x2="18" y2="15" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="btn-settings"
+            class="tb-btn"
+            aria-label="Tùy chọn bút và trang"
+            aria-expanded="false"
+            aria-controls="settings-popover"
+            title="Tùy chọn bút, cỡ dòng & xuất file"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+              <circle cx="19" cy="12" r="1.5" fill="currentColor" />
+              <circle cx="5" cy="12" r="1.5" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="paper-stage" aria-label="Trang viết tay">
+        <div id="hw-paper-scroll">
+          <canvas id="handwriting-page-canvas" data-testid="handwriting-page-canvas"></canvas>
+        </div>
+
+        <div id="hw-paper-hint">
+          Viết tay tự do lên bất kỳ vị trí nào trên trang — dừng tay để tự đưa vào dòng, viết <strong>\\</strong> để xuống dòng.
+        </div>
+
+        <canvas
+          id="handwriting-capture-canvas"
+          class="active"
+          data-testid="handwriting-capture-canvas"
+          aria-label="Vùng viết tay tự do"
+        ></canvas>
+
+        <canvas id="handwriting-fly-canvas" data-testid="handwriting-fly-canvas" aria-hidden="true"></canvas>
+
+        <div id="handwriting-live-pill" data-testid="handwriting-live-pill" role="status" aria-live="polite">
+          <span id="hw-live-pill-text">Đang viết...</span>
+          <button type="button" class="hw-live-btn" id="hw-live-commit-btn">↵ Vào dòng</button>
+          <button type="button" class="hw-live-btn cancel" id="hw-live-cancel-btn">Hủy</button>
+          <div class="hw-live-progress-track">
+            <div id="hw-live-progress-bar"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Settings Popover -->
+    <div id="settings-backdrop" class="popover-backdrop" aria-hidden="true"></div>
+    <section id="settings-popover" role="dialog" aria-label="Tùy chọn bút và trang">
+      <div class="pop-section mobile-only-pop">
+        <div class="pop-row">
+          <span class="pop-label">Màu mực</span>
+          <div class="ink-swatches" id="pop-ink-swatches" role="group" aria-label="Chọn màu mực">
+            <button type="button" class="ink-swatch active" data-hw-color="#1d4ed8" style="--swatch-color:#1d4ed8" aria-label="Mực xanh"></button>
+            <button type="button" class="ink-swatch" data-hw-color="#0f172a" style="--swatch-color:#0f172a" aria-label="Mực đen"></button>
+            <button type="button" class="ink-swatch" data-hw-color="#dc2626" style="--swatch-color:#dc2626" aria-label="Mực đỏ"></button>
+            <button type="button" class="ink-swatch" data-hw-color="#15803d" style="--swatch-color:#15803d" aria-label="Mực xanh lá"></button>
+            <button type="button" class="ink-swatch" data-hw-color="#7e22ce" style="--swatch-color:#7e22ce" aria-label="Mực tím"></button>
+          </div>
+        </div>
+
+        <div class="pop-row">
+          <span class="pop-label">Độ dày nét</span>
+          <div class="seg-group" role="group" aria-label="Chọn độ dày nét">
+            <button type="button" class="seg-btn" data-hw-width="2.4">Mảnh</button>
+            <button type="button" class="seg-btn active" data-hw-width="4.2">Vừa</button>
+            <button type="button" class="seg-btn" data-hw-width="6.4">Đậm</button>
+          </div>
+        </div>
+
+        <button type="button" class="pop-btn" id="pop-space-btn">Chèn khoảng cách (Cách)</button>
+        <hr class="pop-hr" />
+      </div>
+
+      <div class="pop-section">
+        <div class="pop-row">
+          <span class="pop-label">Nét bút đậm nhạt</span>
+          <button type="button" class="pop-btn active" id="hw-smart-calligraphy-btn" aria-pressed="true">Đang bật</button>
+        </div>
+
+        <div class="pop-row">
+          <span class="pop-label">Cỡ dòng</span>
+          <div class="bar-group">
+            <button type="button" class="pop-btn" id="btn-line-smaller" aria-label="Thu nhỏ cỡ dòng">A−</button>
+            <span class="pop-value" id="line-height-val" style="min-width:36px;text-align:center">44</span>
+            <button type="button" class="pop-btn" id="btn-line-larger" aria-label="Tăng cỡ dòng">A+</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="pop-row">
+            <label class="pop-label" for="hw-pause-slider">Dừng tay để đưa vào dòng</label>
+            <span class="pop-value" id="hw-pause-value">0,8s</span>
+          </div>
+          <input
+            type="range"
+            id="hw-pause-slider"
+            class="pop-slider"
+            min="200"
+            max="1400"
+            step="200"
+            value="800"
+            aria-label="Thời gian dừng tay tự đưa vào dòng"
+          />
+        </div>
+      </div>
+
+      <hr class="pop-hr" />
+
+      <div class="pop-section">
+        <div class="pop-action-grid">
+          <button type="button" class="pop-btn" id="btn-export-png">Lưu ảnh PNG</button>
+          <button type="button" class="pop-btn" id="btn-export-json">Sao lưu JSON</button>
+          <button type="button" class="pop-btn" id="btn-import-json">Nhập JSON</button>
+          <button type="button" class="pop-btn" id="btn-download-html">Tải file HTML</button>
+        </div>
+        <button type="button" class="pop-btn danger" id="btn-clear-page">Xóa sạch trang này</button>
+      </div>
+    </section>
+
+    <input type="file" id="import-json-input" accept="application/json,.json" class="sr-only" aria-label="Chọn tệp sao lưu JSON" />
+
+    <!-- Slide-Over Saved Pages Drawer -->
+    <div id="pages-backdrop" aria-hidden="true"></div>
+    <aside id="pages-drawer" data-testid="pages-drawer" aria-label="Các trang ghi chú đã lưu" aria-hidden="true">
+      <div class="drawer-header">
+        <h2 class="drawer-title">Các trang ghi chú</h2>
+        <button type="button" class="tb-btn" id="btn-close-drawer" aria-label="Đóng danh sách trang">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-list" id="pages-list" role="list"></div>
+
+      <div class="drawer-footer">
+        <button type="button" class="drawer-cta" id="btn-drawer-new-page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+          </svg>
+          <span>Thêm trang mới</span>
+        </button>
+      </div>
+    </aside>
+
+    <div id="app-toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        const STORAGE_KEY = 'smart_handwriting_notebook_v1';
+
+        function hwClamp(v, lo, hi) {
+          return v < lo ? lo : v > hi ? hi : v;
+        }
+
+        function normalizeHandwritingPauseMs(value) {
+          const num = typeof value === 'string' ? parseFloat(value) : typeof value === 'number' ? value : NaN;
+          if (!Number.isFinite(num)) return 800;
+          const clamped = Math.max(200, Math.min(1400, num));
+          const snapped = Math.round(clamped / 200) * 200;
+          return Math.max(200, Math.min(1400, snapped));
+        }
+
+        function formatHandwritingPauseSeconds(ms) {
+          const normalized = normalizeHandwritingPauseMs(ms);
+          return (normalized / 1000).toFixed(1).replace('.', ',') + 's';
+        }
+
+        function formatShortTime(ts) {
+          try {
+            const d = new Date(ts);
+            const now = new Date();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            if (d.toDateString() === now.toDateString()) {
+              return hh + ':' + mm;
+            }
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mo = String(d.getMonth() + 1).padStart(2, '0');
+            return dd + '/' + mo + ' ' + hh + ':' + mm;
+          } catch (e) {
+            return '';
+          }
+        }
+
+        // =========================================================================
+        // CORE CALLIGRAPHIC HANDWRITING ENGINE (EXTRACTED FROM SOURCE)
+        // =========================================================================
+        function computeCalligraphicStrokePoints(rawPoints, options = {}) {
+          if (!rawPoints || rawPoints.length === 0) return [];
+          const baseWidth = Math.max(1, options.baseWidth ?? 4.0);
+          const smartThickThin = options.smartThickThin !== false;
+          const minRatio = options.minWidthRatio ?? 0.32;
+          const maxRatio = options.maxWidthRatio ?? 1.65;
+          const smoothAlpha = hwClamp(options.smoothing ?? 0.34, 0.08, 0.9);
+
+          const filtered = [rawPoints[0]];
+          for (let i = 1; i < rawPoints.length; i++) {
+            const prev = filtered[filtered.length - 1];
+            const cur = rawPoints[i];
+            const dist = Math.hypot(cur.x - prev.x, cur.y - prev.y);
+            if (dist >= 1.2 || i === rawPoints.length - 1) {
+              filtered.push(cur);
+            }
+          }
+
+          if (filtered.length === 1) {
+            return [{ x: filtered[0].x, y: filtered[0].y, width: baseWidth * (smartThickThin ? 1.15 : 1.0) }];
+          }
+
+          let hasRealPressure = false;
+          for (const pt of filtered) {
+            if (
+              pt.pointerType === 'pen' &&
+              typeof pt.pressure === 'number' &&
+              pt.pressure > 0.01 &&
+              pt.pressure < 0.99 &&
+              Math.abs(pt.pressure - 0.5) > 0.03
+            ) {
+              hasRealPressure = true;
+              break;
+            }
+          }
+
+          const n = filtered.length;
+          const rawWidths = new Array(n).fill(baseWidth);
+
+          if (smartThickThin) {
+            let emaWidth = baseWidth * 0.9;
+            for (let i = 0; i < n; i++) {
+              const pPrev = filtered[Math.max(0, i - 1)];
+              const pNext = filtered[Math.min(n - 1, i + 1)];
+              const dx = pNext.x - pPrev.x;
+              const dy = pNext.y - pPrev.y;
+              const segLen = Math.hypot(dx, dy);
+
+              const pStepPrev = filtered[Math.max(0, i - 1)];
+              const dt = Math.max(1, filtered[i].t - pStepPrev.t);
+              const stepDist = Math.hypot(filtered[i].x - pStepPrev.x, filtered[i].y - pStepPrev.y);
+              const speed = i === 0 ? 0.45 : stepDist / dt;
+
+              let dirFactor = 1.0;
+              if (segLen > 1e-3) {
+                const ux = dx / segLen;
+                const uy = dy / segLen;
+                const nibAlign = uy * 0.96 - ux * 0.28;
+                const tDir = hwClamp((nibAlign + 1) * 0.5, 0, 1);
+                const eased = tDir * tDir * (3 - 2 * tDir);
+                dirFactor = 0.38 + eased * (1.54 - 0.38);
+              }
+
+              const speedNorm = hwClamp((speed - 0.15) / 1.65, 0, 1);
+              const speedFactor = 1.18 - speedNorm * 0.46;
+
+              let targetRatio;
+              if (hasRealPressure && typeof filtered[i].pressure === 'number' && filtered[i].pressure > 0) {
+                const pNorm = hwClamp(filtered[i].pressure, 0.05, 1.0);
+                const pressureFactor = 0.42 + pNorm * 1.18;
+                targetRatio = 0.55 * pressureFactor + 0.30 * dirFactor + 0.15 * speedFactor;
+              } else {
+                targetRatio = 0.70 * dirFactor + 0.30 * speedFactor;
+              }
+
+              const targetWidth = baseWidth * hwClamp(targetRatio, minRatio, maxRatio);
+              emaWidth = i === 0 ? targetWidth : emaWidth + (targetWidth - emaWidth) * smoothAlpha;
+              rawWidths[i] = emaWidth;
+            }
+
+            if (n >= 4) {
+              rawWidths[0] = Math.max(baseWidth * minRatio, rawWidths[0] * 0.72);
+              rawWidths[1] = Math.max(baseWidth * minRatio, rawWidths[1] * 0.88);
+              rawWidths[n - 1] = Math.max(baseWidth * minRatio, rawWidths[n - 1] * 0.65);
+              rawWidths[n - 2] = Math.max(baseWidth * minRatio, rawWidths[n - 2] * 0.86);
+            }
+          }
+
+          const result = [];
+          for (let i = 0; i < n; i++) {
+            if (i === 0 || i === n - 1) {
+              result.push({ x: filtered[i].x, y: filtered[i].y, width: rawWidths[i] });
+            } else {
+              result.push({
+                x: filtered[i - 1].x * 0.2 + filtered[i].x * 0.6 + filtered[i + 1].x * 0.2,
+                y: filtered[i - 1].y * 0.2 + filtered[i].y * 0.6 + filtered[i + 1].y * 0.2,
+                width: rawWidths[i]
+              });
+            }
+          }
+          return result;
+        }
+
+        function buildCalligraphicPolygonOutline(points) {
+          if (!points || points.length === 0) return { left: [], right: [] };
+          if (points.length === 1) {
+            const p = points[0];
+            const r = Math.max(0.5, p.width * 0.5);
+            return { left: [{ x: p.x - r, y: p.y }], right: [{ x: p.x + r, y: p.y }] };
+          }
+          const left = [];
+          const right = [];
+          const n = points.length;
+          let prevNx = 0, prevNy = -1;
+          for (let i = 0; i < n; i++) {
+            const pPrev = points[Math.max(0, i - 1)];
+            const pNext = points[Math.min(n - 1, i + 1)];
+            const dx = pNext.x - pPrev.x;
+            const dy = pNext.y - pPrev.y;
+            const len = Math.hypot(dx, dy);
+            let nx = prevNx, ny = prevNy;
+            if (len > 1e-5) {
+              nx = -dy / len;
+              ny = dx / len;
+              prevNx = nx;
+              prevNy = ny;
+            }
+            const halfW = Math.max(0.35, points[i].width * 0.5);
+            left.push({ x: points[i].x + nx * halfW, y: points[i].y + ny * halfW });
+            right.push({ x: points[i].x - nx * halfW, y: points[i].y - ny * halfW });
+          }
+          return { left, right };
+        }
+
+        function computeStrokesBoundingBox(strokes) {
+          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, count = 0;
+          for (const st of strokes || []) {
+            for (const pt of st.points || []) {
+              if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y)) continue;
+              const r = Math.max(0.5, (pt.width || st.baseWidth || 2) * 0.5);
+              if (pt.x - r < minX) minX = pt.x - r;
+              if (pt.y - r < minY) minY = pt.y - r;
+              if (pt.x + r > maxX) maxX = pt.x + r;
+              if (pt.y + r > maxY) maxY = pt.y + r;
+              count++;
+            }
+          }
+          if (count === 0) return null;
+          return {
+            minX, minY, maxX, maxY,
+            width: Math.max(1, maxX - minX),
+            height: Math.max(1, maxY - minY)
+          };
+        }
+
+        function detectHandwritingBaseline(strokes, bounds) {
+          if (!strokes || strokes.length === 0 || bounds.height < 14) {
+            return { baselineY: bounds.maxY, hasDescenderOrUnderDot: false };
+          }
+
+          const metas = [];
+          for (const st of strokes) {
+            if (!st.points || st.points.length === 0) continue;
+            let sMinX = Infinity, sMaxX = -Infinity, sMinY = Infinity, sMaxY = -Infinity, arcLen = 0;
+            for (let i = 0; i < st.points.length; i++) {
+              const p = st.points[i];
+              const r = Math.max(0.5, (p.width || st.baseWidth || 2) * 0.5);
+              if (p.x - r < sMinX) sMinX = p.x - r;
+              if (p.x + r > sMaxX) sMaxX = p.x + r;
+              if (p.y - r < sMinY) sMinY = p.y - r;
+              if (p.y + r > sMaxY) sMaxY = p.y + r;
+              if (i > 0) arcLen += Math.hypot(p.x - st.points[i - 1].x, p.y - st.points[i - 1].y);
+            }
+            metas.push({
+              stroke: st,
+              minX: sMinX, maxX: sMaxX, minY: sMinY, maxY: sMaxY,
+              width: Math.max(1, sMaxX - sMinX),
+              height: Math.max(1, sMaxY - sMinY),
+              arcLen
+            });
+          }
+
+          if (metas.length === 0) {
+            return { baselineY: bounds.maxY, hasDescenderOrUnderDot: false };
+          }
+
+          // Step 1: Identify isolated below-body dots (dấu nặng) and above-body small accents
+          let bodyMetas = metas;
+          let removedUpperDotCount = 0;
+          if (metas.length >= 2) {
+            const filtered = metas.filter((m, idx) => {
+              const isCompact =
+                m.width <= Math.max(26, bounds.height * 0.32) &&
+                m.height <= Math.max(26, bounds.height * 0.28) &&
+                m.arcLen <= Math.max(60, bounds.height * 0.62);
+              if (!isCompact) return true;
+
+              const cx = (m.minX + m.maxX) * 0.5;
+              const cy = (m.minY + m.maxY) * 0.5;
+              const padX = Math.max(12, bounds.height * 0.24);
+
+              const isDotOrShortTick =
+                m.width <= Math.max(20, bounds.height * 0.20) &&
+                m.height <= Math.max(20, bounds.height * 0.20) &&
+                m.arcLen <= Math.max(44, bounds.height * 0.44);
+
+              let crossesLargerStroke = false;
+              for (let j = 0; j < metas.length; j++) {
+                if (j === idx) continue;
+                const other = metas[j];
+                const otherIsLarger = other.height >= m.height * 1.35 || other.arcLen >= Math.max(24, m.arcLen * 1.7);
+                if (!otherIsLarger) continue;
+                const oPts = other.stroke.points;
+                const hitPad = Math.max(4, bounds.height * 0.04);
+                for (let k = 1; k < oPts.length; k++) {
+                  const p0 = oPts[k - 1], p1 = oPts[k];
+                  const segMinY = Math.min(p0.y, p1.y);
+                  const segMaxY = Math.max(p0.y, p1.y);
+                  if (segMaxY < m.minY - hitPad || segMinY > m.maxY + hitPad) continue;
+                  const dy = p1.y - p0.y;
+                  if (Math.abs(dy) > 1e-3) {
+                    const t = hwClamp((cy - p0.y) / dy, 0, 1);
+                    const ix = p0.x + (p1.x - p0.x) * t;
+                    if (ix >= m.minX - hitPad && ix <= m.maxX + hitPad) {
+                      crossesLargerStroke = true;
+                      break;
+                    }
+                  } else {
+                    const segMinX = Math.min(p0.x, p1.x);
+                    const segMaxX = Math.max(p0.x, p1.x);
+                    if (segMaxX >= m.minX - hitPad && segMinX <= m.maxX + hitPad) {
+                      crossesLargerStroke = true;
+                      break;
+                    }
+                  }
+                }
+                if (crossesLargerStroke) break;
+              }
+              if (crossesLargerStroke) return true;
+
+              let sitsUnderLargerStroke = false;
+              for (let j = 0; j < metas.length; j++) {
+                if (j === idx) continue;
+                const other = metas[j];
+                const otherIsLarger = other.height >= m.height * 1.35 || other.arcLen >= Math.max(24, m.arcLen * 1.7);
+                if (!otherIsLarger) continue;
+                if (cx >= other.minX - padX && cx <= other.maxX + padX && m.minY >= other.maxY - bounds.height * 0.08) {
+                  sitsUnderLargerStroke = true;
+                  break;
+                }
+                if (
+                  isDotOrShortTick &&
+                  cx >= other.minX - padX * 0.5 &&
+                  cx <= other.maxX + padX * 0.5 &&
+                  other.minY < m.minY - bounds.height * 0.16 &&
+                  cy >= bounds.minY + bounds.height * 0.42
+                ) {
+                  const bandHalf = Math.max(8, bounds.height * 0.12);
+                  let hasPointAbove = false;
+                  let hasPointNearOrBelow = false;
+                  for (const pt of other.stroke.points) {
+                    if (Math.abs(pt.x - cx) <= bandHalf) {
+                      if (pt.y < m.minY - bounds.height * 0.03) hasPointAbove = true;
+                      if (pt.y >= m.minY - bounds.height * 0.025) hasPointNearOrBelow = true;
+                    }
+                  }
+                  if (hasPointAbove && !hasPointNearOrBelow) {
+                    sitsUnderLargerStroke = true;
+                    break;
+                  }
+                }
+              }
+              if (sitsUnderLargerStroke) return false;
+
+              const isUpperBand = m.maxY <= bounds.minY + bounds.height * 0.46 && cy <= bounds.minY + bounds.height * 0.38;
+              if (isUpperBand) {
+                for (let j = 0; j < metas.length; j++) {
+                  if (j === idx) continue;
+                  const other = metas[j];
+                  if (other.maxY > m.maxY + bounds.height * 0.12) {
+                    if (isDotOrShortTick) removedUpperDotCount++;
+                    return false;
+                  }
+                }
+              }
+              return true;
+            });
+            if (filtered.length > 0) bodyMetas = filtered;
+          }
+
+          const bodyBounds = computeStrokesBoundingBox(bodyMetas.map(m => m.stroke)) || bounds;
+          const bodyH = Math.max(1, bodyBounds.height);
+          const bodyW = Math.max(1, bodyBounds.width);
+          const aspectRatio = bodyW / bodyH;
+
+          // Step 2: Uniformly resample body strokes to compute 2D horizontal occupancy, column bounds & bottom anchors
+          const resampleStep = Math.max(1.6, bodyH / 48);
+          const numCols = Math.round(hwClamp(bodyW / Math.max(5.5, bodyH * 0.11), 10, 48));
+          const occBins = 60;
+
+          const colMinY = new Array(numCols).fill(Infinity);
+          const colMaxY = new Array(numCols).fill(-Infinity);
+          const colAbsDy = new Array(numCols).fill(0);
+          const activeColMask = new Uint8Array(numCols);
+
+          const occGrid = new Uint8Array(occBins * numCols);
+          const vertOccGrid = new Uint8Array(occBins * numCols);
+
+          const bottomAnchors = [];
+          const resampledStrokes = [];
+
+          for (const m of bodyMetas) {
+            const pts = m.stroke.points;
+            if (!pts || pts.length === 0) continue;
+
+            const rPts = [];
+            const addSample = (px, py, stepDx, stepDy) => {
+              const col = Math.min(numCols - 1, Math.max(0, Math.floor(((px - bodyBounds.minX) / bodyW) * numCols)));
+              if (py < colMinY[col]) colMinY[col] = py;
+              if (py > colMaxY[col]) colMaxY[col] = py;
+              colAbsDy[col] += Math.abs(stepDy);
+              activeColMask[col] = 1;
+
+              const relY = hwClamp((py - bodyBounds.minY) / bodyH, 0, 0.9999);
+              const bin = Math.floor(relY * occBins);
+              occGrid[bin * numCols + col] = 1;
+              if (Math.abs(stepDy) >= Math.abs(stepDx) * 0.32) {
+                vertOccGrid[bin * numCols + col] = 1;
+              }
+              rPts.push({ x: px, y: py });
+            };
+
+            addSample(pts[0].x, pts[0].y, 0, 0);
+            for (let i = 1; i < pts.length; i++) {
+              const p0 = pts[i - 1], p1 = pts[i];
+              const dx = p1.x - p0.x, dy = p1.y - p0.y;
+              const dist = Math.hypot(dx, dy);
+              const steps = Math.max(1, Math.ceil(dist / resampleStep));
+              const stepDx = dx / steps, stepDy = dy / steps;
+              for (let s = 1; s <= steps; s++) {
+                const f = s / steps;
+                addSample(p0.x + dx * f, p0.y + dy * f, stepDx, stepDy);
+              }
+            }
+            resampledStrokes.push(rPts);
+
+            if (rPts.length >= 5) {
+              const vWin = Math.max(2, Math.min(4, Math.floor(rPts.length / 22)));
+              let lastValleyIdx = -vWin * 2;
+              for (let i = vWin; i < rPts.length - vWin; i++) {
+                if (i - lastValleyIdx < vWin) continue;
+                const curY = rPts[i].y;
+                const relY = (curY - bodyBounds.minY) / bodyH;
+                if (relY < 0.28) continue;
+
+                let isLocalMax = true;
+                let minBefore = curY, minAfter = curY;
+                for (let k = i - vWin; k <= i + vWin; k++) {
+                  if (rPts[k].y > curY + 1e-5) { isLocalMax = false; break; }
+                  if (k < i && rPts[k].y < minBefore) minBefore = rPts[k].y;
+                  if (k > i && rPts[k].y < minAfter) minAfter = rPts[k].y;
+                }
+                if (!isLocalMax) continue;
+
+                const dip = Math.max(curY - minBefore, curY - minAfter);
+                if (dip >= Math.max(1.5, bodyH * 0.025)) {
+                  const col = Math.min(numCols - 1, Math.max(0, Math.floor(((rPts[i].x - bodyBounds.minX) / bodyW) * numCols)));
+                  bottomAnchors.push({ relY, col, weight: 1.0 });
+                  lastValleyIdx = i;
+                }
+              }
+            }
+
+            if (rPts.length >= 4) {
+              const startEndDist = Math.hypot(
+                rPts[0].x - rPts[rPts.length - 1].x,
+                rPts[0].y - rPts[rPts.length - 1].y
+              );
+              const isClosedLoopStroke = startEndDist <= Math.max(12, bodyH * 0.20);
+              const checkEndpoint = (endIdx, lookDir) => {
+                const ep = rPts[endIdx];
+                const relY = (ep.y - bodyBounds.minY) / bodyH;
+                if (relY < 0.28) return;
+                if (isClosedLoopStroke && ep.y < m.maxY - Math.max(5, bodyH * 0.10)) return;
+                const nearStep = Math.min(4, rPts.length - 1);
+                const nearNeighbor = rPts[endIdx + lookDir * nearStep];
+                if (!nearNeighbor || ep.y - nearNeighbor.y < Math.max(2.0, bodyH * 0.025)) return;
+                for (let s = 1; s <= nearStep; s++) {
+                  const idx = endIdx + lookDir * s;
+                  if (rPts[idx].y > ep.y + 1.5) return;
+                }
+                const lookLimit = Math.min(rPts.length - 1, Math.max(3, Math.floor(rPts.length * 0.35)));
+                let minNearbyY = ep.y;
+                for (let s = 1; s <= lookLimit; s++) {
+                  const idx = endIdx + lookDir * s;
+                  if (idx < 0 || idx >= rPts.length) break;
+                  if (rPts[idx].y < minNearbyY) minNearbyY = rPts[idx].y;
+                }
+                if (ep.y - minNearbyY >= Math.max(4, bodyH * 0.08)) {
+                  const col = Math.min(numCols - 1, Math.max(0, Math.floor(((ep.x - bodyBounds.minX) / bodyW) * numCols)));
+                  bottomAnchors.push({ relY, col, weight: 0.9 });
+                }
+              };
+              checkEndpoint(0, 1);
+              checkEndpoint(rPts.length - 1, -1);
+            }
+          }
+
+          let totalActiveCols = 0;
+          for (let c = 0; c < numCols; c++) {
+            if (activeColMask[c]) totalActiveCols++;
+          }
+          totalActiveCols = Math.max(1, totalActiveCols);
+
+          const rawOcc = new Array(occBins).fill(0);
+          const rawVertOcc = new Array(occBins).fill(0);
+          for (let b = 0; b < occBins; b++) {
+            let occCnt = 0, vertCnt = 0;
+            const rowOffset = b * numCols;
+            for (let c = 0; c < numCols; c++) {
+              if (occGrid[rowOffset + c]) occCnt++;
+              if (vertOccGrid[rowOffset + c]) vertCnt++;
+            }
+            rawOcc[b] = occCnt / totalActiveCols;
+            rawVertOcc[b] = vertCnt / totalActiveCols;
+          }
+
+          const smoothOcc = new Array(occBins).fill(0);
+          const smoothVertOcc = new Array(occBins).fill(0);
+          const kernel = [0.12, 0.22, 0.32, 0.22, 0.12];
+          for (let b = 0; b < occBins; b++) {
+            let accO = 0, accV = 0;
+            for (let k = -2; k <= 2; k++) {
+              const idx = Math.min(occBins - 1, Math.max(0, b + k));
+              accO += rawOcc[idx] * kernel[k + 2];
+              accV += rawVertOcc[idx] * kernel[k + 2];
+            }
+            smoothOcc[b] = accO;
+            smoothVertOcc[b] = accV;
+          }
+
+          const groundedCols = [];
+          for (let c = 0; c < numCols; c++) {
+            if (colMaxY[c] === -Infinity) continue;
+            const relBot = hwClamp((colMaxY[c] - bodyBounds.minY) / bodyH, 0, 1);
+            const relTop = hwClamp((colMinY[c] - bodyBounds.minY) / bodyH, 0, 1);
+            const relSpan = relBot - relTop;
+            if (relBot >= 0.28 && relSpan >= 0.15) {
+              groundedCols.push({
+                col: c,
+                relBot,
+                relSpan,
+                absDyNorm: colAbsDy[c] / bodyH
+              });
+            }
+          }
+
+          const countDistinctVerticalRunsInBand = (relStart, relEnd) => {
+            const b0 = Math.max(0, Math.floor(relStart * occBins));
+            const b1 = Math.min(occBins - 1, Math.floor(relEnd * occBins));
+            const colHasVert = new Uint8Array(numCols);
+            for (let b = b0; b <= b1; b++) {
+              const off = b * numCols;
+              for (let c = 0; c < numCols; c++) {
+                if (vertOccGrid[off + c]) colHasVert[c] = 1;
+              }
+            }
+            let runs = 0, inRun = false;
+            for (let c = 0; c < numCols; c++) {
+              if (colHasVert[c] && !inRun) { runs++; inRun = true; }
+              else if (!colHasVert[c]) { inRun = false; }
+            }
+            return runs;
+          };
+
+          let detectedBaselineY = bodyBounds.maxY;
+
+          // Step 3: Multi-Layer Horizontal Occupancy Cliff + Bottom-Anchor Baseline Detector
+          const allowMultiBodyStage =
+            (aspectRatio >= 0.72 && totalActiveCols >= 5) ||
+            (aspectRatio >= 0.50 && totalActiveCols >= 5 && bodyMetas.length >= 2);
+
+          if (allowMultiBodyStage) {
+            const sigma = 0.058;
+            const twoSigmaSq = 2 * sigma * sigma;
+            let bestCandidateRel = null;
+            let bestCompositeScore = -1;
+
+            for (let pct = 30; pct <= 84; pct++) {
+              const r = pct / 100;
+              const descDepthPx = bodyBounds.maxY - (bodyBounds.minY + r * bodyH);
+              if (descDepthPx < Math.max(10, bodyH * 0.15)) continue;
+
+              const bandTopRel = Math.max(0, r - 0.30);
+              const bandBotRel = Math.max(bandTopRel + 0.04, r - 0.02);
+              const b0 = Math.max(0, Math.floor(bandTopRel * occBins));
+              const b1 = Math.min(occBins - 1, Math.floor(bandBotRel * occBins));
+              if (b1 - b0 < 3) continue;
+
+              let occSum = 0, vertSum = 0, peakBandVert = 0, activeVertBins = 0;
+              const bandBinCount = b1 - b0 + 1;
+              for (let b = b0; b <= b1; b++) {
+                occSum += smoothOcc[b];
+                vertSum += smoothVertOcc[b];
+                if (smoothVertOcc[b] > peakBandVert) peakBandVert = smoothVertOcc[b];
+              }
+              const avgBodyOcc = occSum / bandBinCount;
+              const avgBodyVertOcc = vertSum / bandBinCount;
+              if (avgBodyVertOcc < 0.14 || peakBandVert < 0.18) continue;
+
+              for (let b = b0; b <= b1; b++) {
+                if (smoothVertOcc[b] >= peakBandVert * 0.50) activeVertBins++;
+              }
+              if (activeVertBins / occBins < 0.11) continue;
+
+              const d0 = Math.min(occBins - 1, Math.floor(Math.min(0.95, r + 0.08) * occBins));
+              let descOccSum = 0, descVertSum = 0, descMaxOcc = 0;
+              const descBinCount = Math.max(1, occBins - d0);
+              for (let b = d0; b < occBins; b++) {
+                descOccSum += smoothOcc[b];
+                descVertSum += smoothVertOcc[b];
+                if (b >= Math.min(occBins - 1, d0 + 2) && smoothOcc[b] > descMaxOcc) {
+                  descMaxOcc = smoothOcc[b];
+                }
+              }
+              const avgDescOcc = descOccSum / descBinCount;
+              const avgDescVertOcc = descVertSum / descBinCount;
+
+              const occDropRatio = avgDescOcc / Math.max(1e-4, avgBodyOcc);
+              const vertDropRatio = avgDescVertOcc / Math.max(1e-4, avgBodyVertOcc);
+              const hasSharpCliff =
+                (occDropRatio <= 0.62 && avgBodyOcc - avgDescOcc >= 0.14) ||
+                (vertDropRatio <= 0.55 && occDropRatio <= 0.68 && avgBodyVertOcc - avgDescVertOcc >= 0.11);
+              if (!hasSharpCliff) continue;
+
+              if (descMaxOcc > avgBodyOcc * 0.86 && occDropRatio > 0.45) continue;
+
+              const nearCols = new Set();
+              let kdeScore = 0;
+              for (const c of groundedCols) {
+                if (c.relBot > 0.93) continue;
+                const d = c.relBot - r;
+                const w = Math.exp(-(d * d) / twoSigmaSq);
+                kdeScore += w;
+                if (Math.abs(d) <= 0.075 && c.absDyNorm >= 0.14) nearCols.add(c.col);
+              }
+              let nearAnchorCount = 0;
+              for (const a of bottomAnchors) {
+                if (a.relY > 0.93) continue;
+                const d = a.relY - r;
+                const w = a.weight * Math.exp(-(d * d) / twoSigmaSq);
+                kdeScore += 0.65 * w;
+                if (Math.abs(d) <= 0.075) {
+                  nearCols.add(a.col);
+                  nearAnchorCount++;
+                }
+              }
+
+              const anchoredColFraction = nearCols.size / totalActiveCols;
+              if (nearAnchorCount < 1 || nearCols.size < 2 || (anchoredColFraction < 0.24 && nearAnchorCount < 2)) continue;
+
+              if (aspectRatio < 0.78 && bodyMetas.length <= 2) {
+                const descCols = groundedCols.filter(c => c.relBot > r + 0.10);
+                const onlyLeftStemBelow = descCols.length > 0 && descCols.every(c => c.col / Math.max(1, numCols) < 0.36);
+                const vertRuns = countDistinctVerticalRunsInBand(bandTopRel, bandBotRel);
+                if (onlyLeftStemBelow || vertRuns < 3) continue;
+              }
+
+              const cliffStrength = Math.max(0.05, avgBodyOcc - avgDescOcc);
+              const anchorNorm = kdeScore / Math.max(2, totalActiveCols);
+              const composite = cliffStrength * (0.55 + anchorNorm) * (0.65 + anchoredColFraction);
+              if (composite > bestCompositeScore) {
+                bestCompositeScore = composite;
+                bestCandidateRel = r;
+              }
+            }
+
+            if (bestCandidateRel !== null) {
+              let sumY = 0, sumW = 0;
+              for (const c of groundedCols) {
+                if (c.relBot <= 0.93 && Math.abs(c.relBot - bestCandidateRel) <= 0.08 && c.absDyNorm >= 0.14) {
+                  sumY += c.relBot; sumW += 1.0;
+                }
+              }
+              for (const a of bottomAnchors) {
+                if (a.relY <= 0.93 && Math.abs(a.relY - bestCandidateRel) <= 0.08) {
+                  sumY += a.relY * a.weight; sumW += a.weight;
+                }
+              }
+              const refinedRel = sumW > 0 ? sumY / sumW : bestCandidateRel;
+              if (1.0 - refinedRel >= 0.13 && (1.0 - refinedRel) * bodyH >= 9) {
+                detectedBaselineY = bodyBounds.minY + Math.min(0.92, refinedRel + 0.012) * bodyH;
+              }
+            }
+          }
+
+          // Step 4: Dedicated Single-Glyph Trajectory Recognizer (g, y, q, j) & Cursive-Loop Safety Net
+          if (detectedBaselineY === bodyBounds.maxY) {
+            let trajectoryBaselineRel = null;
+
+            const leftHalfDeepOtherStroke = (skipIdx) => {
+              const midX = bodyBounds.minX + bodyW * 0.45;
+              for (let s = 0; s < bodyMetas.length; s++) {
+                if (s === skipIdx) continue;
+                for (const p of bodyMetas[s].stroke.points) {
+                  const rY = (p.y - bodyBounds.minY) / bodyH;
+                  if (p.x <= midX && rY >= 0.82) return true;
+                }
+              }
+              return false;
+            };
+
+            if (aspectRatio <= 1.50) {
+              for (let sIdx = 0; sIdx < resampledStrokes.length; sIdx++) {
+                const rPts = resampledStrokes[sIdx];
+                if (rPts.length < 10) continue;
+
+                let sMinY = Infinity, sMaxY = -Infinity;
+                for (const p of rPts) {
+                  if (p.y < sMinY) sMinY = p.y;
+                  if (p.y > sMaxY) sMaxY = p.y;
+                }
+                if (sMaxY - sMinY < bodyH * 0.72) continue;
+
+                const win = Math.max(2, Math.min(4, Math.floor(rPts.length / 18)));
+                let runningMaxRelY = (rPts[0].y - bodyBounds.minY) / bodyH;
+                let preValleyMinRelY = runningMaxRelY;
+                let preValleyMinX = rPts[0].x;
+                let runningMinX = rPts[0].x;
+
+                for (let i = 0; i < rPts.length - win * 2; i++) {
+                  const relY = (rPts[i].y - bodyBounds.minY) / bodyH;
+                  if (relY > runningMaxRelY) runningMaxRelY = relY;
+                  if (relY < preValleyMinRelY) { preValleyMinRelY = relY; preValleyMinX = rPts[i].x; }
+                  if (rPts[i].x < runningMinX) runningMinX = rPts[i].x;
+
+                  if (relY < 0.26 || relY > 0.68) continue;
+
+                  let isLocalMax = true;
+                  const kStart = Math.max(0, i - win);
+                  for (let k = kStart; k <= i + win; k++) {
+                    if (rPts[k].y > rPts[i].y + 1e-6) { isLocalMax = false; break; }
+                  }
+                  if (!isLocalMax) continue;
+                  if (runningMaxRelY > relY + 0.08) continue;
+
+                  let peakIdx = -1, peakRelY = relY;
+                  for (let j = i + 1; j < rPts.length - win; j++) {
+                    const jRelY = (rPts[j].y - bodyBounds.minY) / bodyH;
+                    if (jRelY < peakRelY) { peakRelY = jRelY; peakIdx = j; }
+                    if (peakIdx !== -1 && jRelY > relY + 0.14) break;
+                  }
+                  if (peakIdx === -1 || peakRelY > 0.42 || relY - peakRelY < 0.12) continue;
+
+                  let deepIdx = -1, deepRelY = peakRelY;
+                  for (let k = peakIdx + 1; k < rPts.length; k++) {
+                    const kRelY = (rPts[k].y - bodyBounds.minY) / bodyH;
+                    if (kRelY > deepRelY) { deepRelY = kRelY; deepIdx = k; }
+                  }
+                  if (deepIdx === -1 || deepRelY < 0.84 || deepRelY - relY < 0.22) continue;
+
+                  let minRelYAfterDeep = deepRelY;
+                  let minXAfterDeep = rPts[deepIdx].x;
+                  let maxXAfterDeep = rPts[deepIdx].x;
+                  for (let m = deepIdx + 1; m < rPts.length; m++) {
+                    const mRelY = (rPts[m].y - bodyBounds.minY) / bodyH;
+                    if (mRelY < minRelYAfterDeep) minRelYAfterDeep = mRelY;
+                    if (rPts[m].x < minXAfterDeep) minXAfterDeep = rPts[m].x;
+                    if (rPts[m].x > maxXAfterDeep) maxXAfterDeep = rPts[m].x;
+                  }
+
+                  let bottomZoneMinX = rPts[deepIdx].x;
+                  let bottomZoneEntryX = rPts[deepIdx].x;
+                  for (let m = peakIdx + 1; m < rPts.length; m++) {
+                    const mRelY = (rPts[m].y - bodyBounds.minY) / bodyH;
+                    if (mRelY >= deepRelY - 0.18) { bottomZoneEntryX = rPts[m].x; break; }
+                  }
+                  for (let m = peakIdx + 1; m < rPts.length; m++) {
+                    const mRelY = (rPts[m].y - bodyBounds.minY) / bodyH;
+                    if (mRelY >= deepRelY - 0.18 && rPts[m].x < bottomZoneMinX) bottomZoneMinX = rPts[m].x;
+                  }
+                  const upwardReturn = deepRelY - minRelYAfterDeep;
+                  const bottomLeftHook = bottomZoneEntryX - bottomZoneMinX;
+                  const hasBottomLoopOrHook =
+                    upwardReturn >= 0.06 ||
+                    (upwardReturn >= 0.03 && rPts[deepIdx].x - minXAfterDeep >= bodyW * 0.18) ||
+                    bottomLeftHook >= bodyW * 0.28;
+
+                  const isOpenYCup =
+                    !leftHalfDeepOtherStroke(sIdx) &&
+                    preValleyMinRelY <= relY - 0.13 &&
+                    rPts[peakIdx].x - preValleyMinX >= bodyW * 0.16 &&
+                    runningMinX >= preValleyMinX - bodyW * 0.18;
+
+                  const hasRightwardQTick = maxXAfterDeep - rPts[deepIdx].x >= bodyW * 0.18;
+
+                  if (hasBottomLoopOrHook || isOpenYCup || hasRightwardQTick) {
+                    trajectoryBaselineRel = relY;
+                  }
+                }
+              }
+
+              // 4B: Two-stroke standalone g, y, or q
+              if (trajectoryBaselineRel === null && bodyMetas.length >= 2) {
+                for (let i = 0; i < bodyMetas.length; i++) {
+                  const s1 = bodyMetas[i];
+                  const s1MinRel = (s1.minY - bodyBounds.minY) / bodyH;
+                  const s1MaxRel = (s1.maxY - bodyBounds.minY) / bodyH;
+                  if (s1MinRel > 0.30 || s1MaxRel < 0.28 || s1MaxRel > 0.68) continue;
+                  if (s1.height < bodyH * 0.18 || s1.width < bodyW * 0.24) continue;
+
+                  for (let j = 0; j < bodyMetas.length; j++) {
+                    if (j === i) continue;
+                    const s2 = bodyMetas[j];
+                    const s2MinRel = (s2.minY - bodyBounds.minY) / bodyH;
+                    const s2MaxRel = (s2.maxY - bodyBounds.minY) / bodyH;
+                    if (s2MaxRel < 0.85 || s2MaxRel - s1MaxRel < 0.22 || s2MinRel > s1MaxRel + 0.06) continue;
+
+                    const s2Pts = s2.stroke.points;
+                    if (s2Pts.length < 2) continue;
+
+                    let deepIdx = 0;
+                    for (let k = 1; k < s2Pts.length; k++) {
+                      if (s2Pts[k].y > s2Pts[deepIdx].y) deepIdx = k;
+                    }
+                    let minAfterY = s2Pts[deepIdx].y;
+                    let maxAfterX = s2Pts[deepIdx].x;
+                    let minAfterX = s2Pts[deepIdx].x;
+                    for (let k = deepIdx + 1; k < s2Pts.length; k++) {
+                      if (s2Pts[k].y < minAfterY) minAfterY = s2Pts[k].y;
+                      if (s2Pts[k].x > maxAfterX) maxAfterX = s2Pts[k].x;
+                      if (s2Pts[k].x < minAfterX) minAfterX = s2Pts[k].x;
+                    }
+                    const s2RiseAfterDeep = (s2Pts[deepIdx].y - minAfterY) / bodyH;
+                    const s2LeftHook = (s2Pts[deepIdx].x - minAfterX) / bodyW;
+                    const s2RightTick = (maxAfterX - s2Pts[deepIdx].x) / bodyW;
+
+                    const s1CenterX = (s1.minX + s1.maxX) * 0.5;
+                    const isTwoStrokeG =
+                      s2Pts[0].x >= s1CenterX - bodyW * 0.08 &&
+                      (s2RiseAfterDeep >= 0.05 || s2LeftHook >= 0.20);
+
+                    const s2Start = s2Pts[0], s2End = s2Pts[s2Pts.length - 1];
+                    const isTwoStrokeY =
+                      s1MaxRel - s1MinRel >= 0.16 &&
+                      s2Start.x > s1.minX + bodyW * 0.22 &&
+                      ((s2End.x < s2Start.x - bodyW * 0.15 && s2End.x <= s1.minX + bodyW * 0.45) ||
+                        s2RiseAfterDeep >= 0.06);
+
+                    let hasLowerCrossTick = false;
+                    for (let tIdx = 0; tIdx < bodyMetas.length; tIdx++) {
+                      if (tIdx === i || tIdx === j) continue;
+                      const tick = bodyMetas[tIdx];
+                      const tickCenterRelY = ((tick.minY + tick.maxY) * 0.5 - bodyBounds.minY) / bodyH;
+                      if (
+                        tickCenterRelY > s1MaxRel + 0.05 &&
+                        tick.height < bodyH * 0.22 &&
+                        tick.maxX >= s2.minX - bodyW * 0.10 &&
+                        tick.minX <= s2.maxX + bodyW * 0.10
+                      ) {
+                        hasLowerCrossTick = true;
+                        break;
+                      }
+                    }
+                    const isTwoStrokeQ =
+                      s2Pts[0].x >= s1CenterX - bodyW * 0.08 &&
+                      (s2RightTick >= 0.16 || hasLowerCrossTick);
+
+                    if (isTwoStrokeG || isTwoStrokeY || isTwoStrokeQ) {
+                      trajectoryBaselineRel = s1MaxRel;
+                      break;
+                    }
+                  }
+                  if (trajectoryBaselineRel !== null) break;
+                }
+              }
+
+              // 4C: Standalone lowercase "j"
+              if (trajectoryBaselineRel === null && removedUpperDotCount >= 1 && bodyMetas.length === 1 && aspectRatio < 0.48) {
+                const rPts = resampledStrokes[0];
+                if (rPts && rPts.length >= 6) {
+                  const startRelY = (rPts[0].y - bodyBounds.minY) / bodyH;
+                  let deepIdx = 0;
+                  for (let k = 1; k < rPts.length; k++) {
+                    if (rPts[k].y > rPts[deepIdx].y) deepIdx = k;
+                  }
+                  let hadEarlyRise = false;
+                  let runMaxY = rPts[0].y;
+                  for (let k = 1; k < deepIdx; k++) {
+                    if (rPts[k].y > runMaxY) runMaxY = rPts[k].y;
+                    if (runMaxY - rPts[k].y > bodyH * 0.22) { hadEarlyRise = true; break; }
+                  }
+                  let minAfterY = rPts[deepIdx].y;
+                  let minAfterX = rPts[deepIdx].x;
+                  for (let k = deepIdx + 1; k < rPts.length; k++) {
+                    if (rPts[k].y < minAfterY) minAfterY = rPts[k].y;
+                    if (rPts[k].x < minAfterX) minAfterX = rPts[k].x;
+                  }
+                  const rise = (rPts[deepIdx].y - minAfterY) / bodyH;
+                  const hookLeft = (rPts[0].x - minAfterX) / bodyW;
+                  const endX = rPts[rPts.length - 1].x;
+                  if (startRelY <= 0.25 && !hadEarlyRise && endX <= rPts[0].x + bodyW * 0.15 && (rise >= 0.05 || hookLeft >= 0.25)) {
+                    trajectoryBaselineRel = 0.68;
+                  }
+                }
+              }
+            }
+
+            // 4D: Word-embedded cursive descender loop safety net
+            const bottomGroundedRatio =
+              groundedCols.length > 0
+                ? groundedCols.filter(c => c.relBot >= 0.88).length / groundedCols.length
+                : 1;
+            if (trajectoryBaselineRel === null && aspectRatio >= 0.80 && bottomAnchors.length >= 2 && bottomGroundedRatio <= 0.62) {
+              let hasClearDescenderLoop = false;
+              for (const rPts of resampledStrokes) {
+                if (rPts.length < 12) continue;
+                let deepIdx = 0;
+                for (let k = 1; k < rPts.length; k++) {
+                  if (rPts[k].y > rPts[deepIdx].y) deepIdx = k;
+                }
+                const deepRel = (rPts[deepIdx].y - bodyBounds.minY) / bodyH;
+                if (deepRel < 0.85) continue;
+
+                let minBeforeY = rPts[deepIdx].y;
+                for (let k = 0; k < deepIdx; k++) {
+                  if (rPts[k].y < minBeforeY) minBeforeY = rPts[k].y;
+                }
+                let minAfterY = rPts[deepIdx].y;
+                let minLoopX = rPts[deepIdx].x;
+                for (let k = deepIdx + 1; k < rPts.length; k++) {
+                  if (rPts[k].y < minAfterY) minAfterY = rPts[k].y;
+                  if (rPts[k].y >= rPts[deepIdx].y - bodyH * 0.25 && rPts[k].x < minLoopX) minLoopX = rPts[k].x;
+                }
+                let entryX = rPts[deepIdx].x;
+                for (let k = deepIdx - 1; k >= 0; k--) {
+                  if (rPts[k].y <= rPts[deepIdx].y - bodyH * 0.25) { entryX = rPts[k].x; break; }
+                }
+                const dropIntoLoop = (rPts[deepIdx].y - minBeforeY) / bodyH;
+                const riseOutOfLoop = (rPts[deepIdx].y - minAfterY) / bodyH;
+                const loopsLeftward = entryX - minLoopX >= Math.max(6, bodyH * 0.06);
+                if (dropIntoLoop >= 0.45 && riseOutOfLoop >= 0.14 && loopsLeftward) {
+                  hasClearDescenderLoop = true;
+                  break;
+                }
+              }
+
+              if (hasClearDescenderLoop) {
+                const upperAnchors = bottomAnchors.filter(a => a.relY >= 0.30 && a.relY <= 0.78);
+                if (upperAnchors.length >= 2) {
+                  let bestR = -1, bestScore = -1;
+                  const sig2 = 2 * 0.06 * 0.06;
+                  for (let pct = 30; pct <= 78; pct++) {
+                    const r = pct / 100;
+                    const b0 = Math.max(0, Math.floor(Math.max(0, r - 0.30) * occBins));
+                    const b1 = Math.min(occBins - 1, Math.floor(Math.max(0.05, r - 0.02) * occBins));
+                    const d0 = Math.min(occBins - 1, Math.floor(Math.min(0.95, r + 0.09) * occBins));
+                    if (b1 - b0 < 3) continue;
+                    let bodyO = 0, bodyV = 0;
+                    for (let b = b0; b <= b1; b++) { bodyO += smoothOcc[b]; bodyV += smoothVertOcc[b]; }
+                    bodyO /= b1 - b0 + 1;
+                    bodyV /= b1 - b0 + 1;
+                    let descO = 0;
+                    for (let b = d0; b < occBins; b++) descO += smoothOcc[b];
+                    descO /= Math.max(1, occBins - d0);
+                    if (bodyV < 0.13 || descO > bodyO * 0.78) continue;
+
+                    let sc = 0;
+                    const cols = new Set();
+                    for (const a of upperAnchors) {
+                      const d = a.relY - r;
+                      sc += a.weight * Math.exp(-(d * d) / sig2);
+                      if (Math.abs(d) <= 0.09) cols.add(a.col);
+                    }
+                    if (cols.size >= 2 && sc > bestScore) { bestScore = sc; bestR = r; }
+                  }
+                  if (bestR > 0) {
+                    const near = upperAnchors.filter(a => Math.abs(a.relY - bestR) <= 0.085);
+                    const avgRel = near.reduce((acc, a) => acc + a.relY, 0) / Math.max(1, near.length);
+                    trajectoryBaselineRel = avgRel;
+                  }
+                }
+              }
+            }
+
+            if (trajectoryBaselineRel !== null) {
+              detectedBaselineY = bodyBounds.minY + Math.min(0.92, trajectoryBaselineRel + 0.012) * bodyH;
+            }
+          }
+
+          const minAllowedBaseline = bounds.minY + bounds.height * 0.28;
+          detectedBaselineY = hwClamp(detectedBaselineY, minAllowedBaseline, bounds.maxY);
+
+          const hasDescenderOrUnderDot = bounds.maxY - detectedBaselineY > Math.max(3, bounds.height * 0.06);
+          return { baselineY: detectedBaselineY, hasDescenderOrUnderDot };
+        }
+
+        function detectHandwritingNewlineGesture(strokes) {
+          if (!strokes || strokes.length !== 2) return false;
+
+          const analyzeSlash = (st) => {
+            const pts = st.points;
+            if (!pts || pts.length < 2) return null;
+
+            const first = pts[0];
+            const last = pts[pts.length - 1];
+            const chord = Math.hypot(last.x - first.x, last.y - first.y);
+            if (chord < 18) return null;
+
+            let arcLen = 0;
+            for (let i = 1; i < pts.length; i++) {
+              arcLen += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+            }
+            if (arcLen < 1e-3 || chord / arcLen < 0.85) return null;
+
+            const ux = (last.x - first.x) / chord;
+            const uy = (last.y - first.y) / chord;
+            let maxPerp = 0;
+            for (let i = 1; i < pts.length - 1; i++) {
+              const vx = pts[i].x - first.x;
+              const vy = pts[i].y - first.y;
+              const perp = Math.abs(vx * uy - vy * ux);
+              if (perp > maxPerp) maxPerp = perp;
+            }
+            if (maxPerp > chord * 0.20) return null;
+
+            const topPt = first.y <= last.y ? first : last;
+            const botPt = first.y <= last.y ? last : first;
+            const dx = botPt.x - topPt.x;
+            const dy = botPt.y - topPt.y;
+            if (dx <= 0 || dy <= 0) return null;
+
+            const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+            if (angleDeg < 22 || angleDeg > 76) return null;
+
+            return {
+              topX: topPt.x, topY: topPt.y,
+              botX: botPt.x, botY: botPt.y,
+              cx: (topPt.x + botPt.x) * 0.5,
+              cy: (topPt.y + botPt.y) * 0.5,
+              dx, dy, chord, angleDeg
+            };
+          };
+
+          const m0 = analyzeSlash(strokes[0]);
+          const m1 = analyzeSlash(strokes[1]);
+          if (!m0 || !m1) return false;
+
+          if (Math.abs(m0.angleDeg - m1.angleDeg) > 24) return false;
+          const minChord = Math.min(m0.chord, m1.chord);
+          const maxChord = Math.max(m0.chord, m1.chord);
+          if (minChord / maxChord < 0.45) return false;
+
+          const avgChord = (m0.chord + m1.chord) * 0.5;
+          const avgDy = (m0.dy + m1.dy) * 0.5;
+          const left = m0.cx <= m1.cx ? m0 : m1;
+          const right = m0.cx <= m1.cx ? m1 : m0;
+
+          const centerDx = right.cx - left.cx;
+          const centerDy = Math.abs(right.cy - left.cy);
+          if (centerDx < Math.max(8, avgChord * 0.14) || centerDx > avgChord * 2.2) return false;
+          if (centerDy > avgDy * 0.65) return false;
+
+          const avgAngleRad = (((m0.angleDeg + m1.angleDeg) * 0.5) * Math.PI) / 180;
+          const nx = -Math.sin(avgAngleRad);
+          const ny = Math.cos(avgAngleRad);
+          const perpGap = Math.abs((right.cx - left.cx) * nx + (right.cy - left.cy) * ny);
+          if (perpGap < Math.max(7, avgChord * 0.13)) return false;
+
+          const ccw = (ax, ay, bx, by, cx, cy) => (cy - ay) * (bx - ax) > (by - ay) * (cx - ax);
+          const intersects =
+            ccw(left.topX, left.topY, right.topX, right.topY, right.botX, right.botY) !==
+              ccw(left.botX, left.botY, right.topX, right.topY, right.botX, right.botY) &&
+            ccw(left.topX, left.topY, left.botX, left.botY, right.topX, right.topY) !==
+              ccw(left.topX, left.topY, left.botX, left.botY, right.botX, right.botY);
+          if (intersects) return false;
+
+          return true;
+        }
+
+        function normalizeHandwritingClusterToWord(strokes, lineHeight, id) {
+          const bounds = computeStrokesBoundingBox(strokes);
+          if (!bounds) return null;
+
+          const safeLineH = hwClamp(lineHeight || 44, 24, 96);
+          const targetAboveBaseH = safeLineH * 0.68;
+          const maxAboveBaseH = safeLineH * 0.78;
+          const maxBelowBaseH = safeLineH * 0.46;
+
+          const isTinyDot = bounds.width < 18 && bounds.height < 18;
+          const isFlatDash = bounds.height < 20 && bounds.width >= bounds.height * 2.1;
+
+          let scale;
+          let verticalAlign = 'baseline';
+          let detectedBaselineY = bounds.maxY;
+
+          if (isTinyDot) {
+            const desiredDotH = safeLineH * 0.16;
+            scale = hwClamp(desiredDotH / Math.max(4, bounds.height), 0.35, 1.0);
+            verticalAlign = 'bottom';
+          } else if (isFlatDash) {
+            const desiredDashW = safeLineH * 0.42;
+            scale = hwClamp(desiredDashW / Math.max(8, bounds.width), 0.18, 0.9);
+            verticalAlign = 'center';
+          } else {
+            const baseInfo = detectHandwritingBaseline(strokes, bounds);
+            detectedBaselineY = baseInfo.baselineY;
+            const aboveBaselineH = Math.max(12, detectedBaselineY - bounds.minY);
+            const belowBaselineH = Math.max(0, bounds.maxY - detectedBaselineY);
+
+            const rawScale = targetAboveBaseH / aboveBaselineH;
+            scale = hwClamp(rawScale, 0.06, 1.35);
+            if (aboveBaselineH * scale > maxAboveBaseH) {
+              scale = maxAboveBaseH / aboveBaselineH;
+            }
+            if (belowBaselineH > 0 && belowBaselineH * scale > maxBelowBaseH) {
+              scale = Math.min(scale, maxBelowBaseH / belowBaselineH);
+            }
+            verticalAlign = 'baseline';
+          }
+
+          const minInkWidth = Math.max(0.55, safeLineH * 0.014);
+          const maxInkWidth = Math.max(6.8, safeLineH * 0.175);
+
+          let totalRawW = 0, totalPts = 0, totalBaseW = 0, baseWCount = 0;
+          for (const st of strokes) {
+            if (typeof st.baseWidth === 'number' && Number.isFinite(st.baseWidth) && st.baseWidth > 0) {
+              totalBaseW += st.baseWidth;
+              baseWCount++;
+            }
+            for (const pt of st.points) {
+              totalRawW += pt.width || st.baseWidth || 4.2;
+              totalPts++;
+            }
+          }
+          const avgRawW = totalPts > 0 ? totalRawW / totalPts : 4.2;
+          const avgBaseW = baseWCount > 0 ? totalBaseW / baseWCount : avgRawW;
+          const refBaseW = 4.2;
+          const weightRatio = hwClamp(avgBaseW / refBaseW, 0.45, 2.0);
+          const weightFactor = hwClamp(Math.pow(weightRatio, 1.35), 0.42, 2.2);
+          const targetMeanW = hwClamp(safeLineH * 0.058 * weightFactor, minInkWidth * 1.3, maxInkWidth * 0.82);
+          const widthScale = avgRawW > 1e-3 ? targetMeanW / avgRawW : scale;
+
+          const normalizedStrokes = strokes.map(st => ({
+            color: st.color,
+            baseWidth: hwClamp(st.baseWidth * widthScale, minInkWidth, maxInkWidth),
+            points: st.points.map(pt => ({
+              x: (pt.x - bounds.minX) * scale,
+              y: (pt.y - bounds.minY) * scale,
+              width: hwClamp(pt.width * widthScale, minInkWidth, maxInkWidth)
+            }))
+          }));
+
+          return {
+            word: {
+              id: id || ('hw_' + Date.now() + '_' + Math.floor(Math.random() * 10000)),
+              strokes: normalizedStrokes,
+              normWidth: Math.max(3, bounds.width * scale),
+              normHeight: Math.max(3, bounds.height * scale),
+              normBaselineY: Math.max(1, (detectedBaselineY - bounds.minY) * scale),
+              refLineHeight: safeLineH,
+              verticalAlign
+            },
+            sourceBounds: bounds,
+            appliedScale: scale
+          };
+        }
+
+        function layoutHandwritingPage(words, config) {
+          const marginLeft = config.marginLeft;
+          const marginRight = config.marginRight;
+          const marginTop = config.marginTop;
+          const lineHeight = hwClamp(config.lineHeight, 24, 96);
+          const usableWidth = Math.max(80, config.pageWidth - marginLeft - marginRight);
+          const wordGap = Math.max(8, Math.round(lineHeight * (config.wordGapRatio ?? 0.34)));
+          const minLines = Math.max(4, config.minLines ?? 12);
+
+          const placed = [];
+          let cursorLine = 0;
+          let cursorX = marginLeft;
+
+          const computeWordTopY = (lineIdx, h, baselineOffset, align) => {
+            const lineTop = marginTop + lineIdx * lineHeight;
+            const baselineY = lineTop + lineHeight * 0.80;
+            if (align === 'center') return lineTop + (lineHeight * 0.80 - h) * 0.5;
+            if (align === 'bottom') return baselineY - h;
+            return baselineY - baselineOffset;
+          };
+
+          for (const item of words || []) {
+            if (item.isLineBreak) {
+              cursorLine += 1;
+              cursorX = marginLeft;
+              continue;
+            }
+            if (item.isSpace) {
+              const spaceW = Math.round(lineHeight * 0.45);
+              if (cursorX + spaceW <= marginLeft + usableWidth) {
+                cursorX += spaceW;
+              } else {
+                cursorLine += 1;
+                cursorX = marginLeft;
+              }
+              continue;
+            }
+
+            const refLH = Math.max(16, item.refLineHeight || lineHeight);
+            let scaleFromRef = lineHeight / refLH;
+            let w = item.normWidth * scaleFromRef;
+            let h = item.normHeight * scaleFromRef;
+
+            if (w > usableWidth) {
+              const fitRatio = usableWidth / w;
+              scaleFromRef *= fitRatio;
+              w *= fitRatio;
+              h *= fitRatio;
+            }
+
+            if (cursorX > marginLeft + 1 && cursorX + w > marginLeft + usableWidth) {
+              cursorLine += 1;
+              cursorX = marginLeft;
+            }
+
+            const baselineOffset =
+              typeof item.normBaselineY === 'number' && Number.isFinite(item.normBaselineY)
+                ? item.normBaselineY * scaleFromRef
+                : h;
+            const y = computeWordTopY(cursorLine, h, baselineOffset, item.verticalAlign || 'baseline');
+            placed.push({ item, lineIndex: cursorLine, x: cursorX, y, width: w, height: h, scaleFromRef });
+
+            cursorX += w + wordGap;
+            if (cursorX > marginLeft + usableWidth) {
+              cursorLine += 1;
+              cursorX = marginLeft;
+            }
+          }
+
+          return {
+            placed,
+            cursorLine,
+            cursorX,
+            totalLines: Math.max(minLines, cursorLine + 3)
+          };
+        }
+
+        function drawCalligraphicStroke(ctx, stroke, offsetX = 0, offsetY = 0, scale = 1, widthMultiplier = 1) {
+          const pts = stroke && stroke.points ? stroke.points : [];
+          if (pts.length === 0) return;
+
+          ctx.save();
+          ctx.fillStyle = stroke.color || '#1d4ed8';
+
+          if (pts.length === 1) {
+            const p = pts[0];
+            const r = Math.max(0.8, (p.width || stroke.baseWidth || 3) * scale * widthMultiplier * 0.5);
+            ctx.beginPath();
+            ctx.arc(offsetX + p.x * scale, offsetY + p.y * scale, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            return;
+          }
+
+          const scaledPts = pts.map(p => ({
+            x: offsetX + p.x * scale,
+            y: offsetY + p.y * scale,
+            width: Math.max(0.75, (p.width || stroke.baseWidth || 3) * scale * widthMultiplier)
+          }));
+
+          const { left, right } = buildCalligraphicPolygonOutline(scaledPts);
+          if (left.length >= 2 && right.length >= 2) {
+            ctx.beginPath();
+            ctx.moveTo(left[0].x, left[0].y);
+            for (let i = 1; i < left.length - 1; i++) {
+              const mx = (left[i].x + left[i + 1].x) * 0.5;
+              const my = (left[i].y + left[i + 1].y) * 0.5;
+              ctx.quadraticCurveTo(left[i].x, left[i].y, mx, my);
+            }
+            ctx.lineTo(left[left.length - 1].x, left[left.length - 1].y);
+
+            for (let i = right.length - 1; i >= 1; i--) {
+              const prev = right[i - 1];
+              const mx = (right[i].x + prev.x) * 0.5;
+              const my = (right[i].y + prev.y) * 0.5;
+              ctx.quadraticCurveTo(right[i].x, right[i].y, mx, my);
+            }
+            ctx.lineTo(right[0].x, right[0].y);
+            ctx.closePath();
+            ctx.fill();
+
+            const first = scaledPts[0];
+            const last = scaledPts[scaledPts.length - 1];
+            ctx.beginPath();
+            ctx.arc(first.x, first.y, Math.max(0.5, first.width * 0.5), 0, Math.PI * 2);
+            ctx.arc(last.x, last.y, Math.max(0.5, last.width * 0.5), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        function computeOverlayCanvasMetrics(rect, devicePixelRatio = 1, fallbackWidth = 1, fallbackHeight = 1) {
+          const hasRect = Boolean(rect && Number.isFinite(rect.width) && Number.isFinite(rect.height) && rect.width > 1 && rect.height > 1);
+          const cssWidth = hasRect ? rect.width : Math.max(1, Number.isFinite(fallbackWidth) ? fallbackWidth : 1);
+          const cssHeight = hasRect ? rect.height : Math.max(1, Number.isFinite(fallbackHeight) ? fallbackHeight : 1);
+          const left = hasRect && Number.isFinite(rect.left) ? rect.left : 0;
+          const top = hasRect && Number.isFinite(rect.top) ? rect.top : 0;
+          const dpr = hwClamp(Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1, 1, 2);
+          const backingWidth = Math.max(1, Math.round(cssWidth * dpr));
+          const backingHeight = Math.max(1, Math.round(cssHeight * dpr));
+          return {
+            left, top, cssWidth, cssHeight, backingWidth, backingHeight,
+            scaleX: backingWidth / cssWidth,
+            scaleY: backingHeight / cssHeight
+          };
+        }
+
+        function extractSafePointerSamples(primaryEvent, coalescedEvents, rect, prevLocalPoint = null) {
+          const left = Number.isFinite(rect.left) ? rect.left : 0;
+          const top = Number.isFinite(rect.top) ? rect.top : 0;
+          const toLocal = (ev) => ({
+            x: ev.clientX - left,
+            y: ev.clientY - top,
+            t: typeof ev.timeStamp === 'number' && Number.isFinite(ev.timeStamp) ? ev.timeStamp : performance.now(),
+            pressure: typeof ev.pressure === 'number' && Number.isFinite(ev.pressure) ? ev.pressure : 0.5,
+            pointerType: ev.pointerType || 'mouse'
+          });
+          if (!Number.isFinite(primaryEvent.clientX) || !Number.isFinite(primaryEvent.clientY)) return [];
+          const primaryLocal = toLocal(primaryEvent);
+          if (!coalescedEvents || coalescedEvents.length === 0) return [primaryLocal];
+          const lastCe = coalescedEvents[coalescedEvents.length - 1];
+          if (
+            !lastCe ||
+            !Number.isFinite(lastCe.clientX) ||
+            !Number.isFinite(lastCe.clientY) ||
+            Math.hypot(lastCe.clientX - primaryEvent.clientX, lastCe.clientY - primaryEvent.clientY) > 4
+          ) {
+            return [primaryLocal];
+          }
+          const refDist = prevLocalPoint
+            ? Math.hypot(primaryLocal.x - prevLocalPoint.x, primaryLocal.y - prevLocalPoint.y)
+            : 0;
+          const maxAllowedDeviation = Math.max(36, refDist * 1.75 + 24);
+          const out = [];
+          for (const ce of coalescedEvents) {
+            if (!ce || !Number.isFinite(ce.clientX) || !Number.isFinite(ce.clientY)) return [primaryLocal];
+            const local = toLocal(ce);
+            const distToPrimary = Math.hypot(local.x - primaryLocal.x, local.y - primaryLocal.y);
+            const distToPrev = prevLocalPoint
+              ? Math.hypot(local.x - prevLocalPoint.x, local.y - prevLocalPoint.y)
+              : distToPrimary;
+            if (distToPrimary > maxAllowedDeviation && distToPrev > maxAllowedDeviation) {
+              return [primaryLocal];
+            }
+            out.push(local);
+          }
+          return out.length > 0 ? out : [primaryLocal];
+        }
+
+        // =========================================================================
+        // MULTI-PAGE NOTEBOOK STATE & PERSISTENCE
+        // =========================================================================
+        function createDefaultPreferences() {
+          return {
+            inkColor: '#1d4ed8',
+            baseWidth: 4.2,
+            smartThickThin: true,
+            pauseMs: 800
+          };
+        }
+
+        function createPage(indexNumber, opts = {}) {
+          const ts = opts.now ?? Date.now();
+          return {
+            id: opts.id || ('page_' + ts + '_' + Math.floor(Math.random() * 10000)),
+            title: (opts.title && opts.title.trim()) ? opts.title.trim() : ('Trang ' + indexNumber),
+            createdAt: ts,
+            updatedAt: ts,
+            lineHeight: hwClamp(opts.lineHeight ?? 44, 28, 84),
+            words: Array.isArray(opts.words) ? opts.words : []
+          };
+        }
+
+        function createInitialNotebook() {
+          const first = createPage(1, { id: 'page_1' });
+          return {
+            version: 1,
+            activePageId: first.id,
+            preferences: createDefaultPreferences(),
+            pages: [first]
+          };
+        }
+
+        function deserializeNotebook(rawText) {
+          try {
+            const parsed = JSON.parse(rawText);
+            if (!parsed || typeof parsed !== 'object') return createInitialNotebook();
+            const defPref = createDefaultPreferences();
+            const rawPref = parsed.preferences || {};
+            const preferences = {
+              inkColor: (typeof rawPref.inkColor === 'string' && rawPref.inkColor.trim()) ? rawPref.inkColor : defPref.inkColor,
+              baseWidth: (typeof rawPref.baseWidth === 'number' && Number.isFinite(rawPref.baseWidth)) ? hwClamp(rawPref.baseWidth, 2, 8) : defPref.baseWidth,
+              smartThickThin: rawPref.smartThickThin !== false,
+              pauseMs: normalizeHandwritingPauseMs(rawPref.pauseMs)
+            };
+            const rawPages = Array.isArray(parsed.pages) ? parsed.pages : [];
+            const pages = rawPages
+              .filter(p => p && typeof p === 'object')
+              .map((p, idx) => ({
+                id: (typeof p.id === 'string' && p.id.trim()) ? p.id : ('page_restored_' + (idx + 1)),
+                title: (typeof p.title === 'string' && p.title.trim()) ? p.title.trim() : ('Trang ' + (idx + 1)),
+                createdAt: (typeof p.createdAt === 'number' && Number.isFinite(p.createdAt)) ? p.createdAt : Date.now(),
+                updatedAt: (typeof p.updatedAt === 'number' && Number.isFinite(p.updatedAt)) ? p.updatedAt : Date.now(),
+                lineHeight: (typeof p.lineHeight === 'number' && Number.isFinite(p.lineHeight)) ? hwClamp(p.lineHeight, 28, 84) : 44,
+                words: Array.isArray(p.words) ? p.words : []
+              }));
+            if (pages.length === 0) {
+              const init = createInitialNotebook();
+              init.preferences = preferences;
+              return init;
+            }
+            const activeValid = pages.some(p => p.id === parsed.activePageId);
+            return {
+              version: 1,
+              activePageId: activeValid ? parsed.activePageId : pages[0].id,
+              preferences,
+              pages
+            };
+          } catch (e) {
+            return createInitialNotebook();
+          }
+        }
+
+        function loadNotebookFromStorage() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return createInitialNotebook();
+            return deserializeNotebook(raw);
+          } catch (e) {
+            return createInitialNotebook();
+          }
+        }
+
+        let notebook = loadNotebookFromStorage();
+
+        function saveNotebookToStorage() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(notebook));
+          } catch (e) {
+            showToast('Không thể lưu vào bộ nhớ trình duyệt (có thể đã đầy).');
+          }
+        }
+
+        function getActivePageIndex() {
+          const idx = notebook.pages.findIndex(p => p.id === notebook.activePageId);
+          return idx >= 0 ? idx : 0;
+        }
+
+        function getActivePage() {
+          const idx = getActivePageIndex();
+          const page = notebook.pages[idx] || notebook.pages[0];
+          if (page && notebook.activePageId !== page.id) {
+            notebook.activePageId = page.id;
+          }
+          return page;
+        }
+
+        function countRealWords(words) {
+          let n = 0;
+          for (const w of words || []) {
+            if (!w.isLineBreak && !w.isSpace) n++;
+          }
+          return n;
+        }
+
+        // =========================================================================
+        // RUNTIME STATE
+        // =========================================================================
+        const runtime = {
+          penMode: true,
+          isDrawing: false,
+          activePointerId: null,
+          activeRawPoints: [],
+          pendingStrokes: [],
+          pauseTimerId: null,
+          pauseStartAt: 0,
+          pauseDurationMs: 800,
+          pauseProgressRafId: null,
+          gestureFeedbackTimerId: null,
+          flyAnimRafId: null,
+          flyingWordId: null,
+          cursorBlinkRafId: null,
+          cursorVisible: true,
+          lastBlinkAt: 0,
+          lastLayout: null,
+          drawerOpen: false,
+          settingsOpen: false,
+          renamingPageId: null,
+          confirmDeletePageId: null,
+          confirmClearPage: false,
+          toastTimerId: null
+        };
+
+        function showToast(msg) {
+          const el = document.getElementById('app-toast');
+          if (!el) return;
+          el.textContent = msg;
+          el.classList.add('visible');
+          if (runtime.toastTimerId) clearTimeout(runtime.toastTimerId);
+          runtime.toastTimerId = setTimeout(() => {
+            el.classList.remove('visible');
+            runtime.toastTimerId = null;
+          }, 2200);
+        }
+
+        // =========================================================================
+        // CANVAS RENDERING & OVERLAYS
+        // =========================================================================
+        function syncOverlayCanvasSize(cv) {
+          if (!cv) return null;
+          const rect = cv.getBoundingClientRect();
+          const stage = document.getElementById('paper-stage');
+          const fallbackW = (stage && stage.clientWidth) || window.innerWidth || 1;
+          const fallbackH = (stage && stage.clientHeight) || window.innerHeight || 1;
+          const metrics = computeOverlayCanvasMetrics(rect, window.devicePixelRatio || 1, fallbackW, fallbackH);
+          if (cv.width !== metrics.backingWidth || cv.height !== metrics.backingHeight) {
+            cv.width = metrics.backingWidth;
+            cv.height = metrics.backingHeight;
+          }
+          return metrics;
+        }
+
+        function getPageLayoutConfig() {
+          const page = getActivePage();
+          const scrollEl = document.getElementById('hw-paper-scroll');
+          const cssW = Math.max(260, (scrollEl && scrollEl.clientWidth) || window.innerWidth || 400);
+          const isNarrow = cssW < 560;
+          return {
+            pageWidth: cssW,
+            marginLeft: isNarrow ? 26 : 44,
+            marginRight: isNarrow ? 16 : 28,
+            marginTop: 18,
+            lineHeight: page.lineHeight || 44,
+            wordGapRatio: 0.34,
+            minLines: 14
+          };
+        }
+
+        function renderPaperToContext(ctx, cssW, cssH, page, config, layout, showActiveGuides) {
+          // Warm ruled notebook paper fill
+          ctx.fillStyle = '#fffef8';
+          ctx.fillRect(0, 0, cssW, cssH);
+
+          // Active line subtle tint
+          const activeLineTop = config.marginTop + layout.cursorLine * config.lineHeight;
+          if (showActiveGuides) {
+            ctx.fillStyle = runtime.penMode ? 'rgba(29, 78, 216, 0.055)' : 'rgba(120, 113, 108, 0.045)';
+            ctx.fillRect(0, activeLineTop, cssW, config.lineHeight);
+          }
+
+          // Horizontal ruled lines
+          const lineCount = Math.ceil((cssH - config.marginTop) / config.lineHeight) + 1;
+          for (let i = 0; i < lineCount; i++) {
+            const lineTop = config.marginTop + i * config.lineHeight;
+            const baselineY = Math.round(lineTop + config.lineHeight * 0.80) + 0.5;
+            const midY = Math.round(lineTop + config.lineHeight * 0.40) + 0.5;
+
+            if (showActiveGuides && i === layout.cursorLine && runtime.penMode) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(29, 78, 216, 0.16)';
+              ctx.lineWidth = 1;
+              ctx.setLineDash([3, 4]);
+              ctx.beginPath();
+              ctx.moveTo(config.marginLeft, midY);
+              ctx.lineTo(cssW - 12, midY);
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            ctx.strokeStyle = (showActiveGuides && i === layout.cursorLine)
+              ? 'rgba(29, 78, 216, 0.32)'
+              : 'rgba(148, 163, 184, 0.30)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, baselineY);
+            ctx.lineTo(cssW, baselineY);
+            ctx.stroke();
+          }
+
+          // Subtle classic red left margin rule
+          const marginRuleX = Math.round(config.marginLeft - 10) + 0.5;
+          ctx.strokeStyle = 'rgba(220, 38, 38, 0.24)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(marginRuleX, 0);
+          ctx.lineTo(marginRuleX, cssH);
+          ctx.stroke();
+
+          // Render committed handwritten words
+          for (const entry of layout.placed) {
+            if (showActiveGuides && runtime.flyingWordId && entry.item.id === runtime.flyingWordId) continue;
+            for (const st of entry.item.strokes || []) {
+              drawCalligraphicStroke(ctx, st, entry.x, entry.y, entry.scaleFromRef, 1);
+            }
+          }
+
+          // Blinking caret on active line
+          if (showActiveGuides && runtime.penMode && runtime.cursorVisible) {
+            const caretX = Math.round(layout.cursorX) + 0.5;
+            const caretTop = activeLineTop + config.lineHeight * 0.16;
+            const caretBottom = activeLineTop + config.lineHeight * 0.80;
+            ctx.save();
+            ctx.strokeStyle = '#1d4ed8';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(caretX, caretTop);
+            ctx.lineTo(caretX, caretBottom);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        function renderHandwritingPage() {
+          const cv = document.getElementById('handwriting-page-canvas');
+          const scrollEl = document.getElementById('hw-paper-scroll');
+          const hintEl = document.getElementById('hw-paper-hint');
+          if (!cv || !scrollEl) return;
+
+          const page = getActivePage();
+          const config = getPageLayoutConfig();
+          const layout = layoutHandwritingPage(page.words, config);
+          runtime.lastLayout = layout;
+
+          if (hintEl) {
+            const hasItems = page.words.length > 0 || runtime.pendingStrokes.length > 0 || runtime.isDrawing;
+            hintEl.classList.toggle('hidden', hasItems);
+          }
+
+          const cssW = config.pageWidth;
+          const minCssH = Math.max(scrollEl.clientHeight || 400, 320);
+          const contentH = config.marginTop + layout.totalLines * config.lineHeight + 48;
+          const cssH = Math.max(minCssH, contentH);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+          cv.style.width = cssW + 'px';
+          cv.style.height = cssH + 'px';
+          const targetW = Math.max(1, Math.round(cssW * dpr));
+          const targetH = Math.max(1, Math.round(cssH * dpr));
+          if (cv.width !== targetW || cv.height !== targetH) {
+            cv.width = targetW;
+            cv.height = targetH;
+          }
+
+          const ctx = cv.getContext('2d');
+          if (!ctx) return;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          renderPaperToContext(ctx, cssW, cssH, page, config, layout, true);
+
+          document.body.dataset.activePageWords = String(countRealWords(page.words));
+        }
+
+        function renderLiveHandwritingCapture() {
+          const cv = document.getElementById('handwriting-capture-canvas');
+          if (!cv) return;
+          const m = syncOverlayCanvasSize(cv);
+          if (!m) return;
+
+          const pref = notebook.preferences;
+          const allStrokes = [...runtime.pendingStrokes];
+          if (runtime.isDrawing && runtime.activeRawPoints.length > 0) {
+            allStrokes.push({
+              color: pref.inkColor,
+              baseWidth: pref.baseWidth,
+              points: computeCalligraphicStrokePoints(runtime.activeRawPoints, {
+                baseWidth: pref.baseWidth,
+                smartThickThin: pref.smartThickThin
+              })
+            });
+          }
+
+          if (allStrokes.length === 0) {
+            cv.width = 1;
+            cv.width = m.backingWidth;
+            return;
+          }
+
+          const ctx = cv.getContext('2d');
+          if (!ctx) return;
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, cv.width, cv.height);
+          ctx.setTransform(m.scaleX, 0, 0, m.scaleY, 0, 0);
+
+          const b = computeStrokesBoundingBox(allStrokes);
+          if (b) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(29, 78, 216, 0.34)';
+            ctx.fillStyle = 'rgba(239, 246, 255, 0.14)';
+            ctx.lineWidth = 1.25;
+            ctx.setLineDash([5, 4]);
+            const pad = 12;
+            const rx = b.minX - pad, ry = b.minY - pad;
+            const rw = b.width + pad * 2, rh = b.height + pad * 2;
+            ctx.beginPath();
+            if (ctx.roundRect) {
+              ctx.roundRect(rx, ry, rw, rh, 10);
+            } else {
+              ctx.rect(rx, ry, rw, rh);
+            }
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          for (const st of allStrokes) {
+            drawCalligraphicStroke(ctx, st, 0, 0, 1, 1);
+          }
+        }
+
+        function resizeAllCanvases() {
+          ['handwriting-capture-canvas', 'handwriting-fly-canvas'].forEach(id => {
+            const cv = document.getElementById(id);
+            if (cv) syncOverlayCanvasSize(cv);
+          });
+          renderLiveHandwritingCapture();
+          renderHandwritingPage();
+        }
+
+        function scrollActiveLineIntoView() {
+          const scrollEl = document.getElementById('hw-paper-scroll');
+          if (!scrollEl || !runtime.lastLayout) return;
+          const cfg = getPageLayoutConfig();
+          const activeBottom = cfg.marginTop + (runtime.lastLayout.cursorLine + 1) * cfg.lineHeight + 24;
+          const activeTop = cfg.marginTop + runtime.lastLayout.cursorLine * cfg.lineHeight - 10;
+          if (activeBottom > scrollEl.scrollTop + scrollEl.clientHeight) {
+            scrollEl.scrollTop = activeBottom - scrollEl.clientHeight;
+          } else if (activeTop < scrollEl.scrollTop) {
+            scrollEl.scrollTop = Math.max(0, activeTop);
+          }
+        }
+
+        function updateLivePill(visible, progressFraction = 0, customText = null) {
+          const pill = document.getElementById('handwriting-live-pill');
+          const bar = document.getElementById('hw-live-progress-bar');
+          const txt = document.getElementById('hw-live-pill-text');
+          const commitBtn = document.getElementById('hw-live-commit-btn');
+          const cancelBtn = document.getElementById('hw-live-cancel-btn');
+          if (!pill) return;
+
+          if (runtime.gestureFeedbackTimerId && visible && !customText) {
+            clearTimeout(runtime.gestureFeedbackTimerId);
+            runtime.gestureFeedbackTimerId = null;
+          }
+          pill.classList.toggle('visible', Boolean(visible));
+          if (bar) bar.style.width = Math.round(hwClamp(progressFraction, 0, 1) * 100) + '%';
+
+          const isGestureOnly = Boolean(customText);
+          if (commitBtn) commitBtn.style.display = isGestureOnly ? 'none' : '';
+          if (cancelBtn) cancelBtn.style.display = isGestureOnly ? 'none' : '';
+
+          if (txt) {
+            if (customText) {
+              txt.textContent = customText;
+            } else if (runtime.isDrawing) {
+              txt.textContent = 'Đang viết... (dừng tay sẽ tự đưa về dòng)';
+            } else {
+              txt.textContent = 'Đang chờ nét tiếp theo...';
+            }
+          }
+        }
+
+        function showGestureFeedback(msg) {
+          updateLivePill(true, 1, msg);
+          if (runtime.gestureFeedbackTimerId) clearTimeout(runtime.gestureFeedbackTimerId);
+          runtime.gestureFeedbackTimerId = setTimeout(() => {
+            runtime.gestureFeedbackTimerId = null;
+            if (!runtime.isDrawing && runtime.pendingStrokes.length === 0) {
+              updateLivePill(false, 0);
+            }
+          }, 900);
+        }
+
+        function cancelPauseTimer() {
+          if (runtime.pauseTimerId) {
+            clearTimeout(runtime.pauseTimerId);
+            runtime.pauseTimerId = null;
+          }
+          if (runtime.pauseProgressRafId) {
+            cancelAnimationFrame(runtime.pauseProgressRafId);
+            runtime.pauseProgressRafId = null;
+          }
+        }
+
+        function startPauseTimer() {
+          cancelPauseTimer();
+          const delay = normalizeHandwritingPauseMs(notebook.preferences.pauseMs);
+          runtime.pauseStartAt = performance.now();
+          runtime.pauseDurationMs = delay;
+
+          const tickProgress = () => {
+            if (!runtime.pauseTimerId) return;
+            const elapsed = performance.now() - runtime.pauseStartAt;
+            const frac = hwClamp(elapsed / delay, 0, 1);
+            updateLivePill(true, frac);
+            if (frac < 1) {
+              runtime.pauseProgressRafId = requestAnimationFrame(tickProgress);
+            }
+          };
+          runtime.pauseProgressRafId = requestAnimationFrame(tickProgress);
+
+          runtime.pauseTimerId = setTimeout(() => {
+            runtime.pauseTimerId = null;
+            commitPendingHandwritingNow();
+          }, delay);
+        }
+
+        function discardPendingHandwriting() {
+          cancelPauseTimer();
+          runtime.isDrawing = false;
+          runtime.activePointerId = null;
+          runtime.activeRawPoints = [];
+          runtime.pendingStrokes = [];
+          updateLivePill(false, 0);
+          renderLiveHandwritingCapture();
+          renderHandwritingPage();
+        }
+
+        function animateFlyToLine(wordItem, sourceBounds, placedEntry) {
+          const flyCv = document.getElementById('handwriting-fly-canvas');
+          const pageCv = document.getElementById('handwriting-page-canvas');
+          if (!flyCv || !pageCv) {
+            runtime.flyingWordId = null;
+            renderHandwritingPage();
+            return;
+          }
+
+          if (runtime.flyAnimRafId) {
+            cancelAnimationFrame(runtime.flyAnimRafId);
+            runtime.flyAnimRafId = null;
+          }
+
+          const flyMetricsInit = syncOverlayCanvasSize(flyCv);
+          if (!flyMetricsInit) {
+            runtime.flyingWordId = null;
+            renderHandwritingPage();
+            return;
+          }
+
+          const pageRect = pageCv.getBoundingClientRect();
+          const dstX = (pageRect.left - flyMetricsInit.left) + placedEntry.x;
+          const dstY = (pageRect.top - flyMetricsInit.top) + placedEntry.y;
+
+          const srcX = sourceBounds.minX;
+          const srcY = sourceBounds.minY;
+          const srcScale = sourceBounds.width / Math.max(1, wordItem.normWidth);
+          const dstScale = placedEntry.scaleFromRef;
+
+          const ctx = flyCv.getContext('2d');
+          if (!ctx) {
+            runtime.flyingWordId = null;
+            renderHandwritingPage();
+            return;
+          }
+
+          runtime.flyingWordId = wordItem.id;
+          renderHandwritingPage();
+
+          const startT = performance.now();
+          const duration = 260;
+
+          const step = (now) => {
+            const rawT = hwClamp((now - startT) / duration, 0, 1);
+            const ease = 1 - Math.pow(1 - rawT, 3);
+
+            const curX = srcX + (dstX - srcX) * ease;
+            const curY = srcY + (dstY - srcY) * ease;
+            const curScale = srcScale + (dstScale - srcScale) * ease;
+
+            const fm = syncOverlayCanvasSize(flyCv) || flyMetricsInit;
+            ctx.setTransform(fm.scaleX, 0, 0, fm.scaleY, 0, 0);
+            ctx.clearRect(0, 0, fm.cssWidth, fm.cssHeight);
+
+            const boxAlpha = (1 - ease) * 0.35;
+            if (boxAlpha > 0.02) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(29, 78, 216, ' + boxAlpha.toFixed(3) + ')';
+              ctx.lineWidth = 1.2;
+              ctx.setLineDash([4, 4]);
+              ctx.strokeRect(curX - 6, curY - 6, wordItem.normWidth * curScale + 12, wordItem.normHeight * curScale + 12);
+              ctx.restore();
+            }
+
+            for (const st of wordItem.strokes || []) {
+              drawCalligraphicStroke(ctx, st, curX, curY, curScale, 1);
+            }
+
+            if (rawT < 1) {
+              runtime.flyAnimRafId = requestAnimationFrame(step);
+            } else {
+              runtime.flyAnimRafId = null;
+              runtime.flyingWordId = null;
+              flyCv.width = 1;
+              flyCv.width = fm.backingWidth;
+              renderHandwritingPage();
+            }
+          };
+
+          runtime.flyAnimRafId = requestAnimationFrame(step);
+        }
+
+        function commitPendingHandwritingNow(skipAnimation = false) {
+          cancelPauseTimer();
+          const page = getActivePage();
+          const pref = notebook.preferences;
+
+          if (runtime.isDrawing && runtime.activeRawPoints.length > 0) {
+            const finalizedPts = computeCalligraphicStrokePoints(runtime.activeRawPoints, {
+              baseWidth: pref.baseWidth,
+              smartThickThin: pref.smartThickThin
+            });
+            if (finalizedPts.length > 0) {
+              runtime.pendingStrokes.push({
+                color: pref.inkColor,
+                baseWidth: pref.baseWidth,
+                points: finalizedPts
+              });
+            }
+            runtime.isDrawing = false;
+            runtime.activePointerId = null;
+            runtime.activeRawPoints = [];
+          }
+
+          if (runtime.pendingStrokes.length === 0) {
+            updateLivePill(false, 0);
+            renderLiveHandwritingCapture();
+            return false;
+          }
+
+          const cluster = runtime.pendingStrokes.slice();
+          runtime.pendingStrokes = [];
+          updateLivePill(false, 0);
+          renderLiveHandwritingCapture();
+
+          if (detectHandwritingNewlineGesture(cluster)) {
+            page.words.push({
+              id: 'hw_br_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+              strokes: [],
+              normWidth: 0,
+              normHeight: 0,
+              refLineHeight: page.lineHeight || 44,
+              verticalAlign: 'baseline',
+              isLineBreak: true
+            });
+            page.updatedAt = Date.now();
+            saveNotebookToStorage();
+            renderHandwritingPage();
+            scrollActiveLineIntoView();
+            if (runtime.drawerOpen) renderPagesList();
+            showGestureFeedback('↵ Đã xuống dòng (\\\\)');
+            return true;
+          }
+
+          const normalized = normalizeHandwritingClusterToWord(cluster, page.lineHeight || 44);
+          if (!normalized) return false;
+
+          page.words.push(normalized.word);
+          page.updatedAt = Date.now();
+          saveNotebookToStorage();
+
+          const cfg = getPageLayoutConfig();
+          const layout = layoutHandwritingPage(page.words, cfg);
+          runtime.lastLayout = layout;
+          const placedEntry = layout.placed.find(p => p.item.id === normalized.word.id);
+
+          renderHandwritingPage();
+          scrollActiveLineIntoView();
+          if (runtime.drawerOpen) renderPagesList();
+
+          if (placedEntry && !skipAnimation) {
+            animateFlyToLine(normalized.word, normalized.sourceBounds, placedEntry);
+          }
+          return true;
+        }
+
+        function insertLineBreak() {
+          commitPendingHandwritingNow(true);
+          const page = getActivePage();
+          page.words.push({
+            id: 'hw_br_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            strokes: [],
+            normWidth: 0,
+            normHeight: 0,
+            refLineHeight: page.lineHeight || 44,
+            verticalAlign: 'baseline',
+            isLineBreak: true
+          });
+          page.updatedAt = Date.now();
+          saveNotebookToStorage();
+          renderHandwritingPage();
+          scrollActiveLineIntoView();
+          if (runtime.drawerOpen) renderPagesList();
+        }
+
+        function insertSpace() {
+          commitPendingHandwritingNow(true);
+          const page = getActivePage();
+          page.words.push({
+            id: 'hw_sp_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            strokes: [],
+            normWidth: 0,
+            normHeight: 0,
+            refLineHeight: page.lineHeight || 44,
+            verticalAlign: 'baseline',
+            isSpace: true
+          });
+          page.updatedAt = Date.now();
+          saveNotebookToStorage();
+          renderHandwritingPage();
+          scrollActiveLineIntoView();
+        }
+
+        function deleteLastWord() {
+          if (runtime.pendingStrokes.length > 0) {
+            runtime.pendingStrokes.pop();
+            if (runtime.pendingStrokes.length === 0) {
+              cancelPauseTimer();
+              updateLivePill(false, 0);
+            } else {
+              startPauseTimer();
+            }
+            renderLiveHandwritingCapture();
+            renderHandwritingPage();
+            return;
+          }
+          const page = getActivePage();
+          if (page.words.length === 0) return;
+          page.words.pop();
+          page.updatedAt = Date.now();
+          saveNotebookToStorage();
+          renderHandwritingPage();
+          scrollActiveLineIntoView();
+          if (runtime.drawerOpen) renderPagesList();
+        }
+
+        function clearActivePage() {
+          discardPendingHandwriting();
+          const page = getActivePage();
+          page.words = [];
+          page.updatedAt = Date.now();
+          runtime.confirmClearPage = false;
+          syncSettingsUI();
+          saveNotebookToStorage();
+          renderHandwritingPage();
+          if (runtime.drawerOpen) renderPagesList();
+          showToast('Đã xóa sạch nội dung trang.');
+        }
+
+        // =========================================================================
+        // MULTI-PAGE OPERATIONS
+        // =========================================================================
+        function switchToPage(pageId) {
+          if (!pageId || pageId === notebook.activePageId) return;
+          commitPendingHandwritingNow(true);
+          const exists = notebook.pages.some(p => p.id === pageId);
+          if (!exists) return;
+          notebook.activePageId = pageId;
+          runtime.confirmClearPage = false;
+          runtime.confirmDeletePageId = null;
+          saveNotebookToStorage();
+          const scrollEl = document.getElementById('hw-paper-scroll');
+          if (scrollEl) scrollEl.scrollTop = 0;
+          syncAllUI();
+        }
+
+        function addNewPage() {
+          commitPendingHandwritingNow(true);
+          const cur = getActivePage();
+          const nextNum = notebook.pages.length + 1;
+          const page = createPage(nextNum, { lineHeight: cur ? cur.lineHeight : 44 });
+          notebook.pages.push(page);
+          notebook.activePageId = page.id;
+          runtime.confirmClearPage = false;
+          saveNotebookToStorage();
+          const scrollEl = document.getElementById('hw-paper-scroll');
+          if (scrollEl) scrollEl.scrollTop = 0;
+          syncAllUI();
+          showToast('Đã tạo ' + page.title);
+        }
+
+        function duplicatePage(pageId) {
+          commitPendingHandwritingNow(true);
+          const idx = notebook.pages.findIndex(p => p.id === pageId);
+          if (idx === -1) return;
+          const src = notebook.pages[idx];
+          const copy = createPage(notebook.pages.length + 1, {
+            title: src.title + ' (bản sao)',
+            lineHeight: src.lineHeight,
+            words: JSON.parse(JSON.stringify(src.words))
+          });
+          notebook.pages.splice(idx + 1, 0, copy);
+          notebook.activePageId = copy.id;
+          saveNotebookToStorage();
+          syncAllUI();
+          showToast('Đã nhân bản trang.');
+        }
+
+        function deletePage(pageId) {
+          commitPendingHandwritingNow(true);
+          if (notebook.pages.length <= 1) {
+            const p0 = notebook.pages[0];
+            p0.words = [];
+            p0.title = 'Trang 1';
+            p0.updatedAt = Date.now();
+            runtime.confirmDeletePageId = null;
+            saveNotebookToStorage();
+            syncAllUI();
+            showToast('Đã làm mới Trang 1.');
+            return;
+          }
+          const idx = notebook.pages.findIndex(p => p.id === pageId);
+          if (idx === -1) return;
+          notebook.pages.splice(idx, 1);
+          if (notebook.activePageId === pageId) {
+            const nextPage = notebook.pages[Math.min(idx, notebook.pages.length - 1)];
+            notebook.activePageId = nextPage.id;
+          }
+          runtime.confirmDeletePageId = null;
+          saveNotebookToStorage();
+          syncAllUI();
+          showToast('Đã xóa trang.');
+        }
+
+        function commitRenamePage(pageId, newTitle) {
+          const cleaned = (newTitle || '').trim();
+          if (cleaned) {
+            const target = notebook.pages.find(p => p.id === pageId);
+            if (target) {
+              target.title = cleaned;
+              target.updatedAt = Date.now();
+              saveNotebookToStorage();
+            }
+          }
+          runtime.renamingPageId = null;
+          syncAllUI();
+        }
+
+        // =========================================================================
+        // MINI THUMBNAIL RENDERER FOR SAVED PAGES DRAWER
+        // =========================================================================
+        function renderPageThumbnail(canvas, page) {
+          const cssW = 56, cssH = 68;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(cssW * dpr);
+          canvas.height = Math.round(cssH * dpr);
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const virtualW = 280;
+          const scale = cssW / virtualW;
+          const virtualH = cssH / scale;
+          const cfg = {
+            pageWidth: virtualW,
+            marginLeft: 20,
+            marginRight: 12,
+            marginTop: 14,
+            lineHeight: page.lineHeight || 44,
+            wordGapRatio: 0.34,
+            minLines: 8
+          };
+          const layout = layoutHandwritingPage(page.words, cfg);
+
+          ctx.save();
+          ctx.scale(scale, scale);
+          renderPaperToContext(ctx, virtualW, virtualH, page, cfg, layout, false);
+          ctx.restore();
+        }
+
+        function renderPagesList() {
+          const list = document.getElementById('pages-list');
+          if (!list) return;
+          list.innerHTML = '';
+
+          notebook.pages.forEach((page, idx) => {
+            const isActive = page.id === notebook.activePageId;
+            const isRenaming = runtime.renamingPageId === page.id;
+            const isConfirmDel = runtime.confirmDeletePageId === page.id;
+            const wordCount = countRealWords(page.words);
+
+            const card = document.createElement('div');
+            card.className = 'page-card' + (isActive ? ' active' : '');
+            card.setAttribute('role', 'listitem');
+            card.dataset.pageId = page.id;
+
+            const thumb = document.createElement('canvas');
+            thumb.className = 'page-thumb';
+            thumb.setAttribute('aria-hidden', 'true');
+            renderPageThumbnail(thumb, page);
+            card.appendChild(thumb);
+
+            const info = document.createElement('div');
+            info.className = 'page-info';
+
+            if (isRenaming) {
+              const row = document.createElement('div');
+              row.className = 'page-rename-row';
+              const input = document.createElement('input');
+              input.type = 'text';
+              input.className = 'page-rename-input';
+              input.value = page.title;
+              input.setAttribute('aria-label', 'Tên trang mới');
+              input.addEventListener('click', (e) => e.stopPropagation());
+              input.addEventListener('keydown', (e) => {
+                e.stopPropagation();
+                if (e.key === 'Enter') {
+                  commitRenamePage(page.id, input.value);
+                } else if (e.key === 'Escape') {
+                  runtime.renamingPageId = null;
+                  renderPagesList();
+                }
+              });
+
+              const saveBtn = document.createElement('button');
+              saveBtn.type = 'button';
+              saveBtn.className = 'page-act-btn';
+              saveBtn.textContent = 'Lưu';
+              saveBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                commitRenamePage(page.id, input.value);
+              });
+
+              row.appendChild(input);
+              row.appendChild(saveBtn);
+              info.appendChild(row);
+              setTimeout(() => { input.focus(); input.select(); }, 0);
+            } else {
+              const nameEl = document.createElement('div');
+              nameEl.className = 'page-name';
+              nameEl.textContent = page.title;
+              info.appendChild(nameEl);
+            }
+
+            const metaEl = document.createElement('div');
+            metaEl.className = 'page-meta';
+            metaEl.textContent = wordCount + ' từ · ' + formatShortTime(page.updatedAt);
+            info.appendChild(metaEl);
+
+            if (!isRenaming) {
+              const actions = document.createElement('div');
+              actions.className = 'page-actions';
+
+              const renameBtn = document.createElement('button');
+              renameBtn.type = 'button';
+              renameBtn.className = 'page-act-btn';
+              renameBtn.textContent = 'Đổi tên';
+              renameBtn.setAttribute('aria-label', 'Đổi tên "' + page.title + '"');
+              renameBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                runtime.renamingPageId = page.id;
+                runtime.confirmDeletePageId = null;
+                renderPagesList();
+              });
+
+              const dupBtn = document.createElement('button');
+              dupBtn.type = 'button';
+              dupBtn.className = 'page-act-btn';
+              dupBtn.textContent = 'Nhân bản';
+              dupBtn.setAttribute('aria-label', 'Nhân bản "' + page.title + '"');
+              dupBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                duplicatePage(page.id);
+              });
+
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'page-act-btn danger' + (isConfirmDel ? ' confirming' : '');
+              delBtn.textContent = isConfirmDel ? 'Xác nhận xóa?' : (notebook.pages.length <= 1 ? 'Làm mới' : 'Xóa');
+              delBtn.setAttribute('aria-label', 'Xóa "' + page.title + '"');
+              delBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (isConfirmDel) {
+                  deletePage(page.id);
+                } else {
+                  runtime.confirmDeletePageId = page.id;
+                  renderPagesList();
+                }
+              });
+
+              actions.appendChild(renameBtn);
+              actions.appendChild(dupBtn);
+              actions.appendChild(delBtn);
+              info.appendChild(actions);
+            }
+
+            card.appendChild(info);
+            card.addEventListener('click', () => {
+              if (isRenaming) return;
+              switchToPage(page.id);
+              if (window.innerWidth <= 900) {
+                setDrawerOpen(false);
+              }
+            });
+            list.appendChild(card);
+          });
+        }
+
+        // =========================================================================
+        // EXPORT / IMPORT / STANDALONE DOWNLOAD
+        // =========================================================================
+        function exportCurrentPagePNG() {
+          commitPendingHandwritingNow(true);
+          const page = getActivePage();
+          const cfg = getPageLayoutConfig();
+          const layout = layoutHandwritingPage(page.words, cfg);
+          const cssW = Math.max(cfg.pageWidth, 900);
+          const exportCfg = { ...cfg, pageWidth: cssW };
+          const exportLayout = layoutHandwritingPage(page.words, exportCfg);
+          const cssH = Math.max(760, exportCfg.marginTop + exportLayout.totalLines * exportCfg.lineHeight + 48);
+          const dpr = 2;
+
+          const outCv = document.createElement('canvas');
+          outCv.width = Math.round(cssW * dpr);
+          outCv.height = Math.round(cssH * dpr);
+          const ctx = outCv.getContext('2d');
+          if (!ctx) return;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          renderPaperToContext(ctx, cssW, cssH, page, exportCfg, exportLayout, false);
+
+          const url = outCv.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = (page.title || 'trang-viet-tay').replace(/[^\p{L}\p{N}_-]+/gu, '-') + '.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setSettingsOpen(false);
+          showToast('Đã lưu ảnh PNG của ' + page.title);
+        }
+
+        function exportNotebookJSON() {
+          commitPendingHandwritingNow(true);
+          const blob = new Blob([JSON.stringify(notebook, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'so-viet-tay-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          setSettingsOpen(false);
+          showToast('Đã sao lưu toàn bộ ' + notebook.pages.length + ' trang.');
+        }
+
+        function downloadStandaloneHTML() {
+          commitPendingHandwritingNow(true);
+          const html = '<!doctype html>\n' + document.documentElement.outerHTML;
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'so-viet-tay.html';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          setSettingsOpen(false);
+          showToast('Đã tải file HTML đơn lập.');
+        }
+
+        // =========================================================================
+        // UI SYNC & POPOVERS
+        // =========================================================================
+        function setDrawerOpen(open) {
+          runtime.drawerOpen = Boolean(open);
+          if (runtime.drawerOpen) {
+            setSettingsOpen(false);
+            commitPendingHandwritingNow(true);
+            renderPagesList();
+          } else {
+            runtime.renamingPageId = null;
+            runtime.confirmDeletePageId = null;
+          }
+          const drawer = document.getElementById('pages-drawer');
+          const backdrop = document.getElementById('pages-backdrop');
+          const trigger = document.getElementById('btn-pages-drawer');
+          if (drawer) {
+            drawer.classList.toggle('open', runtime.drawerOpen);
+            drawer.setAttribute('aria-hidden', runtime.drawerOpen ? 'false' : 'true');
+          }
+          if (backdrop) backdrop.classList.toggle('open', runtime.drawerOpen);
+          if (trigger) trigger.setAttribute('aria-expanded', runtime.drawerOpen ? 'true' : 'false');
+        }
+
+        function setSettingsOpen(open) {
+          runtime.settingsOpen = Boolean(open);
+          if (!runtime.settingsOpen) {
+            runtime.confirmClearPage = false;
+          }
+          const pop = document.getElementById('settings-popover');
+          const backdrop = document.getElementById('settings-backdrop');
+          const btn = document.getElementById('btn-settings');
+          if (pop) pop.classList.toggle('open', runtime.settingsOpen);
+          if (backdrop) backdrop.classList.toggle('open', runtime.settingsOpen);
+          if (btn) {
+            btn.classList.toggle('active', runtime.settingsOpen);
+            btn.setAttribute('aria-expanded', runtime.settingsOpen ? 'true' : 'false');
+          }
+          syncSettingsUI();
+        }
+
+        function setPenMode(active) {
+          if (!active) {
+            commitPendingHandwritingNow(true);
+          }
+          runtime.penMode = Boolean(active);
+          document.body.dataset.penMode = runtime.penMode ? 'write' : 'scroll';
+
+          const captureCv = document.getElementById('handwriting-capture-canvas');
+          if (captureCv) captureCv.classList.toggle('active', runtime.penMode);
+
+          const modeBtn = document.getElementById('btn-mode-toggle');
+          const modeLabel = document.getElementById('mode-toggle-label');
+          if (modeBtn) {
+            modeBtn.classList.toggle('pen-on', runtime.penMode);
+            modeBtn.setAttribute('aria-pressed', runtime.penMode ? 'true' : 'false');
+            modeBtn.setAttribute('aria-label', runtime.penMode ? 'Đang ở chế độ viết tay' : 'Đang ở chế độ cuộn xem');
+          }
+          if (modeLabel) {
+            modeLabel.textContent = runtime.penMode ? 'Viết' : 'Cuộn';
+          }
+          startOrStopCaretBlink(runtime.penMode);
+          renderHandwritingPage();
+        }
+
+        function syncSettingsUI() {
+          const pref = notebook.preferences;
+          const page = getActivePage();
+
+          document.querySelectorAll('[data-hw-color]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-hw-color') === pref.inkColor);
+          });
+          document.querySelectorAll('[data-hw-width]').forEach(btn => {
+            const bw = parseFloat(btn.getAttribute('data-hw-width'));
+            btn.classList.toggle('active', Math.abs(bw - pref.baseWidth) < 0.75);
+          });
+
+          const smartBtn = document.getElementById('hw-smart-calligraphy-btn');
+          if (smartBtn) {
+            const on = pref.smartThickThin !== false;
+            smartBtn.classList.toggle('active', on);
+            smartBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            smartBtn.textContent = on ? 'Đang bật' : 'Đang tắt';
+          }
+
+          const lhVal = document.getElementById('line-height-val');
+          if (lhVal) lhVal.textContent = String(page.lineHeight || 44);
+
+          const pauseSlider = document.getElementById('hw-pause-slider');
+          const pauseVal = document.getElementById('hw-pause-value');
+          const normPause = normalizeHandwritingPauseMs(pref.pauseMs);
+          if (pauseSlider) pauseSlider.value = String(normPause);
+          if (pauseVal) pauseVal.textContent = formatHandwritingPauseSeconds(normPause);
+
+          const clearBtn = document.getElementById('btn-clear-page');
+          if (clearBtn) {
+            clearBtn.classList.toggle('confirming', runtime.confirmClearPage);
+            clearBtn.textContent = runtime.confirmClearPage ? 'Nhấn lại để xóa sạch trang' : 'Xóa sạch trang này';
+          }
+        }
+
+        function syncHeaderUI() {
+          const idx = getActivePageIndex();
+          const page = getActivePage();
+          const total = notebook.pages.length;
+
+          const titleEl = document.getElementById('topbar-page-title');
+          const counterEl = document.getElementById('topbar-page-counter');
+          const prevBtn = document.getElementById('btn-prev-page');
+          const nextBtn = document.getElementById('btn-next-page');
+
+          if (titleEl) titleEl.textContent = page.title;
+          if (counterEl) counterEl.textContent = (idx + 1) + '/' + total;
+          if (prevBtn) prevBtn.disabled = idx <= 0;
+          if (nextBtn) nextBtn.disabled = idx >= total - 1;
+
+          document.body.dataset.pageCount = String(total);
+          document.body.dataset.activePageIndex = String(idx + 1);
+          document.body.dataset.activePageWords = String(countRealWords(page.words));
+        }
+
+        function syncAllUI() {
+          syncHeaderUI();
+          syncSettingsUI();
+          if (runtime.drawerOpen) renderPagesList();
+          renderHandwritingPage();
+        }
+
+        function startOrStopCaretBlink(active) {
+          if (runtime.cursorBlinkRafId) {
+            cancelAnimationFrame(runtime.cursorBlinkRafId);
+            runtime.cursorBlinkRafId = null;
+          }
+          runtime.cursorVisible = true;
+          if (!active) {
+            renderHandwritingPage();
+            return;
+          }
+          runtime.lastBlinkAt = performance.now();
+          const blinkLoop = (now) => {
+            if (!runtime.penMode) {
+              runtime.cursorBlinkRafId = null;
+              return;
+            }
+            if (now - runtime.lastBlinkAt >= 560) {
+              runtime.lastBlinkAt = now;
+              runtime.cursorVisible = !runtime.cursorVisible;
+              renderHandwritingPage();
+            }
+            runtime.cursorBlinkRafId = requestAnimationFrame(blinkLoop);
+          };
+          runtime.cursorBlinkRafId = requestAnimationFrame(blinkLoop);
+        }
+
+        // =========================================================================
+        // EVENT WIRING
+        // =========================================================================
+        function initEvents() {
+          const captureCv = document.getElementById('handwriting-capture-canvas');
+          const scrollEl = document.getElementById('hw-paper-scroll');
+
+          if (captureCv) {
+            const toLocalPoint = (ev, rectOverride = null) => {
+              const rect = rectOverride || captureCv.getBoundingClientRect();
+              return {
+                x: ev.clientX - rect.left,
+                y: ev.clientY - rect.top,
+                t: typeof ev.timeStamp === 'number' && Number.isFinite(ev.timeStamp) ? ev.timeStamp : performance.now(),
+                pressure: typeof ev.pressure === 'number' && Number.isFinite(ev.pressure) ? ev.pressure : 0.5,
+                pointerType: ev.pointerType || 'mouse'
+              };
+            };
+
+            const blockTouchScroll = (e) => {
+              if (runtime.penMode) e.preventDefault();
+            };
+            captureCv.addEventListener('touchstart', blockTouchScroll, { passive: false });
+            captureCv.addEventListener('touchmove', blockTouchScroll, { passive: false });
+
+            // Forward mouse wheel scroll to underlying notebook paper while in write mode
+            captureCv.addEventListener('wheel', (e) => {
+              if (scrollEl && !runtime.isDrawing) {
+                scrollEl.scrollTop += e.deltaY;
+              }
+            }, { passive: true });
+
+            captureCv.addEventListener('pointerdown', (e) => {
+              if (!runtime.penMode) return;
+              if (e.pointerType === 'mouse' && e.button !== 0) return;
+              if (runtime.settingsOpen) setSettingsOpen(false);
+              e.preventDefault();
+              e.stopPropagation();
+
+              syncOverlayCanvasSize(captureCv);
+              const rect = captureCv.getBoundingClientRect();
+
+              cancelPauseTimer();
+              runtime.isDrawing = true;
+              runtime.activePointerId = e.pointerId;
+              runtime.activeRawPoints = [toLocalPoint(e, rect)];
+              try { captureCv.setPointerCapture(e.pointerId); } catch (err) {}
+
+              const hintEl = document.getElementById('hw-paper-hint');
+              if (hintEl) hintEl.classList.add('hidden');
+
+              updateLivePill(true, 0);
+              renderLiveHandwritingCapture();
+            });
+
+            captureCv.addEventListener('pointermove', (e) => {
+              if (!runtime.isDrawing || e.pointerId !== runtime.activePointerId) return;
+              e.preventDefault();
+              const rect = captureCv.getBoundingClientRect();
+              const prevPt = runtime.activeRawPoints.length > 0
+                ? runtime.activeRawPoints[runtime.activeRawPoints.length - 1]
+                : null;
+              const coalesced = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
+              const samples = extractSafePointerSamples(e, coalesced, rect, prevPt);
+              for (const pt of samples) {
+                runtime.activeRawPoints.push(pt);
+              }
+              renderLiveHandwritingCapture();
+            });
+
+            const finishStroke = (e) => {
+              if (!runtime.isDrawing || e.pointerId !== runtime.activePointerId) return;
+              e.preventDefault();
+              try { captureCv.releasePointerCapture(e.pointerId); } catch (err) {}
+
+              if (e.type === 'pointerup' && Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) {
+                const rect = captureCv.getBoundingClientRect();
+                const endPt = toLocalPoint(e, rect);
+                const lastPt = runtime.activeRawPoints[runtime.activeRawPoints.length - 1];
+                if (!lastPt || Math.hypot(endPt.x - lastPt.x, endPt.y - lastPt.y) >= 0.5) {
+                  runtime.activeRawPoints.push(endPt);
+                }
+              }
+
+              const pref = notebook.preferences;
+              const pts = computeCalligraphicStrokePoints(runtime.activeRawPoints, {
+                baseWidth: pref.baseWidth,
+                smartThickThin: pref.smartThickThin
+              });
+              if (pts.length > 0) {
+                runtime.pendingStrokes.push({
+                  color: pref.inkColor,
+                  baseWidth: pref.baseWidth,
+                  points: pts
+                });
+              }
+              runtime.isDrawing = false;
+              runtime.activePointerId = null;
+              runtime.activeRawPoints = [];
+              renderLiveHandwritingCapture();
+
+              if (runtime.pendingStrokes.length > 0) {
+                startPauseTimer();
+              }
+            };
+
+            captureCv.addEventListener('pointerup', finishStroke);
+            captureCv.addEventListener('pointercancel', finishStroke);
+          }
+
+          // Top bar buttons
+          document.getElementById('btn-pages-drawer').addEventListener('click', () => setDrawerOpen(!runtime.drawerOpen));
+          document.getElementById('btn-close-drawer').addEventListener('click', () => setDrawerOpen(false));
+          document.getElementById('pages-backdrop').addEventListener('click', () => setDrawerOpen(false));
+
+          document.getElementById('btn-prev-page').addEventListener('click', () => {
+            const idx = getActivePageIndex();
+            if (idx > 0) switchToPage(notebook.pages[idx - 1].id);
+          });
+          document.getElementById('btn-next-page').addEventListener('click', () => {
+            const idx = getActivePageIndex();
+            if (idx < notebook.pages.length - 1) switchToPage(notebook.pages[idx + 1].id);
+          });
+
+          document.getElementById('btn-new-page').addEventListener('click', addNewPage);
+          document.getElementById('btn-drawer-new-page').addEventListener('click', () => {
+            addNewPage();
+            if (window.innerWidth <= 900) setDrawerOpen(false);
+          });
+
+          document.getElementById('btn-mode-toggle').addEventListener('click', () => setPenMode(!runtime.penMode));
+
+          document.querySelectorAll('[data-hw-color]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              notebook.preferences.inkColor = btn.getAttribute('data-hw-color') || '#1d4ed8';
+              saveNotebookToStorage();
+              syncSettingsUI();
+            });
+          });
+
+          document.querySelectorAll('[data-hw-width]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const w = parseFloat(btn.getAttribute('data-hw-width'));
+              notebook.preferences.baseWidth = hwClamp(w || 4.2, 2.0, 8.0);
+              saveNotebookToStorage();
+              syncSettingsUI();
+            });
+          });
+
+          document.getElementById('btn-space').addEventListener('click', insertSpace);
+          document.getElementById('pop-space-btn').addEventListener('click', () => {
+            insertSpace();
+            setSettingsOpen(false);
+          });
+          document.getElementById('btn-newline').addEventListener('click', insertLineBreak);
+          document.getElementById('btn-undo').addEventListener('click', deleteLastWord);
+
+          document.getElementById('hw-live-commit-btn').addEventListener('click', () => commitPendingHandwritingNow(false));
+          document.getElementById('hw-live-cancel-btn').addEventListener('click', discardPendingHandwriting);
+
+          // Settings popover
+          document.getElementById('btn-settings').addEventListener('click', () => setSettingsOpen(!runtime.settingsOpen));
+          document.getElementById('settings-backdrop').addEventListener('click', () => setSettingsOpen(false));
+
+          document.getElementById('hw-smart-calligraphy-btn').addEventListener('click', () => {
+            notebook.preferences.smartThickThin = !notebook.preferences.smartThickThin;
+            saveNotebookToStorage();
+            syncSettingsUI();
+          });
+
+          document.getElementById('btn-line-smaller').addEventListener('click', () => {
+            const page = getActivePage();
+            page.lineHeight = hwClamp((page.lineHeight || 44) - 4, 28, 76);
+            saveNotebookToStorage();
+            syncSettingsUI();
+            renderHandwritingPage();
+            scrollActiveLineIntoView();
+          });
+
+          document.getElementById('btn-line-larger').addEventListener('click', () => {
+            const page = getActivePage();
+            page.lineHeight = hwClamp((page.lineHeight || 44) + 4, 28, 76);
+            saveNotebookToStorage();
+            syncSettingsUI();
+            renderHandwritingPage();
+            scrollActiveLineIntoView();
+          });
+
+          document.getElementById('hw-pause-slider').addEventListener('input', (e) => {
+            notebook.preferences.pauseMs = normalizeHandwritingPauseMs(e.target.value);
+            saveNotebookToStorage();
+            syncSettingsUI();
+          });
+
+          document.getElementById('btn-clear-page').addEventListener('click', () => {
+            if (!runtime.confirmClearPage) {
+              runtime.confirmClearPage = true;
+              syncSettingsUI();
+              return;
+            }
+            clearActivePage();
+            setSettingsOpen(false);
+          });
+
+          document.getElementById('btn-export-png').addEventListener('click', exportCurrentPagePNG);
+          document.getElementById('btn-export-json').addEventListener('click', exportNotebookJSON);
+          document.getElementById('btn-download-html').addEventListener('click', downloadStandaloneHTML);
+
+          const importInput = document.getElementById('import-json-input');
+          document.getElementById('btn-import-json').addEventListener('click', () => {
+            if (importInput) importInput.click();
+          });
+          importInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              const restored = deserializeNotebook(String(reader.result || ''));
+              notebook = restored;
+              saveNotebookToStorage();
+              setSettingsOpen(false);
+              syncAllUI();
+              showToast('Đã nhập ' + notebook.pages.length + ' trang ghi chú.');
+            };
+            reader.readAsText(file);
+            importInput.value = '';
+          });
+
+          // Keyboard shortcuts
+          window.addEventListener('keydown', (e) => {
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+            if (tag === 'input' || tag === 'textarea') return;
+
+            if (e.key === 'Escape') {
+              if (runtime.settingsOpen) { setSettingsOpen(false); return; }
+              if (runtime.drawerOpen) { setDrawerOpen(false); return; }
+              if (runtime.pendingStrokes.length > 0 || runtime.isDrawing) {
+                discardPendingHandwriting();
+              }
+              return;
+            }
+
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+              e.preventDefault();
+              deleteLastWord();
+              return;
+            }
+
+            if (!runtime.penMode || runtime.drawerOpen || runtime.settingsOpen) return;
+
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (runtime.pendingStrokes.length > 0 || runtime.isDrawing) {
+                commitPendingHandwritingNow(false);
+              } else {
+                insertLineBreak();
+              }
+            } else if (e.key === ' ') {
+              e.preventDefault();
+              if (runtime.pendingStrokes.length > 0 || runtime.isDrawing) {
+                commitPendingHandwritingNow(false);
+              } else {
+                insertSpace();
+              }
+            } else if (e.key === 'Backspace') {
+              e.preventDefault();
+              deleteLastWord();
+            }
+          });
+
+          window.addEventListener('resize', () => {
+            resizeAllCanvases();
+          });
+
+          if (typeof ResizeObserver !== 'undefined') {
+            const stage = document.getElementById('paper-stage');
+            if (stage) {
+              const ro = new ResizeObserver(() => resizeAllCanvases());
+              ro.observe(stage);
+            }
+          }
+        }
+
+        // Boot
+        initEvents();
+        syncAllUI();
+        setPenMode(true);
+        requestAnimationFrame(() => resizeAllCanvases());
+      })();
+    </script>
+  </body>
+</html>
