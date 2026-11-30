@@ -558,21 +558,60 @@
       #hw-paper-hint {
         position: absolute;
         left: 50%;
-        top: 44%;
+        top: 48%;
         transform: translate(-50%, -50%);
-        max-width: min(460px, 82vw);
-        text-align: center;
+        width: min(620px, calc(100% - 56px));
+        text-align: left;
         color: var(--ink-muted);
-        font-size: 14px;
-        line-height: 1.55;
+        font-size: 13.5px;
+        line-height: 1.65;
         pointer-events: none;
         user-select: none;
-        transition: opacity 0.2s ease;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+        z-index: 6;
       }
 
       #hw-paper-hint.hidden {
         opacity: 0;
         visibility: hidden;
+      }
+
+      .hw-hint-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .hw-hint-line {
+        margin: 0;
+      }
+
+      .hw-hint-line strong {
+        font-weight: 600;
+        color: #6b6459;
+      }
+
+      .hw-hint-line.is-active {
+        color: #6b6459;
+      }
+
+      .hw-hint-line.is-active > strong:first-child {
+        color: var(--ink-primary);
+      }
+
+      @media (max-width: 680px) {
+        #hw-paper-hint {
+          top: 46%;
+          width: calc(100% - 44px);
+          font-size: 11.8px;
+          line-height: 1.5;
+        }
+        .hw-hint-list {
+          gap: 7px;
+        }
       }
 
       #handwriting-capture-canvas {
@@ -1519,8 +1558,27 @@
           <canvas id="handwriting-page-canvas" data-testid="handwriting-page-canvas"></canvas>
         </div>
 
-        <div id="hw-paper-hint">
-          Viết tay tự do lên trang — dừng tay để tự đưa vào dòng, chạm giữ tại dòng bất kỳ để viết tiếp tại dòng đó, viết <strong>\\</strong> để xuống dòng.
+        <div id="hw-paper-hint" aria-label="Hướng dẫn sử dụng">
+          <ul class="hw-hint-list">
+            <li class="hw-hint-line is-active" data-guide-mode="write">
+              <strong>Viết tay:</strong> Viết tự do lên trang — dừng tay để tự đưa chữ vào dòng; viết <strong>\\</strong> hoặc nhấn <strong>Dòng</strong> để xuống dòng, nhấn <strong>Cách</strong> để chèn khoảng trắng.
+            </li>
+            <li class="hw-hint-line" data-guide-mode="scroll">
+              <strong>Chọn dòng &amp; cuộn trang:</strong> Chạm giữ lâu tại dòng bất kỳ để đặt con trỏ viết tiếp tại dòng đó (nhấn <strong>Về cuối</strong> để quay lại cuối trang); chọn <strong>Cuộn</strong> để lướt xem trang dài.
+            </li>
+            <li class="hw-hint-line" data-guide-mode="settings">
+              <strong>Bút &amp; thời gian dừng:</strong> Chọn <strong>màu mực</strong> và <strong>độ dày nét</strong> (Mảnh / Vừa / Đậm) trên thanh công cụ (hoặc trong <strong>⋯</strong> trên điện thoại); mở <strong>⋯</strong> để bật/tắt <strong>nét đậm nhạt</strong>, chỉnh <strong>cỡ dòng (A− / A+)</strong> và kéo thanh <strong>thời gian dừng tay</strong> tự đưa vào dòng.
+            </li>
+            <li class="hw-hint-line" data-guide-mode="draw">
+              <strong>Vẽ tay &amp; di chuyển hình:</strong> Chọn <strong>Vẽ</strong> để phác thảo tự do, phóng to/thu nhỏ trang và chọn <strong>Di chuyển</strong> để kéo đổi vị trí hình vẽ — chữ viết tay sẽ tự động tránh vùng đã vẽ.
+            </li>
+            <li class="hw-hint-line" data-guide-mode="image">
+              <strong>Dán &amp; cắt ảnh:</strong> Nhấn <strong>Ctrl+V</strong>, nút <strong>Dán ảnh</strong> hoặc chọn ảnh từ máy trong <strong>⋯</strong>; kéo ảnh để di chuyển, kéo 4 góc để đổi cỡ, nhấn <strong>Cắt ảnh</strong> (hoặc nhấp đúp) để cắt tự do.
+            </li>
+            <li class="hw-hint-line" data-guide-mode="erase">
+              <strong>Tẩy xóa, hoàn tác &amp; lưu trang:</strong> Chọn <strong>Tẩy</strong> để xóa nét vẽ hoặc từng từ, nhấn <strong>Backspace / Ctrl+Z</strong> để hoàn tác; bấm <strong>Trang mới</strong> hoặc danh sách góc trái trên để lưu nhiều trang, mở <strong>⋯</strong> để xuất <strong>PNG</strong>, sao lưu <strong>JSON</strong> hoặc tải file <strong>HTML</strong>.
+            </li>
+          </ul>
         </div>
 
         <canvas
@@ -5905,15 +5963,9 @@
 
           const hintEl = document.getElementById('hw-paper-hint');
           if (hintEl) {
-            if (validMode === 'draw') {
-              hintEl.innerHTML = 'Vẽ tay tự do lên trang — chọn <strong>Di chuyển</strong> để kéo đổi vị trí hình vẽ, hoặc phóng to/thu nhỏ để vẽ chi tiết.';
-            } else if (validMode === 'erase') {
-              hintEl.innerHTML = 'Kéo hoặc chạm vào nét vẽ hay chữ viết tay để tẩy xóa.';
-            } else if (validMode === 'scroll') {
-              hintEl.innerHTML = 'Đang ở chế độ cuộn xem — chạm giữ tại một dòng bất kỳ để chọn viết tiếp tại dòng đó.';
-            } else {
-              hintEl.innerHTML = 'Viết tay tự do lên trang — dừng tay để tự đưa vào dòng, chạm giữ tại dòng bất kỳ để viết tiếp tại dòng đó, viết <strong>\\\\</strong> để xuống dòng.';
-            }
+            hintEl.querySelectorAll('.hw-hint-line').forEach((item) => {
+              item.classList.toggle('is-active', item.getAttribute('data-guide-mode') === validMode);
+            });
           }
 
           cancelLongPress(true);
