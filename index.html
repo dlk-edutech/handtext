@@ -1026,6 +1026,11 @@
         transform: translateX(-50%) translateY(0);
       }
 
+      body[data-image-selected="1"] #app-toast,
+      body[data-image-cropping="1"] #app-toast {
+        top: calc(var(--bar-h) + 56px);
+      }
+
       .sr-only {
         position: absolute;
         width: 1px;
@@ -1036,6 +1041,120 @@
         clip: rect(0, 0, 0, 0);
         white-space: nowrap;
         border: 0;
+      }
+
+      /* Floating image & crop toolbar (top-center of stage so it never collides with bottom zoom dock) */
+      #image-crop-bar {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-6px);
+        z-index: 36;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 6px;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        box-shadow: var(--shadow-pop);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.16s ease, transform 0.16s ease;
+        user-select: none;
+        max-width: calc(100vw - 16px);
+      }
+
+      #image-crop-bar.visible {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .img-bar-group {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .img-bar-group.hidden {
+        display: none;
+      }
+
+      .img-bar-btn {
+        appearance: none;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--ink-primary);
+        font-family: var(--font-ui);
+        font-size: 12.5px;
+        font-weight: 500;
+        height: 30px;
+        padding: 0 9px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+      }
+
+      .img-bar-btn:hover {
+        background: rgba(28, 25, 23, 0.06);
+      }
+
+      .img-bar-btn.primary {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .img-bar-btn.primary:hover {
+        background: #1e40af;
+      }
+
+      .img-bar-btn.danger {
+        color: var(--danger);
+      }
+
+      .img-bar-btn.danger:hover {
+        background: var(--danger-soft);
+      }
+
+      .img-bar-btn svg {
+        width: 14px;
+        height: 14px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .img-bar-divider {
+        width: 1px;
+        height: 18px;
+        background: var(--border-subtle);
+        margin: 0 2px;
+      }
+
+      #handwriting-page-canvas[data-img-cursor="nwse"] {
+        cursor: nwse-resize;
+      }
+      #handwriting-page-canvas[data-img-cursor="nesw"] {
+        cursor: nesw-resize;
+      }
+      #handwriting-page-canvas[data-img-cursor="ns"] {
+        cursor: ns-resize;
+      }
+      #handwriting-page-canvas[data-img-cursor="ew"] {
+        cursor: ew-resize;
+      }
+      #handwriting-page-canvas[data-img-cursor="move"] {
+        cursor: move;
       }
 
       /* Responsive tuning: keep writing area maximized & touch targets comfortable on mobile */
@@ -1054,24 +1173,32 @@
         }
         .topbar {
           padding: 0 4px;
-          gap: 3px;
+          gap: 2px;
+        }
+        .bar-group {
+          gap: 2px;
         }
         .tb-btn {
-          height: 38px;
-          min-width: 32px;
-          padding: 0 5px;
+          height: 36px;
+          min-width: 29px;
+          padding: 0 4px;
         }
         .tb-pages-trigger {
-          padding: 0 6px;
-          max-width: 96px;
+          padding: 0 5px;
+          max-width: 80px;
+          gap: 3px;
         }
         .tb-page-title {
-          max-width: 44px;
+          max-width: 34px;
+          font-size: 12px;
+        }
+        .tb-page-counter {
+          font-size: 10.5px;
         }
         .mode-btn {
-          height: 32px;
-          padding: 0 6px;
-          font-size: 11.5px;
+          height: 31px;
+          padding: 0 5px;
+          font-size: 11px;
         }
         .mode-btn svg {
           display: none;
@@ -1096,17 +1223,30 @@
           transform: translateX(-50%);
           bottom: 10px;
           max-width: calc(100vw - 12px);
+          padding: 4px 5px;
+          gap: 2px;
         }
         #line-cursor-dock {
           right: 10px;
           bottom: 10px;
           max-width: calc(100vw - 20px);
         }
+        #image-crop-bar {
+          top: 8px;
+          padding: 4px;
+          max-width: calc(100vw - 12px);
+        }
+        .img-bar-btn {
+          height: 32px;
+          padding: 0 7px;
+          font-size: 12px;
+        }
         .zoom-btn {
           height: 34px;
-          min-width: 32px;
-          padding: 0 6px;
-          font-size: 12px;
+          min-width: 28px;
+          padding: 0 5px;
+          font-size: 11.5px;
+          white-space: nowrap;
         }
         .zoom-label-sm-hide {
           display: none;
@@ -1251,6 +1391,21 @@
         <div class="bar-group">
           <button
             type="button"
+            id="btn-paste-image"
+            class="tb-btn"
+            aria-label="Dán ảnh từ bộ nhớ tạm"
+            title="Dán ảnh từ clipboard (Ctrl+V)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            <span class="hide-md">Dán ảnh</span>
+          </button>
+
+          <button
+            type="button"
             id="btn-space"
             class="tb-btn hide-sm"
             aria-label="Chèn khoảng cách"
@@ -1336,6 +1491,39 @@
           <span class="line-cursor-label" id="line-cursor-label">Dòng 1</span>
           <div class="zoom-divider" aria-hidden="true"></div>
           <button type="button" class="line-cursor-btn" id="btn-cursor-to-end" title="Đưa con trỏ viết về cuối trang">Về cuối</button>
+        </div>
+
+        <div id="image-crop-bar" data-testid="image-crop-bar" role="toolbar" aria-label="Công cụ chỉnh sửa và cắt ảnh">
+          <div class="img-bar-group" id="img-bar-selected">
+            <button type="button" class="img-bar-btn primary" id="btn-img-crop" title="Cắt vùng hiển thị của ảnh">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6.13 1 6 16a2 2 0 0 0 2 2h15" />
+                <path d="M1 6.13 16 6a2 2 0 0 1 2 2v15" />
+              </svg>
+              <span>Cắt ảnh</span>
+            </button>
+            <button type="button" class="img-bar-btn danger" id="btn-img-delete" title="Xóa ảnh đang chọn">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+              </svg>
+              <span>Xóa ảnh</span>
+            </button>
+            <div class="img-bar-divider" aria-hidden="true"></div>
+            <button type="button" class="img-bar-btn" id="btn-img-done" title="Hoàn tất chỉnh ảnh">Xong</button>
+          </div>
+          <div class="img-bar-group hidden" id="img-bar-cropping">
+            <button type="button" class="img-bar-btn primary" id="btn-crop-apply" title="Áp dụng vùng cắt (Enter)">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span>Áp dụng cắt</span>
+            </button>
+            <button type="button" class="img-bar-btn" id="btn-crop-reset" title="Khôi phục ảnh gốc chưa cắt">Đặt lại</button>
+            <button type="button" class="img-bar-btn" id="btn-crop-cancel" title="Hủy cắt ảnh (Esc)">Hủy</button>
+          </div>
         </div>
 
         <div id="draw-zoom-dock" data-testid="draw-zoom-dock" role="toolbar" aria-label="Công cụ vẽ và thu phóng">
@@ -1441,6 +1629,10 @@
 
       <div class="pop-section">
         <div class="pop-action-grid">
+          <button type="button" class="pop-btn" id="pop-paste-image">Dán ảnh (Ctrl+V)</button>
+          <button type="button" class="pop-btn" id="pop-upload-image">Chọn ảnh từ máy</button>
+        </div>
+        <div class="pop-action-grid">
           <button type="button" class="pop-btn" id="btn-export-png">Lưu ảnh PNG</button>
           <button type="button" class="pop-btn" id="btn-export-json">Sao lưu JSON</button>
           <button type="button" class="pop-btn" id="btn-import-json">Nhập JSON</button>
@@ -1454,6 +1646,7 @@
     </section>
 
     <input type="file" id="import-json-input" accept="application/json,.json" class="sr-only" aria-label="Chọn tệp sao lưu JSON" />
+    <input type="file" id="upload-image-input" accept="image/*" class="sr-only" aria-label="Chọn ảnh từ máy để chèn vào trang" />
 
     <!-- Slide-Over Saved Pages Drawer -->
     <div id="pages-backdrop" aria-hidden="true"></div>
@@ -2692,7 +2885,204 @@
           return out;
         }
 
-        function layoutHandwritingPage(words, config, drawings = [], cursorOptions = null) {
+        function normalizeImageCrop(crop) {
+          const x = hwClamp(crop && typeof crop.x === 'number' && Number.isFinite(crop.x) ? crop.x : 0, 0, 0.95);
+          const y = hwClamp(crop && typeof crop.y === 'number' && Number.isFinite(crop.y) ? crop.y : 0, 0, 0.95);
+          const w = hwClamp(crop && typeof crop.w === 'number' && Number.isFinite(crop.w) ? crop.w : 1, 0.05, 1 - x);
+          const h = hwClamp(crop && typeof crop.h === 'number' && Number.isFinite(crop.h) ? crop.h : 1, 0.05, 1 - y);
+          return { x, y, w, h };
+        }
+
+        function normalizePastedImage(raw) {
+          if (!raw || typeof raw !== 'object') return null;
+          if (typeof raw.src !== 'string' || !raw.src) return null;
+          const naturalWidth = Math.max(1, typeof raw.naturalWidth === 'number' && Number.isFinite(raw.naturalWidth) ? raw.naturalWidth : 300);
+          const naturalHeight = Math.max(1, typeof raw.naturalHeight === 'number' && Number.isFinite(raw.naturalHeight) ? raw.naturalHeight : 200);
+          const width = Math.max(24, typeof raw.width === 'number' && Number.isFinite(raw.width) ? raw.width : Math.min(320, naturalWidth));
+          const height = Math.max(24, typeof raw.height === 'number' && Number.isFinite(raw.height) ? raw.height : Math.min(240, naturalHeight));
+          const x = typeof raw.x === 'number' && Number.isFinite(raw.x) ? Math.max(4, raw.x) : 44;
+          const y = typeof raw.y === 'number' && Number.isFinite(raw.y) ? Math.max(4, raw.y) : 24;
+          return {
+            id: typeof raw.id === 'string' && raw.id.trim() ? raw.id : ('img_' + Date.now() + '_' + Math.floor(Math.random() * 10000)),
+            src: raw.src,
+            naturalWidth,
+            naturalHeight,
+            x,
+            y,
+            width,
+            height,
+            crop: normalizeImageCrop(raw.crop)
+          };
+        }
+
+        function computeImageExclusionZones(images, options = {}) {
+          if (!images || images.length === 0) return [];
+          const padX = options.padX ?? 10;
+          const padY = options.padY ?? 4;
+          const out = [];
+          for (const img of images) {
+            if (!img || !Number.isFinite(img.x) || !Number.isFinite(img.y) || !Number.isFinite(img.width) || !Number.isFinite(img.height)) {
+              continue;
+            }
+            out.push({
+              minX: img.x - padX,
+              minY: img.y - padY,
+              maxX: img.x + img.width + padX,
+              maxY: img.y + img.height + padY
+            });
+          }
+          return out;
+        }
+
+        function computePastedImagePlacement(naturalWidth, naturalHeight, config, scrollTop = 0, viewportHeight = 600) {
+          const safeNW = Math.max(1, naturalWidth || 300);
+          const safeNH = Math.max(1, naturalHeight || 200);
+          const usableW = Math.max(120, config.pageWidth - config.marginLeft - config.marginRight);
+          const maxW = Math.min(usableW * 0.72, 360);
+          const maxH = Math.min(Math.max(180, viewportHeight * 0.45), 280);
+          const scale = Math.min(1, maxW / safeNW, maxH / safeNH);
+          const width = Math.max(48, Math.round(safeNW * scale));
+          const height = Math.max(48, Math.round(safeNH * scale));
+          const x = Math.max(config.marginLeft, Math.round(config.marginLeft + Math.min(16, (usableW - width) * 0.25)));
+          const y = Math.max(config.marginTop + 40, Math.round(scrollTop + 58));
+          return { x, y, width, height, crop: { x: 0, y: 0, w: 1, h: 1 } };
+        }
+
+        function findImageAtPoint(images, px, py, pad = 4) {
+          if (!images || images.length === 0) return null;
+          for (let i = images.length - 1; i >= 0; i--) {
+            const img = images[i];
+            if (px >= img.x - pad && px <= img.x + img.width + pad && py >= img.y - pad && py <= img.y + img.height + pad) {
+              return img;
+            }
+          }
+          return null;
+        }
+
+        function getImageFullFrame(img) {
+          const crop = normalizeImageCrop(img.crop);
+          const fullW = img.width / crop.w;
+          const fullH = img.height / crop.h;
+          return {
+            x: img.x - crop.x * fullW,
+            y: img.y - crop.y * fullH,
+            width: fullW,
+            height: fullH
+          };
+        }
+
+        function hitTestImageHandle(rect, px, py, handleRadius = 12, includeEdges = false) {
+          const r2 = handleRadius * handleRadius;
+          const x0 = rect.x, y0 = rect.y, x1 = rect.x + rect.width, y1 = rect.y + rect.height;
+          const mx = (x0 + x1) * 0.5, my = (y0 + y1) * 0.5;
+          const corners = [['nw', x0, y0], ['ne', x1, y0], ['sw', x0, y1], ['se', x1, y1]];
+          for (const [name, cx, cy] of corners) {
+            const dx = px - cx, dy = py - cy;
+            if (dx * dx + dy * dy <= r2) return name;
+          }
+          if (includeEdges) {
+            const edges = [['n', mx, y0], ['s', mx, y1], ['w', x0, my], ['e', x1, my]];
+            for (const [name, cx, cy] of edges) {
+              const dx = px - cx, dy = py - cy;
+              if (dx * dx + dy * dy <= r2) return name;
+            }
+            const strip = handleRadius * 0.65;
+            if (px >= x0 && px <= x1 && Math.abs(py - y0) <= strip) return 'n';
+            if (px >= x0 && px <= x1 && Math.abs(py - y1) <= strip) return 's';
+            if (py >= y0 && py <= y1 && Math.abs(px - x0) <= strip) return 'w';
+            if (py >= y0 && py <= y1 && Math.abs(px - x1) <= strip) return 'e';
+          }
+          if (px >= x0 && px <= x1 && py >= y0 && py <= y1) return 'inside';
+          return null;
+        }
+
+        function applyCropHandleDrag(startCrop, handle, dxNorm, dyNorm, minNormW = 0.08, minNormH = 0.08) {
+          const c = normalizeImageCrop(startCrop);
+          const minW = hwClamp(minNormW, 0.04, 0.5);
+          const minH = hwClamp(minNormH, 0.04, 0.5);
+          let left = c.x, top = c.y, right = c.x + c.w, bottom = c.y + c.h;
+
+          if (handle === 'inside') {
+            const clampedDx = hwClamp(dxNorm, -left, 1 - right);
+            const clampedDy = hwClamp(dyNorm, -top, 1 - bottom);
+            return { x: left + clampedDx, y: top + clampedDy, w: c.w, h: c.h };
+          }
+
+          if (handle === 'nw' || handle === 'w' || handle === 'sw') left = hwClamp(left + dxNorm, 0, right - minW);
+          if (handle === 'ne' || handle === 'e' || handle === 'se') right = hwClamp(right + dxNorm, left + minW, 1);
+          if (handle === 'nw' || handle === 'n' || handle === 'ne') top = hwClamp(top + dyNorm, 0, bottom - minH);
+          if (handle === 'sw' || handle === 's' || handle === 'se') bottom = hwClamp(bottom + dyNorm, top + minH, 1);
+          return { x: left, y: top, w: right - left, h: bottom - top };
+        }
+
+        function commitImageCrop(img, nextCrop) {
+          const full = getImageFullFrame(img);
+          const crop = normalizeImageCrop(nextCrop);
+          return {
+            ...img,
+            x: Math.max(4, full.x + crop.x * full.width),
+            y: Math.max(4, full.y + crop.y * full.height),
+            width: Math.max(24, crop.w * full.width),
+            height: Math.max(24, crop.h * full.height),
+            crop
+          };
+        }
+
+        function translateImage(img, dx, dy, limits = {}) {
+          const floorX = limits.minX ?? 4;
+          const floorY = limits.minY ?? 4;
+          return {
+            ...img,
+            x: Math.max(floorX, img.x + dx),
+            y: Math.max(floorY, img.y + dy)
+          };
+        }
+
+        function applyImageResize(startImg, handle, dx, dy, minSize = 40) {
+          const aspect = startImg.width / Math.max(1, startImg.height);
+          let targetW = startImg.width;
+          if (handle === 'se' || handle === 'ne') {
+            const candW = startImg.width + dx;
+            const candH = handle === 'se' ? startImg.height + dy : startImg.height - dy;
+            targetW = Math.abs(dx) >= Math.abs(dy) ? candW : candH * aspect;
+          } else {
+            const candW = startImg.width - dx;
+            const candH = handle === 'sw' ? startImg.height + dy : startImg.height - dy;
+            targetW = Math.abs(dx) >= Math.abs(dy) ? candW : candH * aspect;
+          }
+          const minW = Math.max(minSize, minSize * aspect);
+          let newW = hwClamp(targetW, minW, 1200);
+          let newH = newW / aspect;
+          if (newH < minSize) {
+            newH = minSize;
+            newW = newH * aspect;
+          }
+          let newX = startImg.x;
+          let newY = startImg.y;
+          if (handle === 'nw' || handle === 'sw') newX = startImg.x + (startImg.width - newW);
+          if (handle === 'nw' || handle === 'ne') newY = startImg.y + (startImg.height - newH);
+          if (newX < 4) {
+            const delta = 4 - newX;
+            newX = 4;
+            if (handle === 'nw' || handle === 'sw') {
+              newW = Math.max(minW, newW - delta);
+              newH = newW / aspect;
+              if (handle === 'nw') newY = startImg.y + (startImg.height - newH);
+            }
+          }
+          if (newY < 4) {
+            const delta = 4 - newY;
+            newY = 4;
+            if (handle === 'nw' || handle === 'ne') {
+              newH = Math.max(minSize, newH - delta);
+              newW = newH * aspect;
+              if (handle === 'nw') newX = startImg.x + (startImg.width - newW);
+            }
+          }
+          return { ...startImg, x: newX, y: newY, width: newW, height: newH };
+        }
+
+        function layoutHandwritingPage(words, config, drawings = [], cursorOptions = null, images = []) {
           const marginLeft = config.marginLeft;
           const marginRight = config.marginRight;
           const marginTop = config.marginTop;
@@ -2701,7 +3091,7 @@
           const rightEdge = marginLeft + usableWidth;
           const wordGap = Math.max(8, Math.round(lineHeight * (config.wordGapRatio ?? 0.34)));
           const minLines = Math.max(4, config.minLines ?? 12);
-          const obstacles = computeDrawingExclusionZones(drawings);
+          const obstacles = computeDrawingExclusionZones(drawings).concat(computeImageExclusionZones(images));
           const lineCfg = { pageWidth: config.pageWidth, marginLeft, marginRight, marginTop, lineHeight };
 
           const findNextAvailableSlot = (startLine, startX, itemWidth) => {
@@ -3126,7 +3516,8 @@
             updatedAt: ts,
             lineHeight: hwClamp(opts.lineHeight ?? 44, 28, 84),
             words: Array.isArray(opts.words) ? opts.words : [],
-            drawings: Array.isArray(opts.drawings) ? opts.drawings : []
+            drawings: Array.isArray(opts.drawings) ? opts.drawings : [],
+            images: Array.isArray(opts.images) ? opts.images : []
           };
         }
 
@@ -3162,7 +3553,8 @@
                 updatedAt: (typeof p.updatedAt === 'number' && Number.isFinite(p.updatedAt)) ? p.updatedAt : Date.now(),
                 lineHeight: (typeof p.lineHeight === 'number' && Number.isFinite(p.lineHeight)) ? hwClamp(p.lineHeight, 28, 84) : 44,
                 words: Array.isArray(p.words) ? p.words : [],
-                drawings: Array.isArray(p.drawings) ? p.drawings : []
+                drawings: Array.isArray(p.drawings) ? p.drawings : [],
+                images: Array.isArray(p.images) ? p.images.map(normalizePastedImage).filter(Boolean) : []
               }));
             if (pages.length === 0) {
               const init = createInitialNotebook();
@@ -3477,7 +3869,10 @@
           longPress: null,
           longPressConsumedPointerId: null,
           lineFlash: null, // { lineIndex, startAt, duration, rafId }
-          undoStack: [], // { pageId, words, drawings }
+          selectedImageId: null,
+          imageDragState: null, // { pointerId, imageId, handle, startX, startY, initialImg, moved }
+          croppingImage: null, // { id, fullFrame, draftCrop, dragHandle, dragStartX, dragStartY, dragStartCrop, pointerId }
+          undoStack: [], // { pageId, words, drawings, images }
           isPanning: false,
           panPointerId: null,
           panStart: null,
@@ -3502,6 +3897,298 @@
           confirmClearDrawings: false,
           toastTimerId: null
         };
+
+        const imageElementCache = new Map();
+
+        function getCachedImageElement(src, onLoadCallback = null) {
+          if (!src) return null;
+          let entry = imageElementCache.get(src);
+          if (!entry) {
+            const img = new Image();
+            entry = { img, loaded: false, failed: false, callbacks: [] };
+            img.onload = () => {
+              entry.loaded = true;
+              const cbs = entry.callbacks.slice();
+              entry.callbacks.length = 0;
+              for (const cb of cbs) cb();
+              renderHandwritingPage();
+              if (runtime.drawerOpen) renderPagesList();
+            };
+            img.onerror = () => {
+              entry.failed = true;
+              const cbs = entry.callbacks.slice();
+              entry.callbacks.length = 0;
+              for (const cb of cbs) cb();
+            };
+            img.src = src;
+            imageElementCache.set(src, entry);
+          }
+          if (entry.loaded) return entry.img;
+          if (onLoadCallback && !entry.failed) entry.callbacks.push(onLoadCallback);
+          return null;
+        }
+
+        function waitForPageImagesLoaded(page) {
+          const imgs = Array.isArray(page && page.images) ? page.images : [];
+          const pending = [];
+          for (const item of imgs) {
+            const el = getCachedImageElement(item.src);
+            if (!el) {
+              pending.push(new Promise((resolve) => {
+                getCachedImageElement(item.src, resolve);
+                setTimeout(resolve, 1500);
+              }));
+            }
+          }
+          return Promise.all(pending);
+        }
+
+        function handleToCursorAttr(handle) {
+          if (handle === 'nw' || handle === 'se') return 'nwse';
+          if (handle === 'ne' || handle === 'sw') return 'nesw';
+          if (handle === 'n' || handle === 's') return 'ns';
+          if (handle === 'e' || handle === 'w') return 'ew';
+          if (handle === 'inside') return 'move';
+          return '';
+        }
+
+        function setImageCanvasCursor(handle) {
+          const pageCv = document.getElementById('handwriting-page-canvas');
+          if (!pageCv) return;
+          const attr = handleToCursorAttr(handle);
+          if (attr) {
+            pageCv.dataset.imgCursor = attr;
+          } else {
+            delete pageCv.dataset.imgCursor;
+          }
+        }
+
+        function getActiveSelectedImage() {
+          if (!runtime.selectedImageId) return null;
+          const page = getActivePage();
+          const imgs = Array.isArray(page.images) ? page.images : [];
+          return imgs.find(im => im.id === runtime.selectedImageId) || null;
+        }
+
+        function syncImageBarUI() {
+          const bar = document.getElementById('image-crop-bar');
+          const selGroup = document.getElementById('img-bar-selected');
+          const cropGroup = document.getElementById('img-bar-cropping');
+          const page = getActivePage();
+          const imgs = Array.isArray(page.images) ? page.images : [];
+          const hasSelected = Boolean(runtime.selectedImageId && imgs.some(im => im.id === runtime.selectedImageId));
+          if (!hasSelected && runtime.selectedImageId) {
+            runtime.selectedImageId = null;
+          }
+          const isCropping = Boolean(runtime.croppingImage && imgs.some(im => im.id === runtime.croppingImage.id));
+          if (!isCropping && runtime.croppingImage) {
+            runtime.croppingImage = null;
+          }
+          const showBar = isCropping || (runtime.mode === 'draw' && hasSelected);
+          if (bar) bar.classList.toggle('visible', showBar);
+          if (selGroup) selGroup.classList.toggle('hidden', isCropping);
+          if (cropGroup) cropGroup.classList.toggle('hidden', !isCropping);
+          document.body.dataset.imageSelected = hasSelected ? '1' : '0';
+          document.body.dataset.imageCropping = isCropping ? '1' : '0';
+          document.body.dataset.activePageImages = String(imgs.length);
+        }
+
+        function enterImageCropMode(imageId) {
+          const page = getActivePage();
+          const img = (page.images || []).find(im => im.id === imageId);
+          if (!img) return;
+          runtime.selectedImageId = img.id;
+          runtime.imageDragState = null;
+          runtime.croppingImage = {
+            id: img.id,
+            fullFrame: getImageFullFrame(img),
+            draftCrop: normalizeImageCrop(img.crop),
+            dragHandle: null,
+            dragStartX: 0,
+            dragStartY: 0,
+            dragStartCrop: null,
+            pointerId: null
+          };
+          syncImageBarUI();
+          renderHandwritingPage();
+        }
+
+        function applyImageCropMode() {
+          if (!runtime.croppingImage) return;
+          const page = getActivePage();
+          if (!Array.isArray(page.images)) page.images = [];
+          const idx = page.images.findIndex(im => im.id === runtime.croppingImage.id);
+          if (idx === -1) {
+            runtime.croppingImage = null;
+            syncImageBarUI();
+            renderHandwritingPage();
+            return;
+          }
+          pushPageUndoSnapshot(page);
+          page.images[idx] = commitImageCrop(page.images[idx], runtime.croppingImage.draftCrop);
+          page.updatedAt = Date.now();
+          runtime.selectedImageId = page.images[idx].id;
+          runtime.croppingImage = null;
+          setImageCanvasCursor(null);
+          saveNotebookToStorage();
+          syncImageBarUI();
+          renderHandwritingPage();
+          if (runtime.drawerOpen) renderPagesList();
+          showToast('Đã cắt ảnh.');
+        }
+
+        function resetImageCropDraft() {
+          if (!runtime.croppingImage) return;
+          runtime.croppingImage.draftCrop = { x: 0, y: 0, w: 1, h: 1 };
+          renderHandwritingPage();
+        }
+
+        function cancelImageCropMode() {
+          if (!runtime.croppingImage) return;
+          runtime.croppingImage = null;
+          setImageCanvasCursor(null);
+          syncImageBarUI();
+          renderHandwritingPage();
+        }
+
+        function deleteSelectedImage() {
+          const targetId = (runtime.croppingImage && runtime.croppingImage.id) || runtime.selectedImageId;
+          if (!targetId) return;
+          const page = getActivePage();
+          if (!Array.isArray(page.images)) page.images = [];
+          const idx = page.images.findIndex(im => im.id === targetId);
+          if (idx === -1) return;
+          pushPageUndoSnapshot(page);
+          page.images.splice(idx, 1);
+          page.updatedAt = Date.now();
+          runtime.croppingImage = null;
+          runtime.selectedImageId = null;
+          runtime.imageDragState = null;
+          setImageCanvasCursor(null);
+          saveNotebookToStorage();
+          syncImageBarUI();
+          renderHandwritingPage();
+          if (runtime.drawerOpen) renderPagesList();
+          showToast('Đã xóa ảnh (Ctrl+Z để hoàn tác).');
+        }
+
+        function compressImageBlobToDataUrl(blob) {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('Không thể đọc dữ liệu ảnh.'));
+            reader.onload = () => {
+              const rawDataUrl = String(reader.result || '');
+              const img = new Image();
+              img.onerror = () => reject(new Error('Định dạng ảnh không hợp lệ.'));
+              img.onload = () => {
+                const nw = Math.max(1, img.naturalWidth || img.width || 300);
+                const nh = Math.max(1, img.naturalHeight || img.height || 200);
+                const maxSide = 1400;
+                const scale = Math.min(1, maxSide / Math.max(nw, nh));
+                const outW = Math.max(1, Math.round(nw * scale));
+                const outH = Math.max(1, Math.round(nh * scale));
+                const cv = document.createElement('canvas');
+                cv.width = outW;
+                cv.height = outH;
+                const ctx = cv.getContext('2d');
+                if (!ctx) {
+                  resolve({ src: rawDataUrl, naturalWidth: nw, naturalHeight: nh });
+                  return;
+                }
+                ctx.drawImage(img, 0, 0, outW, outH);
+                let dataUrl = cv.toDataURL('image/png');
+                if (dataUrl.length > 480000) {
+                  dataUrl = cv.toDataURL('image/jpeg', 0.86);
+                }
+                resolve({ src: dataUrl, naturalWidth: outW, naturalHeight: outH });
+              };
+              img.src = rawDataUrl;
+            };
+            reader.readAsDataURL(blob);
+          });
+        }
+
+        async function insertImageFromBlob(blob) {
+          if (!blob) return;
+          try {
+            commitPendingHandwritingNow(true);
+            const { src, naturalWidth, naturalHeight } = await compressImageBlobToDataUrl(blob);
+            const page = getActivePage();
+            if (!Array.isArray(page.images)) page.images = [];
+            const cfg = getPageLayoutConfig();
+            const scrollEl = document.getElementById('hw-paper-scroll');
+            const stageEl = document.getElementById('paper-stage');
+            const z = (runtime.mode === 'draw' || runtime.mode === 'erase') ? (runtime.zoom || 1) : 1;
+            const curScrollTop = scrollEl ? scrollEl.scrollTop / z : 0;
+            const viewH = stageEl ? stageEl.clientHeight / z : 600;
+            const placement = computePastedImagePlacement(naturalWidth, naturalHeight, cfg, curScrollTop, viewH);
+
+            // Stagger slightly if another image already sits at the same origin
+            let px = placement.x;
+            let py = placement.y;
+            for (const existing of page.images) {
+              if (Math.abs(existing.x - px) < 12 && Math.abs(existing.y - py) < 12) {
+                px = Math.min(cfg.pageWidth - placement.width - 12, px + 18);
+                py += 18;
+              }
+            }
+
+            const newImg = {
+              id: 'img_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+              src,
+              naturalWidth,
+              naturalHeight,
+              x: Math.max(4, px),
+              y: Math.max(4, py),
+              width: placement.width,
+              height: placement.height,
+              crop: { x: 0, y: 0, w: 1, h: 1 }
+            };
+
+            pushPageUndoSnapshot(page);
+            page.images.push(newImg);
+            page.updatedAt = Date.now();
+            getCachedImageElement(src);
+            saveNotebookToStorage();
+
+            if (runtime.mode !== 'draw') {
+              setMode('draw');
+            }
+            if (runtime.drawTool !== 'move') {
+              setDrawTool('move');
+            }
+            runtime.selectedImageId = newImg.id;
+            runtime.croppingImage = null;
+            syncImageBarUI();
+            renderHandwritingPage();
+            if (runtime.drawerOpen) renderPagesList();
+            showToast('Đã dán ảnh — kéo góc để chỉnh cỡ hoặc nhấn Cắt ảnh.');
+          } catch (err) {
+            showToast('Không thể dán ảnh này.');
+          }
+        }
+
+        async function pasteImageFromClipboard() {
+          setSettingsOpen(false);
+          if (navigator.clipboard && typeof navigator.clipboard.read === 'function') {
+            try {
+              const items = await navigator.clipboard.read();
+              for (const item of items) {
+                const imgType = item.types.find(t => t.startsWith('image/'));
+                if (imgType) {
+                  const blob = await item.getType(imgType);
+                  await insertImageFromBlob(blob);
+                  return;
+                }
+              }
+              showToast('Bộ nhớ tạm chưa có hình ảnh. Hãy sao chép ảnh rồi nhấn Ctrl+V.');
+              return;
+            } catch (err) {
+              // Permission denied or blocked in iframe -> guide keyboard Ctrl+V
+            }
+          }
+          showToast('Nhấn Ctrl+V (hoặc Cmd+V) để dán ảnh, hoặc vào ⋯ → Chọn ảnh từ máy.');
+        }
 
         const LONG_PRESS_HOLD_MS = 460;
         const LONG_PRESS_VISUAL_DELAY_MS = 140;
@@ -3574,7 +4261,7 @@
             commitPendingHandwritingNow(true);
           }
           const cfg = getPageLayoutConfig();
-          const baseLayout = layoutHandwritingPage(page.words, cfg, page.drawings || []);
+          const baseLayout = layoutHandwritingPage(page.words, cfg, page.drawings || [], null, page.images || []);
           const sel = resolveLineSelection(page.words, baseLayout, lineIndex);
 
           runtime.cursorIndex = sel.cursorIndex;
@@ -3606,7 +4293,8 @@
           runtime.undoStack.push({
             pageId: page.id,
             words: JSON.parse(JSON.stringify(page.words || [])),
-            drawings: JSON.parse(JSON.stringify(page.drawings || []))
+            drawings: JSON.parse(JSON.stringify(page.drawings || [])),
+            images: JSON.parse(JSON.stringify(page.images || []))
           });
           if (runtime.undoStack.length > 25) {
             runtime.undoStack.shift();
@@ -3746,6 +4434,32 @@
           ctx.lineTo(marginRuleX, cssH);
           ctx.stroke();
 
+          // Render pasted images (underneath freehand drawings so users can annotate on top of images)
+          for (const img of page.images || []) {
+            if (showActiveGuides && runtime.croppingImage && runtime.croppingImage.id === img.id) {
+              continue;
+            }
+            const el = getCachedImageElement(img.src);
+            ctx.save();
+            if (el) {
+              const crop = normalizeImageCrop(img.crop);
+              const nw = el.naturalWidth || img.naturalWidth || 1;
+              const nh = el.naturalHeight || img.naturalHeight || 1;
+              const sx = crop.x * nw;
+              const sy = crop.y * nh;
+              const sw = Math.max(1, crop.w * nw);
+              const sh = Math.max(1, crop.h * nh);
+              ctx.drawImage(el, sx, sy, sw, sh, img.x, img.y, img.width, img.height);
+            } else {
+              ctx.fillStyle = '#f3efe5';
+              ctx.fillRect(img.x, img.y, img.width, img.height);
+            }
+            ctx.strokeStyle = 'rgba(28, 25, 23, 0.10)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(img.x + 0.5, img.y + 0.5, Math.max(0, img.width - 1), Math.max(0, img.height - 1));
+            ctx.restore();
+          }
+
           // Render committed freehand drawings
           for (const st of page.drawings || []) {
             drawCalligraphicStroke(ctx, st, 0, 0, 1, 1);
@@ -3766,7 +4480,7 @@
           }
 
           // Render selection/hover highlight box while moving a drawing
-          if (showActiveGuides && runtime.mode === 'draw' && runtime.drawTool === 'move') {
+          if (showActiveGuides && runtime.mode === 'draw' && runtime.drawTool === 'move' && !runtime.croppingImage) {
             const activeBounds = runtime.dragState
               ? runtime.dragState.currentBounds
               : (runtime.hoveredGroup ? runtime.hoveredGroup.bounds : null);
@@ -3793,11 +4507,131 @@
             }
           }
 
-          // Render committed handwritten words (automatically laid out outside drawn zones)
+          // Render committed handwritten words (automatically laid out outside drawn & image zones)
           for (const entry of layout.placed) {
             if (showActiveGuides && runtime.flyingWordId && entry.item.id === runtime.flyingWordId) continue;
             for (const st of entry.item.strokes || []) {
               drawCalligraphicStroke(ctx, st, entry.x, entry.y, entry.scaleFromRef, 1);
+            }
+          }
+
+          // Render selected image resize handles (non-crop mode)
+          if (showActiveGuides && !runtime.croppingImage && runtime.mode === 'draw' && runtime.selectedImageId) {
+            const selImg = (page.images || []).find(im => im.id === runtime.selectedImageId);
+            if (selImg) {
+              const z = runtime.zoom || 1;
+              const r = 5.5 / z;
+              ctx.save();
+              ctx.strokeStyle = '#1d4ed8';
+              ctx.lineWidth = 1.8 / z;
+              ctx.strokeRect(selImg.x, selImg.y, selImg.width, selImg.height);
+              const corners = [
+                [selImg.x, selImg.y],
+                [selImg.x + selImg.width, selImg.y],
+                [selImg.x, selImg.y + selImg.height],
+                [selImg.x + selImg.width, selImg.y + selImg.height]
+              ];
+              for (const [cx, cy] of corners) {
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#1d4ed8';
+                ctx.lineWidth = 2 / z;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+          }
+
+          // Render full interactive crop overlay when cropping an image
+          if (showActiveGuides && runtime.croppingImage) {
+            const cropImg = (page.images || []).find(im => im.id === runtime.croppingImage.id);
+            if (cropImg) {
+              const full = runtime.croppingImage.fullFrame;
+              const draft = normalizeImageCrop(runtime.croppingImage.draftCrop);
+              const cx = full.x + draft.x * full.width;
+              const cy = full.y + draft.y * full.height;
+              const cw = draft.w * full.width;
+              const ch = draft.h * full.height;
+              const z = runtime.zoom || 1;
+              const el = getCachedImageElement(cropImg.src);
+
+              ctx.save();
+              if (el) {
+                ctx.drawImage(el, full.x, full.y, full.width, full.height);
+              } else {
+                ctx.fillStyle = '#e7e5e4';
+                ctx.fillRect(full.x, full.y, full.width, full.height);
+              }
+
+              // Dark scrim outside the active crop rectangle
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.56)';
+              // Top strip
+              ctx.fillRect(full.x, full.y, full.width, Math.max(0, cy - full.y));
+              // Bottom strip
+              ctx.fillRect(full.x, cy + ch, full.width, Math.max(0, full.y + full.height - (cy + ch)));
+              // Left strip
+              ctx.fillRect(full.x, cy, Math.max(0, cx - full.x), ch);
+              // Right strip
+              ctx.fillRect(cx + cw, cy, Math.max(0, full.x + full.width - (cx + cw)), ch);
+
+              // Rule-of-thirds grid inside crop rectangle
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+              ctx.lineWidth = 1 / z;
+              ctx.beginPath();
+              ctx.moveTo(cx + cw / 3, cy);
+              ctx.lineTo(cx + cw / 3, cy + ch);
+              ctx.moveTo(cx + (2 * cw) / 3, cy);
+              ctx.lineTo(cx + (2 * cw) / 3, cy + ch);
+              ctx.moveTo(cx, cy + ch / 3);
+              ctx.lineTo(cx + cw, cy + ch / 3);
+              ctx.moveTo(cx, cy + (2 * ch) / 3);
+              ctx.lineTo(cx + cw, cy + (2 * ch) / 3);
+              ctx.stroke();
+
+              // Crisp double-contrast crop frame border
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 2.4 / z;
+              ctx.strokeRect(cx, cy, cw, ch);
+              ctx.strokeStyle = '#1d4ed8';
+              ctx.lineWidth = 1.2 / z;
+              ctx.strokeRect(cx, cy, cw, ch);
+
+              // 4 Corner handles (circles) + 4 Edge handles (bars)
+              const cornerR = 6 / z;
+              const corners = [
+                [cx, cy],
+                [cx + cw, cy],
+                [cx, cy + ch],
+                [cx + cw, cy + ch]
+              ];
+              for (const [hx, hy] of corners) {
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#1d4ed8';
+                ctx.lineWidth = 2.2 / z;
+                ctx.beginPath();
+                ctx.arc(hx, hy, cornerR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+              }
+
+              const barLen = 18 / z;
+              const barThick = 4.5 / z;
+              const edges = [
+                [cx + cw * 0.5 - barLen * 0.5, cy - barThick * 0.5, barLen, barThick],
+                [cx + cw * 0.5 - barLen * 0.5, cy + ch - barThick * 0.5, barLen, barThick],
+                [cx - barThick * 0.5, cy + ch * 0.5 - barLen * 0.5, barThick, barLen],
+                [cx + cw - barThick * 0.5, cy + ch * 0.5 - barLen * 0.5, barThick, barLen]
+              ];
+              for (const [ex, ey, ew, eh] of edges) {
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#1d4ed8';
+                ctx.lineWidth = 1.6 / z;
+                ctx.fillRect(ex, ey, ew, eh);
+                ctx.strokeRect(ex, ey, ew, eh);
+              }
+              ctx.restore();
             }
           }
 
@@ -3841,16 +4675,18 @@
 
           const page = getActivePage();
           if (!Array.isArray(page.drawings)) page.drawings = [];
+          if (!Array.isArray(page.images)) page.images = [];
           if (runtime.cursorIndex !== null && runtime.cursorIndex >= page.words.length) {
             runtime.cursorIndex = null;
           }
           const config = getPageLayoutConfig();
-          const layout = layoutHandwritingPage(page.words, config, page.drawings, getCursorState());
+          const layout = layoutHandwritingPage(page.words, config, page.drawings, getCursorState(), page.images);
           runtime.lastLayout = layout;
           syncLineCursorUI();
+          syncImageBarUI();
 
           if (hintEl) {
-            const hasItems = page.words.length > 0 || page.drawings.length > 0 ||
+            const hasItems = page.words.length > 0 || page.drawings.length > 0 || page.images.length > 0 ||
               runtime.pendingStrokes.length > 0 || runtime.isDrawing || runtime.isFreehandDrawing ||
               runtime.targetBlankLine !== null;
             hintEl.classList.toggle('hidden', hasItems);
@@ -3859,7 +4695,11 @@
           const zoom = (runtime.mode === 'draw' || runtime.mode === 'erase') ? runtime.zoom : 1;
           const baseCssW = config.pageWidth;
           const minCssH = Math.max((stageEl && stageEl.clientHeight) || scrollEl.clientHeight || 400, 320);
-          const contentH = config.marginTop + layout.totalLines * config.lineHeight + 48;
+          let extraCropBottom = 0;
+          if (runtime.croppingImage && runtime.croppingImage.fullFrame) {
+            extraCropBottom = runtime.croppingImage.fullFrame.y + runtime.croppingImage.fullFrame.height + 64;
+          }
+          const contentH = Math.max(config.marginTop + layout.totalLines * config.lineHeight + 48, extraCropBottom);
           const baseCssH = Math.max(minCssH, contentH);
 
           const scaledW = Math.max(1, Math.round(baseCssW * zoom));
@@ -3884,6 +4724,7 @@
 
           document.body.dataset.activePageWords = String(countRealWords(page.words));
           document.body.dataset.activePageDrawings = String(page.drawings.length);
+          document.body.dataset.activePageImages = String(page.images.length);
           document.body.dataset.activeLine = String(layout.cursorLine + 1);
           document.body.dataset.zoom = String(Math.round(zoom * 100));
         }
@@ -4199,7 +5040,7 @@
           renderLiveHandwritingCapture();
 
           const cfg = getPageLayoutConfig();
-          const prevLayout = runtime.lastLayout || layoutHandwritingPage(page.words, cfg, page.drawings || [], getCursorState());
+          const prevLayout = runtime.lastLayout || layoutHandwritingPage(page.words, cfg, page.drawings || [], getCursorState(), page.images || []);
 
           if (detectHandwritingNewlineGesture(cluster)) {
             const brItem = {
@@ -4234,7 +5075,7 @@
           page.updatedAt = Date.now();
           saveNotebookToStorage();
 
-          const layout = layoutHandwritingPage(page.words, cfg, page.drawings || [], getCursorState());
+          const layout = layoutHandwritingPage(page.words, cfg, page.drawings || [], getCursorState(), page.images || []);
           runtime.lastLayout = layout;
           const placedEntry = layout.placed.find(p => p.item.id === normalized.word.id);
 
@@ -4252,7 +5093,7 @@
           commitPendingHandwritingNow(true);
           const page = getActivePage();
           const cfg = getPageLayoutConfig();
-          const prevLayout = runtime.lastLayout || layoutHandwritingPage(page.words, cfg, page.drawings || [], getCursorState());
+          const prevLayout = runtime.lastLayout || layoutHandwritingPage(page.words, cfg, page.drawings || [], getCursorState(), page.images || []);
           const brItem = {
             id: 'hw_br_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
             strokes: [],
@@ -4277,7 +5118,7 @@
           commitPendingHandwritingNow(true);
           const page = getActivePage();
           const cfg = getPageLayoutConfig();
-          const prevLayout = runtime.lastLayout || layoutHandwritingPage(page.words, cfg, page.drawings || [], getCursorState());
+          const prevLayout = runtime.lastLayout || layoutHandwritingPage(page.words, cfg, page.drawings || [], getCursorState(), page.images || []);
           const spItem = {
             id: 'hw_sp_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
             strokes: [],
@@ -4300,6 +5141,7 @@
         function deleteLastWord() {
           const page = getActivePage();
           if (!Array.isArray(page.drawings)) page.drawings = [];
+          if (!Array.isArray(page.images)) page.images = [];
 
           // In erase or move tool, restore from undo snapshot if available for active page
           if (runtime.mode === 'erase' || (runtime.mode === 'draw' && runtime.drawTool === 'move')) {
@@ -4308,12 +5150,20 @@
                 const snap = runtime.undoStack.splice(i, 1)[0];
                 page.words = snap.words;
                 page.drawings = snap.drawings;
+                if (Array.isArray(snap.images)) page.images = snap.images;
                 page.updatedAt = Date.now();
                 runtime.hoveredGroup = null;
+                runtime.croppingImage = null;
+                runtime.imageDragState = null;
+                setImageCanvasCursor(null);
+                if (runtime.selectedImageId && !page.images.some(im => im.id === runtime.selectedImageId)) {
+                  runtime.selectedImageId = null;
+                }
                 if (runtime.cursorIndex !== null && runtime.cursorIndex >= page.words.length) {
                   runtime.cursorIndex = null;
                 }
                 saveNotebookToStorage();
+                syncImageBarUI();
                 renderHandwritingPage();
                 if (runtime.drawerOpen) renderPagesList();
                 showToast('Đã hoàn tác thao tác gần nhất.');
@@ -4353,7 +5203,7 @@
           }
 
           const cfg = getPageLayoutConfig();
-          const prevLayout = runtime.lastLayout || layoutHandwritingPage(page.words, cfg, page.drawings || [], getCursorState());
+          const prevLayout = runtime.lastLayout || layoutHandwritingPage(page.words, cfg, page.drawings || [], getCursorState(), page.images || []);
           const del = deleteWordAtCursor(page.words, getCursorState(), prevLayout.endCursorLine || 0);
           if (!del.didChange) return;
           page.words = del.words;
@@ -4383,10 +5233,16 @@
           const page = getActivePage();
           page.words = [];
           page.drawings = [];
+          page.images = [];
           page.updatedAt = Date.now();
           runtime.confirmClearPage = false;
           runtime.confirmClearDrawings = false;
+          runtime.selectedImageId = null;
+          runtime.croppingImage = null;
+          runtime.imageDragState = null;
+          setImageCanvasCursor(null);
           resetCursorToEnd();
+          syncImageBarUI();
           syncSettingsUI();
           saveNotebookToStorage();
           renderHandwritingPage();
@@ -4406,6 +5262,10 @@
           runtime.confirmClearPage = false;
           runtime.confirmClearDrawings = false;
           runtime.confirmDeletePageId = null;
+          runtime.selectedImageId = null;
+          runtime.croppingImage = null;
+          runtime.imageDragState = null;
+          setImageCanvasCursor(null);
           resetCursorToEnd();
           saveNotebookToStorage();
           const scrollEl = document.getElementById('hw-paper-scroll');
@@ -4425,6 +5285,10 @@
           notebook.activePageId = page.id;
           runtime.confirmClearPage = false;
           runtime.confirmClearDrawings = false;
+          runtime.selectedImageId = null;
+          runtime.croppingImage = null;
+          runtime.imageDragState = null;
+          setImageCanvasCursor(null);
           resetCursorToEnd();
           saveNotebookToStorage();
           const scrollEl = document.getElementById('hw-paper-scroll');
@@ -4445,10 +5309,15 @@
             title: src.title + ' (bản sao)',
             lineHeight: src.lineHeight,
             words: JSON.parse(JSON.stringify(src.words)),
-            drawings: JSON.parse(JSON.stringify(src.drawings || []))
+            drawings: JSON.parse(JSON.stringify(src.drawings || [])),
+            images: JSON.parse(JSON.stringify(src.images || []))
           });
           notebook.pages.splice(idx + 1, 0, copy);
           notebook.activePageId = copy.id;
+          runtime.selectedImageId = null;
+          runtime.croppingImage = null;
+          runtime.imageDragState = null;
+          setImageCanvasCursor(null);
           resetCursorToEnd();
           saveNotebookToStorage();
           syncAllUI();
@@ -4461,9 +5330,14 @@
             const p0 = notebook.pages[0];
             p0.words = [];
             p0.drawings = [];
+            p0.images = [];
             p0.title = 'Trang 1';
             p0.updatedAt = Date.now();
             runtime.confirmDeletePageId = null;
+            runtime.selectedImageId = null;
+            runtime.croppingImage = null;
+            runtime.imageDragState = null;
+            setImageCanvasCursor(null);
             resetCursorToEnd();
             saveNotebookToStorage();
             syncAllUI();
@@ -4478,6 +5352,10 @@
             notebook.activePageId = nextPage.id;
           }
           runtime.confirmDeletePageId = null;
+          runtime.selectedImageId = null;
+          runtime.croppingImage = null;
+          runtime.imageDragState = null;
+          setImageCanvasCursor(null);
           resetCursorToEnd();
           saveNotebookToStorage();
           syncAllUI();
@@ -4511,24 +5389,29 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
           const drawings = Array.isArray(page.drawings) ? page.drawings : [];
-          let maxDrawX = 0;
+          const images = Array.isArray(page.images) ? page.images : [];
+          let maxContentX = 0;
           for (const d of drawings) {
             const b = d.bounds || computeDrawingBounds(d.points, d.baseWidth);
-            if (b && b.maxX > maxDrawX) maxDrawX = b.maxX;
+            if (b && b.maxX > maxContentX) maxContentX = b.maxX;
           }
-          const virtualW = drawings.length > 0 ? hwClamp(Math.max(320, maxDrawX + 32), 320, 1280) : 280;
+          for (const img of images) {
+            if (img && img.x + img.width > maxContentX) maxContentX = img.x + img.width;
+          }
+          const hasVisuals = drawings.length > 0 || images.length > 0;
+          const virtualW = hasVisuals ? hwClamp(Math.max(320, maxContentX + 32), 320, 1280) : 280;
           const scale = cssW / virtualW;
           const virtualH = cssH / scale;
           const cfg = {
             pageWidth: virtualW,
-            marginLeft: drawings.length > 0 ? 32 : 20,
+            marginLeft: hasVisuals ? 32 : 20,
             marginRight: 16,
             marginTop: 18,
             lineHeight: page.lineHeight || 44,
             wordGapRatio: 0.34,
             minLines: 8
           };
-          const layout = layoutHandwritingPage(page.words, cfg, drawings);
+          const layout = layoutHandwritingPage(page.words, cfg, drawings, null, images);
 
           ctx.save();
           ctx.scale(scale, scale);
@@ -4601,11 +5484,13 @@
             }
 
             const drawCount = Array.isArray(page.drawings) ? page.drawings.length : 0;
+            const imgCount = Array.isArray(page.images) ? page.images.length : 0;
             const metaEl = document.createElement('div');
             metaEl.className = 'page-meta';
             const countParts = [];
             countParts.push(wordCount + ' từ');
             if (drawCount > 0) countParts.push(drawCount + ' nét vẽ');
+            if (imgCount > 0) countParts.push(imgCount + ' ảnh');
             countParts.push(formatShortTime(page.updatedAt));
             metaEl.textContent = countParts.join(' · ');
             info.appendChild(metaEl);
@@ -4672,19 +5557,24 @@
         // =========================================================================
         // EXPORT / IMPORT / STANDALONE DOWNLOAD
         // =========================================================================
-        function exportCurrentPagePNG() {
+        async function exportCurrentPagePNG() {
           commitPendingHandwritingNow(true);
           const page = getActivePage();
+          await waitForPageImagesLoaded(page);
           const drawings = Array.isArray(page.drawings) ? page.drawings : [];
+          const images = Array.isArray(page.images) ? page.images : [];
           const cfg = getPageLayoutConfig();
-          let maxDrawX = 0;
+          let maxContentX = 0;
           for (const d of drawings) {
             const b = d.bounds || computeDrawingBounds(d.points, d.baseWidth);
-            if (b && b.maxX > maxDrawX) maxDrawX = b.maxX;
+            if (b && b.maxX > maxContentX) maxContentX = b.maxX;
           }
-          const cssW = Math.max(cfg.pageWidth, 900, Math.ceil(maxDrawX + 40));
+          for (const img of images) {
+            if (img && img.x + img.width > maxContentX) maxContentX = img.x + img.width;
+          }
+          const cssW = Math.max(cfg.pageWidth, 900, Math.ceil(maxContentX + 40));
           const exportCfg = { ...cfg, pageWidth: cssW };
-          const exportLayout = layoutHandwritingPage(page.words, exportCfg, drawings);
+          const exportLayout = layoutHandwritingPage(page.words, exportCfg, drawings, null, images);
           const cssH = Math.max(760, exportCfg.marginTop + exportLayout.totalLines * exportCfg.lineHeight + 48);
           const dpr = 2;
 
@@ -4828,7 +5718,14 @@
           runtime.drawPanTool = false;
           runtime.hoveredGroup = null;
           runtime.dragState = null;
+          runtime.imageDragState = null;
+          if (valid === 'pen') {
+            runtime.croppingImage = null;
+            runtime.selectedImageId = null;
+            setImageCanvasCursor(null);
+          }
           syncZoomUI();
+          syncImageBarUI();
           renderHandwritingPage();
         }
 
@@ -4897,6 +5794,10 @@
             finalizeFreehandStroke();
             runtime.hoveredGroup = null;
             runtime.dragState = null;
+            runtime.imageDragState = null;
+            runtime.croppingImage = null;
+            runtime.selectedImageId = null;
+            setImageCanvasCursor(null);
           }
           if (runtime.mode === 'erase' && validMode !== 'erase') {
             runtime.isErasing = false;
@@ -5348,7 +6249,21 @@
                 syncZoomUI();
                 needsRender = true;
               }
+              if (!runtime.imageDragState && !(runtime.croppingImage && runtime.croppingImage.dragHandle)) {
+                setImageCanvasCursor(null);
+              }
               if (needsRender) renderHandwritingPage();
+            });
+
+            pageCv.addEventListener('dblclick', (e) => {
+              if (runtime.mode !== 'draw' || runtime.drawTool !== 'move' || runtime.croppingImage) return;
+              const page = getActivePage();
+              const pt = toPagePoint(e);
+              const hitImg = findImageAtPoint(page.images || [], pt.x, pt.y, 4);
+              if (hitImg) {
+                e.preventDefault();
+                enterImageCropMode(hitImg.id);
+              }
             });
 
             pageCv.addEventListener('pointerdown', (e) => {
@@ -5365,6 +6280,13 @@
                   }
                   if (runtime.dragState) {
                     runtime.dragState = null;
+                  }
+                  if (runtime.imageDragState) {
+                    runtime.imageDragState = null;
+                  }
+                  if (runtime.croppingImage) {
+                    runtime.croppingImage.dragHandle = null;
+                    runtime.croppingImage.pointerId = null;
                   }
                   if (runtime.isErasing) {
                     runtime.isErasing = false;
@@ -5411,7 +6333,30 @@
               const rect = pageCv.getBoundingClientRect();
               const pt = toPagePoint(e, rect);
 
-              // Mode: Erase (erases both drawing strokes and handwritten words)
+              // Active Image Crop mode takes priority on the canvas
+              if (runtime.croppingImage) {
+                const full = runtime.croppingImage.fullFrame;
+                const draft = normalizeImageCrop(runtime.croppingImage.draftCrop);
+                const liveRect = {
+                  x: full.x + draft.x * full.width,
+                  y: full.y + draft.y * full.height,
+                  width: draft.w * full.width,
+                  height: draft.h * full.height
+                };
+                const handle = hitTestImageHandle(liveRect, pt.x, pt.y, 16 / Math.sqrt(runtime.zoom || 1), true);
+                if (handle) {
+                  runtime.croppingImage.dragHandle = handle;
+                  runtime.croppingImage.dragStartX = pt.x;
+                  runtime.croppingImage.dragStartY = pt.y;
+                  runtime.croppingImage.dragStartCrop = { ...draft };
+                  runtime.croppingImage.pointerId = e.pointerId;
+                  try { pageCv.setPointerCapture(e.pointerId); } catch (err) {}
+                  setImageCanvasCursor(handle);
+                }
+                return;
+              }
+
+              // Mode: Erase (erases both drawing strokes and handwritten words; keeps pasted images safe)
               if (runtime.mode === 'erase') {
                 runtime.isErasing = true;
                 runtime.eraserPointerId = e.pointerId;
@@ -5424,9 +6369,64 @@
                 return;
               }
 
-              // Mode: Draw + Move tool (drag drawing group to reposition)
+              // Mode: Draw + Move tool (select/drag/resize pasted images OR drag drawing group)
               if (runtime.drawTool === 'move') {
                 const page = getActivePage();
+                if (!Array.isArray(page.images)) page.images = [];
+                const handleR = 14 / Math.sqrt(runtime.zoom || 1);
+
+                // Priority 1: resize corner handle of currently selected image
+                const selImg = getActiveSelectedImage();
+                if (selImg) {
+                  const h = hitTestImageHandle(selImg, pt.x, pt.y, handleR, false);
+                  if (h && h !== 'inside') {
+                    pushPageUndoSnapshot(page);
+                    runtime.hoveredGroup = null;
+                    runtime.imageDragState = {
+                      pointerId: e.pointerId,
+                      imageId: selImg.id,
+                      handle: h,
+                      startX: pt.x,
+                      startY: pt.y,
+                      initialImg: { ...selImg, crop: { ...normalizeImageCrop(selImg.crop) } },
+                      moved: false
+                    };
+                    try { pageCv.setPointerCapture(e.pointerId); } catch (err) {}
+                    setImageCanvasCursor(h);
+                    renderHandwritingPage();
+                    return;
+                  }
+                }
+
+                // Priority 2: click/drag on any pasted image
+                const hitImg = findImageAtPoint(page.images, pt.x, pt.y, 4);
+                if (hitImg) {
+                  pushPageUndoSnapshot(page);
+                  runtime.selectedImageId = hitImg.id;
+                  runtime.hoveredGroup = null;
+                  runtime.imageDragState = {
+                    pointerId: e.pointerId,
+                    imageId: hitImg.id,
+                    handle: 'inside',
+                    startX: pt.x,
+                    startY: pt.y,
+                    initialImg: { ...hitImg, crop: { ...normalizeImageCrop(hitImg.crop) } },
+                    moved: false
+                  };
+                  try { pageCv.setPointerCapture(e.pointerId); } catch (err) {}
+                  setImageCanvasCursor('inside');
+                  syncImageBarUI();
+                  renderHandwritingPage();
+                  return;
+                }
+
+                // Clicked outside images -> deselect any selected image
+                if (runtime.selectedImageId) {
+                  runtime.selectedImageId = null;
+                  setImageCanvasCursor(null);
+                  syncImageBarUI();
+                }
+
                 const hit = findDrawingGroupAtPoint(page.drawings || [], pt.x, pt.y, 12 / Math.sqrt(runtime.zoom || 1));
                 if (!hit) {
                   runtime.hoveredGroup = null;
@@ -5494,6 +6494,40 @@
               const rect = pageCv.getBoundingClientRect();
               const pt = toPagePoint(e, rect);
 
+              // Active Image Crop drag or hover cursor
+              if (runtime.croppingImage) {
+                const full = runtime.croppingImage.fullFrame;
+                if (runtime.croppingImage.dragHandle && e.pointerId === runtime.croppingImage.pointerId) {
+                  e.preventDefault();
+                  const dxNorm = (pt.x - runtime.croppingImage.dragStartX) / Math.max(1, full.width);
+                  const dyNorm = (pt.y - runtime.croppingImage.dragStartY) / Math.max(1, full.height);
+                  const minNormW = Math.min(0.4, 32 / Math.max(1, full.width));
+                  const minNormH = Math.min(0.4, 32 / Math.max(1, full.height));
+                  runtime.croppingImage.draftCrop = applyCropHandleDrag(
+                    runtime.croppingImage.dragStartCrop,
+                    runtime.croppingImage.dragHandle,
+                    dxNorm,
+                    dyNorm,
+                    minNormW,
+                    minNormH
+                  );
+                  renderHandwritingPage();
+                  return;
+                }
+                if (e.pointerType === 'mouse' && !runtime.drawPanTool && !runtime.spaceHeld) {
+                  const draft = normalizeImageCrop(runtime.croppingImage.draftCrop);
+                  const liveRect = {
+                    x: full.x + draft.x * full.width,
+                    y: full.y + draft.y * full.height,
+                    width: draft.w * full.width,
+                    height: draft.h * full.height
+                  };
+                  const h = hitTestImageHandle(liveRect, pt.x, pt.y, 14 / Math.sqrt(runtime.zoom || 1), true);
+                  setImageCanvasCursor(h);
+                }
+                return;
+              }
+
               // Erase mode hover & drag sweep
               if (runtime.mode === 'erase') {
                 runtime.eraserCursor = { x: pt.x, y: pt.y };
@@ -5507,8 +6541,27 @@
                 return;
               }
 
-              // Draw + Move tool: active drag or hover highlight
+              // Draw + Move tool: image drag/resize OR drawing drag/hover
               if (runtime.drawTool === 'move') {
+                if (runtime.imageDragState && e.pointerId === runtime.imageDragState.pointerId) {
+                  e.preventDefault();
+                  const dx = pt.x - runtime.imageDragState.startX;
+                  const dy = pt.y - runtime.imageDragState.startY;
+                  const page = getActivePage();
+                  const idx = (page.images || []).findIndex(im => im.id === runtime.imageDragState.imageId);
+                  if (idx !== -1) {
+                    const updated = runtime.imageDragState.handle === 'inside'
+                      ? translateImage(runtime.imageDragState.initialImg, dx, dy, { minX: 4, minY: 4 })
+                      : applyImageResize(runtime.imageDragState.initialImg, runtime.imageDragState.handle, dx, dy, 44);
+                    page.images[idx] = updated;
+                    if (Math.hypot(dx, dy) > 1.5) {
+                      runtime.imageDragState.moved = true;
+                    }
+                    renderHandwritingPage();
+                  }
+                  return;
+                }
+
                 if (runtime.dragState && e.pointerId === runtime.dragState.pointerId) {
                   e.preventDefault();
                   const dx = pt.x - runtime.dragState.startX;
@@ -5538,6 +6591,31 @@
                 // Hover preview on desktop mouse
                 if (e.pointerType === 'mouse' && !runtime.drawPanTool && !runtime.spaceHeld) {
                   const page = getActivePage();
+                  const selImg = getActiveSelectedImage();
+                  if (selImg) {
+                    const h = hitTestImageHandle(selImg, pt.x, pt.y, 12 / Math.sqrt(runtime.zoom || 1), false);
+                    if (h) {
+                      setImageCanvasCursor(h);
+                      if (runtime.hoveredGroup) {
+                        runtime.hoveredGroup = null;
+                        syncZoomUI();
+                        renderHandwritingPage();
+                      }
+                      return;
+                    }
+                  }
+                  const hitImg = findImageAtPoint(page.images || [], pt.x, pt.y, 4);
+                  if (hitImg) {
+                    setImageCanvasCursor('inside');
+                    if (runtime.hoveredGroup) {
+                      runtime.hoveredGroup = null;
+                      syncZoomUI();
+                      renderHandwritingPage();
+                    }
+                    return;
+                  }
+                  setImageCanvasCursor(null);
+
                   const hit = findDrawingGroupAtPoint(page.drawings || [], pt.x, pt.y, 10 / Math.sqrt(runtime.zoom || 1));
                   const prevKey = runtime.hoveredGroup ? runtime.hoveredGroup.indices.join(',') : '';
                   const nextKey = hit ? hit.indices.join(',') : '';
@@ -5580,6 +6658,31 @@
                 runtime.panPointerId = null;
                 runtime.panStart = null;
                 syncZoomUI();
+                return;
+              }
+
+              if (runtime.croppingImage && runtime.croppingImage.dragHandle && e.pointerId === runtime.croppingImage.pointerId) {
+                try { pageCv.releasePointerCapture(e.pointerId); } catch (err) {}
+                runtime.croppingImage.dragHandle = null;
+                runtime.croppingImage.dragStartCrop = null;
+                runtime.croppingImage.pointerId = null;
+                renderHandwritingPage();
+                return;
+              }
+
+              if (runtime.imageDragState && e.pointerId === runtime.imageDragState.pointerId) {
+                try { pageCv.releasePointerCapture(e.pointerId); } catch (err) {}
+                const didMove = runtime.imageDragState.moved;
+                runtime.imageDragState = null;
+                if (didMove) {
+                  const page = getActivePage();
+                  page.updatedAt = Date.now();
+                  saveNotebookToStorage();
+                  if (runtime.drawerOpen) renderPagesList();
+                } else {
+                  if (runtime.undoStack.length > 0) runtime.undoStack.pop();
+                }
+                renderHandwritingPage();
                 return;
               }
 
@@ -5676,6 +6779,68 @@
           document.getElementById('btn-draw-pan').addEventListener('click', () => {
             runtime.drawPanTool = !runtime.drawPanTool;
             syncZoomUI();
+          });
+
+          // Image paste & floating crop bar buttons
+          document.getElementById('btn-paste-image').addEventListener('click', pasteImageFromClipboard);
+          document.getElementById('pop-paste-image').addEventListener('click', pasteImageFromClipboard);
+          const uploadImgInput = document.getElementById('upload-image-input');
+          document.getElementById('pop-upload-image').addEventListener('click', () => {
+            setSettingsOpen(false);
+            if (uploadImgInput) uploadImgInput.click();
+          });
+          if (uploadImgInput) {
+            uploadImgInput.addEventListener('change', (e) => {
+              const file = e.target.files && e.target.files[0];
+              if (file) insertImageFromBlob(file);
+              uploadImgInput.value = '';
+            });
+          }
+
+          document.getElementById('btn-img-crop').addEventListener('click', () => {
+            if (runtime.selectedImageId) enterImageCropMode(runtime.selectedImageId);
+          });
+          document.getElementById('btn-img-delete').addEventListener('click', deleteSelectedImage);
+          document.getElementById('btn-img-done').addEventListener('click', () => {
+            runtime.selectedImageId = null;
+            runtime.croppingImage = null;
+            setImageCanvasCursor(null);
+            syncImageBarUI();
+            renderHandwritingPage();
+          });
+          document.getElementById('btn-crop-apply').addEventListener('click', applyImageCropMode);
+          document.getElementById('btn-crop-reset').addEventListener('click', resetImageCropDraft);
+          document.getElementById('btn-crop-cancel').addEventListener('click', cancelImageCropMode);
+
+          // Global Clipboard Paste listener (Ctrl+V / Cmd+V)
+          window.addEventListener('paste', (e) => {
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+            if (tag === 'input' || tag === 'textarea') return;
+            const dt = e.clipboardData;
+            if (!dt) return;
+            let imageBlob = null;
+            if (dt.items && dt.items.length > 0) {
+              for (let i = 0; i < dt.items.length; i++) {
+                const it = dt.items[i];
+                if (it && it.type && it.type.startsWith('image/')) {
+                  imageBlob = it.getAsFile();
+                  if (imageBlob) break;
+                }
+              }
+            }
+            if (!imageBlob && dt.files && dt.files.length > 0) {
+              for (let i = 0; i < dt.files.length; i++) {
+                const f = dt.files[i];
+                if (f && f.type && f.type.startsWith('image/')) {
+                  imageBlob = f;
+                  break;
+                }
+              }
+            }
+            if (imageBlob) {
+              e.preventDefault();
+              insertImageFromBlob(imageBlob);
+            }
           });
 
           document.querySelectorAll('[data-hw-color]').forEach(btn => {
@@ -5786,6 +6951,10 @@
             reader.onload = () => {
               const restored = deserializeNotebook(String(reader.result || ''));
               notebook = restored;
+              runtime.selectedImageId = null;
+              runtime.croppingImage = null;
+              runtime.imageDragState = null;
+              setImageCanvasCursor(null);
               saveNotebookToStorage();
               setSettingsOpen(false);
               syncAllUI();
@@ -5803,9 +6972,23 @@
             if (e.key === 'Escape') {
               if (runtime.settingsOpen) { setSettingsOpen(false); return; }
               if (runtime.drawerOpen) { setDrawerOpen(false); return; }
+              if (runtime.croppingImage) { cancelImageCropMode(); return; }
+              if (runtime.selectedImageId) {
+                runtime.selectedImageId = null;
+                setImageCanvasCursor(null);
+                syncImageBarUI();
+                renderHandwritingPage();
+                return;
+              }
               if (runtime.pendingStrokes.length > 0 || runtime.isDrawing) {
                 discardPendingHandwriting();
               }
+              return;
+            }
+
+            if (runtime.croppingImage && e.key === 'Enter') {
+              e.preventDefault();
+              applyImageCropMode();
               return;
             }
 
@@ -5831,6 +7014,9 @@
               } else if (e.key === '0') {
                 e.preventDefault();
                 setDrawZoom(1);
+              } else if (e.key === 'Delete' && runtime.selectedImageId && !runtime.croppingImage) {
+                e.preventDefault();
+                deleteSelectedImage();
               } else if (e.key === 'Backspace') {
                 e.preventDefault();
                 deleteLastWord();
@@ -5875,6 +7061,7 @@
           window.__getNotebookSnapshot = () => {
             const page = getActivePage();
             const drawings = Array.isArray(page.drawings) ? page.drawings : [];
+            const images = Array.isArray(page.images) ? page.images : [];
             const groups = getDrawingGroups(drawings);
             return {
               mode: runtime.mode,
@@ -5886,6 +7073,17 @@
               cursorX: runtime.lastLayout ? runtime.lastLayout.cursorX : 0,
               wordsCount: countRealWords(page.words),
               drawingsCount: drawings.length,
+              imagesCount: images.length,
+              selectedImageId: runtime.selectedImageId,
+              isCropping: Boolean(runtime.croppingImage),
+              images: images.map(im => ({
+                id: im.id,
+                x: im.x,
+                y: im.y,
+                width: im.width,
+                height: im.height,
+                crop: normalizeImageCrop(im.crop)
+              })),
               drawingGroups: groups.map(g => ({ indices: g.indices, bounds: g.bounds })),
               layout: runtime.lastLayout
             };
