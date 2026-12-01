@@ -188,12 +188,16 @@
         font-variant-numeric: tabular-nums;
       }
 
-      /* Ink swatches */
+      /* Ink & highlighter swatches */
       .ink-swatches {
         display: inline-flex;
         align-items: center;
         gap: 3px;
         padding: 0 2px;
+      }
+
+      .ink-swatches.hidden {
+        display: none !important;
       }
 
       .ink-swatch {
@@ -330,6 +334,20 @@
         font-weight: 600;
       }
 
+      .mode-btn.active[data-mode="highlight"] {
+        background: #fef9c3;
+        color: #a16207;
+        border-color: rgba(161, 98, 7, 0.30);
+        font-weight: 600;
+      }
+
+      .mode-btn.active[data-mode="underline"] {
+        background: #fef2f2;
+        color: #b91c1c;
+        border-color: rgba(185, 28, 28, 0.28);
+        font-weight: 600;
+      }
+
       .mode-btn.active[data-mode="erase"] {
         background: #fff1f2;
         color: #be123c;
@@ -343,6 +361,10 @@
         border-color: var(--border-subtle);
         box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
         font-weight: 600;
+      }
+
+      body:not([data-pen-mode="write"]) #btn-newline {
+        display: none;
       }
 
       .mode-btn:focus-visible {
@@ -402,6 +424,11 @@
       #handwriting-page-canvas.erase-active {
         touch-action: none;
         cursor: none;
+      }
+
+      #handwriting-page-canvas.annotate-active {
+        touch-action: none;
+        cursor: crosshair;
       }
 
       #handwriting-page-canvas.pan-active {
@@ -545,6 +572,37 @@
       .line-cursor-btn:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 1px;
+      }
+
+      /* Floating 1-tap exit chip when scroll mode is active */
+      #scroll-mode-dock {
+        position: absolute;
+        left: 50%;
+        bottom: 14px;
+        transform: translateX(-50%);
+        z-index: 31;
+        display: none;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 4px 3px 10px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid var(--border-strong);
+        box-shadow: 0 6px 20px rgba(28, 25, 23, 0.14);
+        font-size: 12.5px;
+        color: var(--ink-primary);
+      }
+
+      #scroll-mode-dock.visible {
+        display: inline-flex;
+      }
+
+      .scroll-dock-label {
+        font-weight: 600;
+        color: var(--ink-secondary);
+        white-space: nowrap;
       }
 
       .zoom-btn {
@@ -782,7 +840,9 @@
         top: calc(var(--bar-h) + 6px);
         right: 10px;
         z-index: 60;
-        width: min(296px, calc(100vw - 20px));
+        width: min(304px, calc(100vw - 20px));
+        max-height: calc(var(--app-height, 100dvh) - var(--bar-h) - 18px);
+        overflow-y: auto;
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
         border-radius: 12px;
@@ -790,7 +850,7 @@
         padding: 12px;
         display: none;
         flex-direction: column;
-        gap: 12px;
+        gap: 11px;
       }
 
       #settings-popover.open {
@@ -1269,51 +1329,54 @@
         }
         .tb-btn {
           height: 36px;
-          min-width: 29px;
+          min-width: 28px;
           padding: 0 4px;
         }
         .tb-pages-trigger {
           padding: 0 5px;
-          max-width: 80px;
+          max-width: 96px;
           gap: 3px;
         }
         .tb-page-title {
-          max-width: 34px;
-          font-size: 12px;
+          max-width: 50px;
+          font-size: 11.5px;
         }
         .tb-page-counter {
           font-size: 10.5px;
         }
+        .mode-switch {
+          gap: 1px;
+        }
         .mode-btn {
           height: 31px;
-          padding: 0 5px;
+          padding: 0 4.5px;
           font-size: 11px;
         }
         .mode-btn svg {
           display: none;
         }
-        body:not([data-pen-mode="write"]) #btn-newline {
-          display: none !important;
-        }
         .hide-sm {
           display: none !important;
         }
         .ink-swatch {
-          width: 34px;
-          height: 34px;
+          width: 32px;
+          height: 32px;
         }
         .ink-swatch::before {
-          width: 20px;
-          height: 20px;
+          width: 19px;
+          height: 19px;
         }
         #draw-zoom-dock {
           padding: 4px 5px;
           gap: 2px;
         }
-        #line-cursor-dock {
-          right: 10px;
+        #line-cursor-dock,
+        #scroll-mode-dock {
           bottom: calc(10px + env(safe-area-inset-bottom, 0px));
           max-width: calc(100vw - 20px);
+        }
+        #line-cursor-dock {
+          right: 10px;
         }
         #image-crop-bar {
           top: 8px;
@@ -1415,7 +1478,7 @@
       }
     </style>
   </head>
-  <body data-pen-mode="write" data-draw-tool="pen" data-zoom="100" data-page-count="1" data-active-page-index="1" data-active-page-words="0" data-active-page-drawings="0">
+  <body data-pen-mode="write" data-draw-tool="pen" data-zoom="100" data-page-count="1" data-active-page-index="1" data-active-page-words="0" data-active-page-drawings="0" data-active-page-annotations="0">
     <div id="app-shell">
       <header class="topbar" role="toolbar" aria-label="Thanh công cụ sổ viết tay">
         <div class="bar-group">
@@ -1433,26 +1496,6 @@
             </svg>
             <span class="tb-page-title" id="topbar-page-title">Trang 1</span>
             <span class="tb-page-counter" id="topbar-page-counter" data-testid="page-counter">1/1</span>
-          </button>
-
-          <button
-            type="button"
-            id="btn-prev-page"
-            class="tb-btn hide-sm"
-            aria-label="Trang trước"
-            title="Trang trước"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-          </button>
-
-          <button
-            type="button"
-            id="btn-next-page"
-            class="tb-btn hide-sm"
-            aria-label="Trang sau"
-            title="Trang sau"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
           </button>
 
           <button
@@ -1492,7 +1535,7 @@
               class="mode-btn"
               data-mode="draw"
               aria-pressed="false"
-              title="Vẽ tay tự do, kéo đổi vị trí hình & phóng to/thu nhỏ"
+              title="Vẽ tay tự do & di chuyển hình"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
@@ -1501,11 +1544,39 @@
             </button>
             <button
               type="button"
+              id="btn-mode-highlight"
+              class="mode-btn"
+              data-mode="highlight"
+              aria-pressed="false"
+              title="Tô sáng (Highlight) chữ viết hoặc vùng ghi chú"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 11-6 6v3h9l3-3" />
+                <path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" />
+              </svg>
+              <span>Tô<span class="hide-sm"> sáng</span></span>
+            </button>
+            <button
+              type="button"
+              id="btn-mode-underline"
+              class="mode-btn"
+              data-mode="underline"
+              aria-pressed="false"
+              title="Gạch chân chữ viết theo dòng kẻ"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 4v6a6 6 0 0 0 12 0V4" />
+                <line x1="4" y1="20" x2="20" y2="20" />
+              </svg>
+              <span>Gạch<span class="hide-sm"> chân</span></span>
+            </button>
+            <button
+              type="button"
               id="btn-mode-erase"
               class="mode-btn"
               data-mode="erase"
               aria-pressed="false"
-              title="Tẩy nét vẽ hoặc chữ viết tay"
+              title="Tẩy nét vẽ, chữ viết tay, tô sáng hoặc gạch chân"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" />
@@ -1513,22 +1584,6 @@
                 <path d="m5 11 9 9" />
               </svg>
               <span>Tẩy</span>
-            </button>
-            <button
-              type="button"
-              id="btn-mode-scroll"
-              class="mode-btn"
-              data-mode="scroll"
-              aria-pressed="false"
-              title="Cuộn xem nội dung trang"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" />
-                <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" />
-                <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" />
-                <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
-              </svg>
-              <span>Cuộn</span>
             </button>
           </div>
 
@@ -1542,39 +1597,16 @@
             <button type="button" class="ink-swatch" data-hw-color="#7e22ce" style="--swatch-color:#7e22ce" aria-label="Mực tím" title="Mực tím"></button>
           </div>
 
-          <div class="seg-group hide-md" role="group" aria-label="Độ dày nét bút">
-            <button type="button" class="seg-btn" data-hw-width="2.4">Mảnh</button>
-            <button type="button" class="seg-btn active" data-hw-width="4.2">Vừa</button>
-            <button type="button" class="seg-btn" data-hw-width="6.4">Đậm</button>
+          <div class="ink-swatches hide-md hidden" id="bar-hl-swatches" role="group" aria-label="Màu tô sáng">
+            <button type="button" class="ink-swatch active" data-hl-color="#facc15" style="--swatch-color:#facc15" aria-label="Tô sáng vàng" title="Tô sáng vàng"></button>
+            <button type="button" class="ink-swatch" data-hl-color="#4ade80" style="--swatch-color:#4ade80" aria-label="Tô sáng xanh lá" title="Tô sáng xanh lá"></button>
+            <button type="button" class="ink-swatch" data-hl-color="#f472b6" style="--swatch-color:#f472b6" aria-label="Tô sáng hồng" title="Tô sáng hồng"></button>
+            <button type="button" class="ink-swatch" data-hl-color="#60a5fa" style="--swatch-color:#60a5fa" aria-label="Tô sáng xanh dương" title="Tô sáng xanh dương"></button>
+            <button type="button" class="ink-swatch" data-hl-color="#fb923c" style="--swatch-color:#fb923c" aria-label="Tô sáng cam" title="Tô sáng cam"></button>
           </div>
         </div>
 
         <div class="bar-group">
-          <button
-            type="button"
-            id="btn-paste-image"
-            class="tb-btn"
-            aria-label="Dán ảnh từ bộ nhớ tạm"
-            title="Dán ảnh từ clipboard (Ctrl+V)"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <polyline points="21 15 16 10 5 21" />
-            </svg>
-            <span class="hide-md">Dán ảnh</span>
-          </button>
-
-          <button
-            type="button"
-            id="btn-space"
-            class="tb-btn hide-sm"
-            aria-label="Chèn khoảng cách"
-            title="Chèn khoảng trắng (Space)"
-          >
-            <span>Cách</span>
-          </button>
-
           <button
             type="button"
             id="btn-newline"
@@ -1610,7 +1642,7 @@
             aria-label="Tùy chọn bút và trang"
             aria-expanded="false"
             aria-controls="settings-popover"
-            title="Tùy chọn bút, cỡ dòng & xuất file"
+            title="Thêm công cụ, tùy chọn bút & xuất file"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="1.5" fill="currentColor" />
@@ -1629,22 +1661,19 @@
         <div id="hw-paper-hint" aria-label="Hướng dẫn sử dụng">
           <ul class="hw-hint-list">
             <li class="hw-hint-line is-active" data-guide-mode="write">
-              <strong>Viết tay:</strong> Viết tự do lên trang — dừng tay để tự đưa chữ vào dòng; viết <strong>\\</strong> hoặc nhấn <strong>Dòng</strong> để xuống dòng, nhấn <strong>Cách</strong> để chèn khoảng trắng.
+              <strong>Viết tay:</strong> Viết tự do lên trang — dừng tay để tự đưa chữ vào dòng; viết <strong>\\</strong> hoặc nhấn <strong>Dòng</strong> để xuống dòng, chạm giữ lâu tại dòng bất kỳ để viết tiếp tại dòng đó.
             </li>
-            <li class="hw-hint-line" data-guide-mode="scroll">
-              <strong>Chọn dòng &amp; cuộn trang:</strong> Chạm giữ lâu tại dòng bất kỳ để đặt con trỏ viết tiếp tại dòng đó (nhấn <strong>Về cuối</strong> để quay lại cuối trang); chọn <strong>Cuộn</strong> để lướt xem trang dài.
-            </li>
-            <li class="hw-hint-line" data-guide-mode="settings">
-              <strong>Bút &amp; thời gian dừng:</strong> Chọn <strong>màu mực</strong> và <strong>độ dày nét</strong> (Mảnh / Vừa / Đậm) trên thanh công cụ (hoặc trong <strong>⋯</strong> trên điện thoại); mở <strong>⋯</strong> để bật/tắt <strong>nét đậm nhạt</strong>, chỉnh <strong>cỡ dòng (A− / A+)</strong> và kéo thanh <strong>thời gian dừng tay</strong> tự đưa vào dòng.
+            <li class="hw-hint-line" data-guide-mode="highlight">
+              <strong>Tô sáng &amp; gạch chân:</strong> Chọn <strong>Tô sáng</strong> (chọn màu dạ quang) hoặc <strong>Gạch chân</strong> rồi kéo ngang qua dòng chữ — nét tự căn thẳng theo dòng kẻ và không đẩy chữ.
             </li>
             <li class="hw-hint-line" data-guide-mode="draw">
-              <strong>Vẽ tay &amp; di chuyển hình:</strong> Chọn <strong>Vẽ</strong> để phác thảo tự do, phóng to/thu nhỏ trang và chọn <strong>Di chuyển</strong> để kéo đổi vị trí hình vẽ — chữ viết tay sẽ tự động tránh vùng đã vẽ.
-            </li>
-            <li class="hw-hint-line" data-guide-mode="image">
-              <strong>Dán &amp; cắt ảnh:</strong> Nhấn <strong>Ctrl+V</strong>, nút <strong>Dán ảnh</strong> hoặc chọn ảnh từ máy trong <strong>⋯</strong>; kéo ảnh để di chuyển, kéo 4 góc để đổi cỡ, nhấn <strong>Cắt ảnh</strong> (hoặc nhấp đúp) để cắt tự do.
+              <strong>Vẽ tay &amp; di chuyển hình:</strong> Chọn <strong>Vẽ</strong> để phác thảo tự do và chọn <strong>Di chuyển</strong> để kéo đổi vị trí hình vẽ — thanh <strong>Bút | Di chuyển</strong> có thể kéo đến vị trí bất kỳ.
             </li>
             <li class="hw-hint-line" data-guide-mode="erase">
-              <strong>Tẩy xóa, hoàn tác &amp; lưu trang:</strong> Chọn <strong>Tẩy</strong> để xóa nét vẽ hoặc từng từ, nhấn <strong>Backspace / Ctrl+Z</strong> để hoàn tác; bấm <strong>Trang mới</strong> hoặc danh sách góc trái trên để lưu nhiều trang, mở <strong>⋯</strong> để xuất <strong>PNG</strong>, sao lưu <strong>JSON</strong> hoặc tải file <strong>HTML</strong>.
+              <strong>Tẩy xóa &amp; hoàn tác:</strong> Chọn <strong>Tẩy</strong> để xóa từng từ, nét vẽ, tô sáng hoặc gạch chân; nhấn <strong>Backspace / Ctrl+Z</strong> để hoàn tác nhanh.
+            </li>
+            <li class="hw-hint-line" data-guide-mode="settings">
+              <strong>Tùy chọn thêm trong ⋯:</strong> Chỉnh <strong>độ dày nét</strong>, <strong>nét đậm nhạt</strong>, <strong>cỡ dòng (A− / A+)</strong>, <strong>thời gian dừng tay</strong>, <strong>Cuộn trang</strong>, <strong>chèn khoảng cách</strong>, <strong>dán/cắt ảnh (Ctrl+V)</strong> và xuất <strong>PNG / JSON / HTML</strong>.
             </li>
           </ul>
         </div>
@@ -1671,6 +1700,12 @@
           <span class="line-cursor-label" id="line-cursor-label">Dòng 1</span>
           <div class="zoom-divider" aria-hidden="true"></div>
           <button type="button" class="line-cursor-btn" id="btn-cursor-to-end" title="Đưa con trỏ viết về cuối trang">Về cuối</button>
+        </div>
+
+        <div id="scroll-mode-dock" data-testid="scroll-mode-dock" role="region" aria-label="Chế độ cuộn trang">
+          <span class="scroll-dock-label">Đang cuộn trang</span>
+          <div class="zoom-divider" aria-hidden="true"></div>
+          <button type="button" class="line-cursor-btn" id="btn-exit-scroll-mode" title="Quay lại chế độ viết tay">Quay lại viết</button>
         </div>
 
         <div id="image-crop-bar" data-testid="image-crop-bar" role="toolbar" aria-label="Công cụ chỉnh sửa và cắt ảnh">
@@ -1752,7 +1787,7 @@
     <section id="settings-popover" role="dialog" aria-label="Tùy chọn bút và trang">
       <div class="pop-section mobile-only-pop">
         <div class="pop-row">
-          <span class="pop-label">Màu mực</span>
+          <span class="pop-label" id="pop-color-label">Màu mực</span>
           <div class="ink-swatches" id="pop-ink-swatches" role="group" aria-label="Chọn màu mực">
             <button type="button" class="ink-swatch active" data-hw-color="#1d4ed8" style="--swatch-color:#1d4ed8" aria-label="Mực xanh"></button>
             <button type="button" class="ink-swatch" data-hw-color="#0f172a" style="--swatch-color:#0f172a" aria-label="Mực đen"></button>
@@ -1760,8 +1795,31 @@
             <button type="button" class="ink-swatch" data-hw-color="#15803d" style="--swatch-color:#15803d" aria-label="Mực xanh lá"></button>
             <button type="button" class="ink-swatch" data-hw-color="#7e22ce" style="--swatch-color:#7e22ce" aria-label="Mực tím"></button>
           </div>
+          <div class="ink-swatches hidden" id="pop-hl-swatches" role="group" aria-label="Chọn màu tô sáng">
+            <button type="button" class="ink-swatch active" data-hl-color="#facc15" style="--swatch-color:#facc15" aria-label="Tô sáng vàng"></button>
+            <button type="button" class="ink-swatch" data-hl-color="#4ade80" style="--swatch-color:#4ade80" aria-label="Tô sáng xanh lá"></button>
+            <button type="button" class="ink-swatch" data-hl-color="#f472b6" style="--swatch-color:#f472b6" aria-label="Tô sáng hồng"></button>
+            <button type="button" class="ink-swatch" data-hl-color="#60a5fa" style="--swatch-color:#60a5fa" aria-label="Tô sáng xanh dương"></button>
+            <button type="button" class="ink-swatch" data-hl-color="#fb923c" style="--swatch-color:#fb923c" aria-label="Tô sáng cam"></button>
+          </div>
         </div>
+        <hr class="pop-hr" />
+      </div>
 
+      <div class="pop-section">
+        <div class="pop-action-grid">
+          <button type="button" class="pop-btn" id="btn-prev-page" aria-label="Trang trước">← Trang trước</button>
+          <button type="button" class="pop-btn" id="btn-next-page" aria-label="Trang sau">Trang sau →</button>
+        </div>
+        <div class="pop-action-grid">
+          <button type="button" class="pop-btn" id="btn-mode-scroll" data-mode="scroll" aria-pressed="false" title="Cuộn xem nội dung trang">Cuộn trang</button>
+          <button type="button" class="pop-btn" id="btn-space" title="Chèn khoảng trắng (Space)">Chèn khoảng cách</button>
+        </div>
+      </div>
+
+      <hr class="pop-hr" />
+
+      <div class="pop-section">
         <div class="pop-row">
           <span class="pop-label">Độ dày nét</span>
           <div class="seg-group" role="group" aria-label="Chọn độ dày nét">
@@ -1771,11 +1829,6 @@
           </div>
         </div>
 
-        <button type="button" class="pop-btn" id="pop-space-btn">Chèn khoảng cách (Cách)</button>
-        <hr class="pop-hr" />
-      </div>
-
-      <div class="pop-section">
         <div class="pop-row">
           <span class="pop-label">Nét bút đậm nhạt</span>
           <button type="button" class="pop-btn active" id="hw-smart-calligraphy-btn" aria-pressed="true">Đang bật</button>
@@ -1822,9 +1875,10 @@
           <button type="button" class="pop-btn" id="btn-download-html">Tải file HTML</button>
         </div>
         <div class="pop-action-grid">
+          <button type="button" class="pop-btn danger" id="btn-clear-annotations">Xóa đánh dấu</button>
           <button type="button" class="pop-btn danger" id="btn-clear-drawings">Xóa hình vẽ</button>
-          <button type="button" class="pop-btn danger" id="btn-clear-page">Xóa sạch trang</button>
         </div>
+        <button type="button" class="pop-btn danger" id="btn-clear-page">Xóa sạch trang</button>
       </div>
     </section>
 
@@ -3684,6 +3738,8 @@
         function createDefaultPreferences() {
           return {
             inkColor: '#1d4ed8',
+            highlightColor: '#facc15',
+            underlineColor: '#dc2626',
             baseWidth: 4.2,
             smartThickThin: true,
             pauseMs: 800
@@ -3700,7 +3756,8 @@
             lineHeight: hwClamp(opts.lineHeight ?? 44, 28, 84),
             words: Array.isArray(opts.words) ? opts.words : [],
             drawings: Array.isArray(opts.drawings) ? opts.drawings : [],
-            images: Array.isArray(opts.images) ? opts.images : []
+            images: Array.isArray(opts.images) ? opts.images : [],
+            annotations: Array.isArray(opts.annotations) ? opts.annotations : []
           };
         }
 
@@ -3722,6 +3779,8 @@
             const rawPref = parsed.preferences || {};
             const preferences = {
               inkColor: (typeof rawPref.inkColor === 'string' && rawPref.inkColor.trim()) ? rawPref.inkColor : defPref.inkColor,
+              highlightColor: (typeof rawPref.highlightColor === 'string' && rawPref.highlightColor.trim()) ? rawPref.highlightColor : defPref.highlightColor,
+              underlineColor: (typeof rawPref.underlineColor === 'string' && rawPref.underlineColor.trim()) ? rawPref.underlineColor : defPref.underlineColor,
               baseWidth: (typeof rawPref.baseWidth === 'number' && Number.isFinite(rawPref.baseWidth)) ? hwClamp(rawPref.baseWidth, 2, 8) : defPref.baseWidth,
               smartThickThin: rawPref.smartThickThin !== false,
               pauseMs: normalizeHandwritingPauseMs(rawPref.pauseMs)
@@ -3737,7 +3796,8 @@
                 lineHeight: (typeof p.lineHeight === 'number' && Number.isFinite(p.lineHeight)) ? hwClamp(p.lineHeight, 28, 84) : 44,
                 words: Array.isArray(p.words) ? p.words : [],
                 drawings: Array.isArray(p.drawings) ? p.drawings : [],
-                images: Array.isArray(p.images) ? p.images.map(normalizePastedImage).filter(Boolean) : []
+                images: Array.isArray(p.images) ? p.images.map(normalizePastedImage).filter(Boolean) : [],
+                annotations: Array.isArray(p.annotations) ? p.annotations.map(normalizePageAnnotation).filter(Boolean) : []
               }));
             if (pages.length === 0) {
               const init = createInitialNotebook();
@@ -4025,10 +4085,226 @@
         }
 
         // =========================================================================
+        // PAGE ANNOTATIONS: HIGHLIGHT (TÔ SÁNG) & UNDERLINE (GẠCH CHÂN)
+        // =========================================================================
+        function normalizePageAnnotation(raw) {
+          if (!raw || typeof raw !== 'object') return null;
+          const type = raw.type === 'highlight' || raw.type === 'underline' ? raw.type : null;
+          if (!type) return null;
+          const x1 = Number(raw.x1);
+          const y1 = Number(raw.y1);
+          const x2 = Number(raw.x2);
+          const y2 = Number(raw.y2);
+          if (!Number.isFinite(x1) || !Number.isFinite(y1) || !Number.isFinite(x2) || !Number.isFinite(y2)) {
+            return null;
+          }
+          const color = (typeof raw.color === 'string' && raw.color.trim())
+            ? raw.color.trim()
+            : (type === 'highlight' ? '#facc15' : '#dc2626');
+          const defaultThickness = type === 'highlight' ? 28 : 2.8;
+          const thickness = (typeof raw.thickness === 'number' && Number.isFinite(raw.thickness))
+            ? hwClamp(raw.thickness, 1.4, 72)
+            : defaultThickness;
+
+          let points;
+          if (Array.isArray(raw.points) && raw.points.length >= 2) {
+            const cleanPts = raw.points
+              .filter(pt => pt && typeof pt === 'object' && Number.isFinite(pt.x) && Number.isFinite(pt.y))
+              .map(pt => ({ x: pt.x, y: pt.y }));
+            if (cleanPts.length >= 2) points = cleanPts;
+          }
+
+          return {
+            id: (typeof raw.id === 'string' && raw.id.trim())
+              ? raw.id
+              : ('ann_' + Date.now() + '_' + Math.floor(Math.random() * 10000)),
+            type,
+            x1,
+            y1,
+            x2,
+            y2,
+            color,
+            thickness,
+            points,
+            snappedLine: (typeof raw.snappedLine === 'number' && Number.isFinite(raw.snappedLine))
+              ? Math.max(0, Math.floor(raw.snappedLine))
+              : null
+          };
+        }
+
+        function buildPageAnnotationFromDrag(rawPoints, options) {
+          if (!rawPoints || rawPoints.length < 2) return null;
+          const first = rawPoints[0];
+          const last = rawPoints[rawPoints.length - 1];
+          const dx = last.x - first.x;
+          const dy = last.y - first.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 6) return null;
+
+          const lh = Math.max(24, options.lineHeight || 44);
+          const marginTop = options.marginTop ?? 18;
+          const isHighlight = options.type === 'highlight';
+          const thickness = isHighlight
+            ? hwClamp(Math.round(lh * 0.64), 18, 52)
+            : hwClamp((options.baseWidth ?? 4.2) * 0.66, 2.0, 4.6);
+
+          let minY = Infinity, maxY = -Infinity, sumY = 0;
+          for (const p of rawPoints) {
+            if (p.y < minY) minY = p.y;
+            if (p.y > maxY) maxY = p.y;
+            sumY += p.y;
+          }
+          const avgY = sumY / rawPoints.length;
+          const ySpread = maxY - minY;
+          const absDx = Math.abs(dx);
+          const absDy = Math.abs(dy);
+
+          const isHorizontalLineSwipe =
+            absDx >= 10 &&
+            absDy <= lh * (isHighlight ? 0.58 : 0.48) &&
+            ySpread <= lh * (isHighlight ? 0.85 : 0.68) &&
+            absDy <= absDx * 0.38;
+
+          if (isHorizontalLineSwipe) {
+            const rawLineIdx = Math.floor((avgY - marginTop) / lh);
+            const snappedLine = Math.max(0, rawLineIdx);
+            const lineTop = marginTop + snappedLine * lh;
+            const snappedY = isHighlight
+              ? lineTop + lh * 0.48
+              : lineTop + lh * 0.87;
+            return {
+              id: options.id || ('ann_' + Date.now() + '_' + Math.floor(Math.random() * 10000)),
+              type: options.type,
+              x1: Math.min(first.x, last.x),
+              y1: snappedY,
+              x2: Math.max(first.x, last.x),
+              y2: snappedY,
+              color: options.color,
+              thickness,
+              snappedLine
+            };
+          }
+
+          if (isHighlight) {
+            const simplified = [{ x: first.x, y: first.y }];
+            for (let i = 1; i < rawPoints.length - 1; i++) {
+              const prev = simplified[simplified.length - 1];
+              if (Math.hypot(rawPoints[i].x - prev.x, rawPoints[i].y - prev.y) >= 4) {
+                simplified.push({ x: rawPoints[i].x, y: rawPoints[i].y });
+              }
+            }
+            simplified.push({ x: last.x, y: last.y });
+            return {
+              id: options.id || ('ann_' + Date.now() + '_' + Math.floor(Math.random() * 10000)),
+              type: 'highlight',
+              x1: first.x,
+              y1: first.y,
+              x2: last.x,
+              y2: last.y,
+              color: options.color,
+              thickness,
+              points: simplified,
+              snappedLine: null
+            };
+          }
+
+          return {
+            id: options.id || ('ann_' + Date.now() + '_' + Math.floor(Math.random() * 10000)),
+            type: 'underline',
+            x1: first.x,
+            y1: first.y,
+            x2: last.x,
+            y2: last.y,
+            color: options.color,
+            thickness,
+            snappedLine: null
+          };
+        }
+
+        function doesAnnotationHitPoint(ann, px, py, radius) {
+          const half = Math.max(2, (ann.thickness || 4) * 0.5);
+          const r = ann.type === 'highlight'
+            ? Math.max(radius, half + Math.min(3, radius * 0.25))
+            : radius + half;
+          const rSq = r * r;
+
+          if (ann.points && ann.points.length >= 2) {
+            for (let i = 0; i < ann.points.length - 1; i++) {
+              const a = ann.points[i], b = ann.points[i + 1];
+              if (pointToSegmentDistanceSq(px, py, a.x, a.y, b.x, b.y) <= rSq) {
+                return true;
+              }
+            }
+            return false;
+          }
+          return pointToSegmentDistanceSq(px, py, ann.x1, ann.y1, ann.x2, ann.y2) <= rSq;
+        }
+
+        function eraseAnnotationsAlongSegment(annotations, p0, p1, radius) {
+          const list = Array.isArray(annotations) ? annotations : [];
+          if (list.length === 0) return { annotations: [], erasedCount: 0 };
+
+          const dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+          const steps = Math.max(1, Math.ceil(dist / Math.max(4, radius * 0.55)));
+          const samples = [];
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            samples.push({
+              x: p0.x + (p1.x - p0.x) * t,
+              y: p0.y + (p1.y - p0.y) * t
+            });
+          }
+
+          let erasedCount = 0;
+          const kept = [];
+          for (const ann of list) {
+            let hit = false;
+            for (const s of samples) {
+              if (doesAnnotationHitPoint(ann, s.x, s.y, radius)) {
+                hit = true;
+                break;
+              }
+            }
+            if (hit) erasedCount++;
+            else kept.push(ann);
+          }
+          return { annotations: kept, erasedCount };
+        }
+
+        function drawPageAnnotation(ctx, ann, isPreview = false) {
+          if (!ann) return;
+          ctx.save();
+          ctx.strokeStyle = ann.color || (ann.type === 'highlight' ? '#facc15' : '#dc2626');
+          ctx.lineWidth = ann.thickness || (ann.type === 'highlight' ? 28 : 2.8);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.globalAlpha = ann.type === 'highlight'
+            ? (isPreview ? 0.30 : 0.36)
+            : (isPreview ? 0.72 : 0.92);
+
+          ctx.beginPath();
+          if (ann.points && ann.points.length >= 2) {
+            ctx.moveTo(ann.points[0].x, ann.points[0].y);
+            for (let i = 1; i < ann.points.length - 1; i++) {
+              const midX = (ann.points[i].x + ann.points[i + 1].x) * 0.5;
+              const midY = (ann.points[i].y + ann.points[i + 1].y) * 0.5;
+              ctx.quadraticCurveTo(ann.points[i].x, ann.points[i].y, midX, midY);
+            }
+            const last = ann.points[ann.points.length - 1];
+            ctx.lineTo(last.x, last.y);
+          } else {
+            ctx.moveTo(ann.x1, ann.y1);
+            ctx.lineTo(ann.x2, ann.y2);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // =========================================================================
         // RUNTIME STATE
         // =========================================================================
         const runtime = {
-          mode: 'write', // 'write' | 'draw' | 'erase' | 'scroll'
+          mode: 'write', // 'write' | 'draw' | 'highlight' | 'underline' | 'erase' | 'scroll'
           drawTool: 'pen', // 'pen' | 'move'
           zoom: 1,
           drawPanTool: false,
@@ -4040,6 +4316,9 @@
           isFreehandDrawing: false,
           freehandPointerId: null,
           freehandRawPoints: [],
+          isAnnotating: false,
+          annotatePointerId: null,
+          annotateRawPoints: [],
           hoveredGroup: null,
           dragState: null, // { pointerId, indices, startX, startY, initialDrawings, initialBounds, moved }
           isErasing: false,
@@ -4055,7 +4334,7 @@
           selectedImageId: null,
           imageDragState: null, // { pointerId, imageId, handle, startX, startY, initialImg, moved }
           croppingImage: null, // { id, fullFrame, draftCrop, dragHandle, dragStartX, dragStartY, dragStartCrop, pointerId }
-          undoStack: [], // { pageId, words, drawings, images }
+          undoStack: [], // { pageId, words, drawings, images, annotations }
           isPanning: false,
           panPointerId: null,
           panStart: null,
@@ -4078,6 +4357,7 @@
           confirmDeletePageId: null,
           confirmClearPage: false,
           confirmClearDrawings: false,
+          confirmClearAnnotations: false,
           toastTimerId: null
         };
 
@@ -4477,7 +4757,8 @@
             pageId: page.id,
             words: JSON.parse(JSON.stringify(page.words || [])),
             drawings: JSON.parse(JSON.stringify(page.drawings || [])),
-            images: JSON.parse(JSON.stringify(page.images || []))
+            images: JSON.parse(JSON.stringify(page.images || [])),
+            annotations: JSON.parse(JSON.stringify(page.annotations || []))
           });
           if (runtime.undoStack.length > 25) {
             runtime.undoStack.shift();
@@ -4542,7 +4823,7 @@
 
           // Active line subtle tint & left-margin indicator bar (only in write or scroll mode)
           const activeLineTop = config.marginTop + layout.cursorLine * config.lineHeight;
-          if (showActiveGuides && runtime.mode !== 'draw' && runtime.mode !== 'erase') {
+          if (showActiveGuides && (runtime.mode === 'write' || runtime.mode === 'scroll')) {
             ctx.fillStyle = isWriteMode ? 'rgba(29, 78, 216, 0.055)' : 'rgba(120, 113, 108, 0.045)';
             ctx.fillRect(0, activeLineTop, cssW, config.lineHeight);
             if (isWriteMode) {
@@ -4643,6 +4924,22 @@
             ctx.restore();
           }
 
+          // Render translucent highlights behind drawings and handwritten words (and over pasted images)
+          const pageAnns = Array.isArray(page.annotations) ? page.annotations : [];
+          for (const ann of pageAnns) {
+            if (ann.type === 'highlight') drawPageAnnotation(ctx, ann, false);
+          }
+          if (showActiveGuides && runtime.isAnnotating && runtime.mode === 'highlight' && runtime.annotateRawPoints.length >= 2) {
+            const liveHl = buildPageAnnotationFromDrag(runtime.annotateRawPoints, {
+              type: 'highlight',
+              color: notebook.preferences.highlightColor || '#facc15',
+              lineHeight: config.lineHeight,
+              marginTop: config.marginTop,
+              baseWidth: notebook.preferences.baseWidth
+            });
+            if (liveHl) drawPageAnnotation(ctx, liveHl, true);
+          }
+
           // Render committed freehand drawings
           for (const st of page.drawings || []) {
             drawCalligraphicStroke(ctx, st, 0, 0, 1, 1);
@@ -4688,6 +4985,21 @@
               ctx.stroke();
               ctx.restore();
             }
+          }
+
+          // Render underline annotations right beneath the baseline
+          for (const ann of pageAnns) {
+            if (ann.type === 'underline') drawPageAnnotation(ctx, ann, false);
+          }
+          if (showActiveGuides && runtime.isAnnotating && runtime.mode === 'underline' && runtime.annotateRawPoints.length >= 2) {
+            const liveUl = buildPageAnnotationFromDrag(runtime.annotateRawPoints, {
+              type: 'underline',
+              color: notebook.preferences.underlineColor || '#dc2626',
+              lineHeight: config.lineHeight,
+              marginTop: config.marginTop,
+              baseWidth: notebook.preferences.baseWidth
+            });
+            if (liveUl) drawPageAnnotation(ctx, liveUl, true);
           }
 
           // Render committed handwritten words (automatically laid out outside drawn & image zones)
@@ -4859,6 +5171,7 @@
           const page = getActivePage();
           if (!Array.isArray(page.drawings)) page.drawings = [];
           if (!Array.isArray(page.images)) page.images = [];
+          if (!Array.isArray(page.annotations)) page.annotations = [];
           if (runtime.cursorIndex !== null && runtime.cursorIndex >= page.words.length) {
             runtime.cursorIndex = null;
           }
@@ -4870,8 +5183,8 @@
 
           if (hintEl) {
             const hasItems = page.words.length > 0 || page.drawings.length > 0 || page.images.length > 0 ||
-              runtime.pendingStrokes.length > 0 || runtime.isDrawing || runtime.isFreehandDrawing ||
-              runtime.targetBlankLine !== null;
+              page.annotations.length > 0 || runtime.pendingStrokes.length > 0 || runtime.isDrawing ||
+              runtime.isFreehandDrawing || runtime.isAnnotating || runtime.targetBlankLine !== null;
             hintEl.classList.toggle('hidden', hasItems);
           }
 
@@ -4908,6 +5221,7 @@
           document.body.dataset.activePageWords = String(countRealWords(page.words));
           document.body.dataset.activePageDrawings = String(page.drawings.length);
           document.body.dataset.activePageImages = String(page.images.length);
+          document.body.dataset.activePageAnnotations = String(page.annotations.length);
           document.body.dataset.activeLine = String(layout.cursorLine + 1);
           document.body.dataset.zoom = String(Math.round(zoom * 100));
         }
@@ -5325,6 +5639,7 @@
           const page = getActivePage();
           if (!Array.isArray(page.drawings)) page.drawings = [];
           if (!Array.isArray(page.images)) page.images = [];
+          if (!Array.isArray(page.annotations)) page.annotations = [];
 
           // In erase or move tool, restore from undo snapshot if available for active page
           if (runtime.mode === 'erase' || (runtime.mode === 'draw' && runtime.drawTool === 'move')) {
@@ -5334,6 +5649,7 @@
                 page.words = snap.words;
                 page.drawings = snap.drawings;
                 if (Array.isArray(snap.images)) page.images = snap.images;
+                if (Array.isArray(snap.annotations)) page.annotations = snap.annotations;
                 page.updatedAt = Date.now();
                 runtime.hoveredGroup = null;
                 runtime.croppingImage = null;
@@ -5353,6 +5669,25 @@
                 return;
               }
             }
+          }
+
+          if (runtime.mode === 'highlight' || runtime.mode === 'underline') {
+            if (runtime.isAnnotating) {
+              runtime.isAnnotating = false;
+              runtime.annotatePointerId = null;
+              runtime.annotateRawPoints = [];
+              renderHandwritingPage();
+              return;
+            }
+            if (page.annotations.length > 0) {
+              page.annotations.pop();
+              page.updatedAt = Date.now();
+              saveNotebookToStorage();
+              renderHandwritingPage();
+              if (runtime.drawerOpen) renderPagesList();
+              return;
+            }
+            return;
           }
 
           if (runtime.mode === 'draw') {
@@ -5399,6 +5734,18 @@
           if (runtime.drawerOpen) renderPagesList();
         }
 
+        function clearActiveAnnotations() {
+          const page = getActivePage();
+          page.annotations = [];
+          page.updatedAt = Date.now();
+          runtime.confirmClearAnnotations = false;
+          syncSettingsUI();
+          saveNotebookToStorage();
+          renderHandwritingPage();
+          if (runtime.drawerOpen) renderPagesList();
+          showToast('Đã xóa tất cả tô sáng & gạch chân.');
+        }
+
         function clearActiveDrawings() {
           const page = getActivePage();
           page.drawings = [];
@@ -5417,9 +5764,11 @@
           page.words = [];
           page.drawings = [];
           page.images = [];
+          page.annotations = [];
           page.updatedAt = Date.now();
           runtime.confirmClearPage = false;
           runtime.confirmClearDrawings = false;
+          runtime.confirmClearAnnotations = false;
           runtime.selectedImageId = null;
           runtime.croppingImage = null;
           runtime.imageDragState = null;
@@ -5444,6 +5793,7 @@
           notebook.activePageId = pageId;
           runtime.confirmClearPage = false;
           runtime.confirmClearDrawings = false;
+          runtime.confirmClearAnnotations = false;
           runtime.confirmDeletePageId = null;
           runtime.selectedImageId = null;
           runtime.croppingImage = null;
@@ -5468,6 +5818,7 @@
           notebook.activePageId = page.id;
           runtime.confirmClearPage = false;
           runtime.confirmClearDrawings = false;
+          runtime.confirmClearAnnotations = false;
           runtime.selectedImageId = null;
           runtime.croppingImage = null;
           runtime.imageDragState = null;
@@ -5493,7 +5844,8 @@
             lineHeight: src.lineHeight,
             words: JSON.parse(JSON.stringify(src.words)),
             drawings: JSON.parse(JSON.stringify(src.drawings || [])),
-            images: JSON.parse(JSON.stringify(src.images || []))
+            images: JSON.parse(JSON.stringify(src.images || [])),
+            annotations: JSON.parse(JSON.stringify(src.annotations || []))
           });
           notebook.pages.splice(idx + 1, 0, copy);
           notebook.activePageId = copy.id;
@@ -5514,6 +5866,7 @@
             p0.words = [];
             p0.drawings = [];
             p0.images = [];
+            p0.annotations = [];
             p0.title = 'Trang 1';
             p0.updatedAt = Date.now();
             runtime.confirmDeletePageId = null;
@@ -5573,6 +5926,7 @@
 
           const drawings = Array.isArray(page.drawings) ? page.drawings : [];
           const images = Array.isArray(page.images) ? page.images : [];
+          const annotations = Array.isArray(page.annotations) ? page.annotations : [];
           let maxContentX = 0;
           for (const d of drawings) {
             const b = d.bounds || computeDrawingBounds(d.points, d.baseWidth);
@@ -5581,7 +5935,11 @@
           for (const img of images) {
             if (img && img.x + img.width > maxContentX) maxContentX = img.x + img.width;
           }
-          const hasVisuals = drawings.length > 0 || images.length > 0;
+          for (const ann of annotations) {
+            const ax = Math.max(ann.x1 || 0, ann.x2 || 0);
+            if (ax > maxContentX) maxContentX = ax;
+          }
+          const hasVisuals = drawings.length > 0 || images.length > 0 || annotations.length > 0;
           const virtualW = hasVisuals ? hwClamp(Math.max(320, maxContentX + 32), 320, 1280) : 280;
           const scale = cssW / virtualW;
           const virtualH = cssH / scale;
@@ -5668,11 +6026,13 @@
 
             const drawCount = Array.isArray(page.drawings) ? page.drawings.length : 0;
             const imgCount = Array.isArray(page.images) ? page.images.length : 0;
+            const annCount = Array.isArray(page.annotations) ? page.annotations.length : 0;
             const metaEl = document.createElement('div');
             metaEl.className = 'page-meta';
             const countParts = [];
             countParts.push(wordCount + ' từ');
             if (drawCount > 0) countParts.push(drawCount + ' nét vẽ');
+            if (annCount > 0) countParts.push(annCount + ' đánh dấu');
             if (imgCount > 0) countParts.push(imgCount + ' ảnh');
             countParts.push(formatShortTime(page.updatedAt));
             metaEl.textContent = countParts.join(' · ');
@@ -5746,6 +6106,7 @@
           await waitForPageImagesLoaded(page);
           const drawings = Array.isArray(page.drawings) ? page.drawings : [];
           const images = Array.isArray(page.images) ? page.images : [];
+          const annotations = Array.isArray(page.annotations) ? page.annotations : [];
           const cfg = getPageLayoutConfig();
           let maxContentX = 0;
           for (const d of drawings) {
@@ -5754,6 +6115,10 @@
           }
           for (const img of images) {
             if (img && img.x + img.width > maxContentX) maxContentX = img.x + img.width;
+          }
+          for (const ann of annotations) {
+            const ax = Math.max(ann.x1 || 0, ann.x2 || 0);
+            if (ax > maxContentX) maxContentX = ax;
           }
           const cssW = Math.max(cfg.pageWidth, 900, Math.ceil(maxContentX + 40));
           const exportCfg = { ...cfg, pageWidth: cssW };
@@ -5840,6 +6205,7 @@
           if (!runtime.settingsOpen) {
             runtime.confirmClearPage = false;
             runtime.confirmClearDrawings = false;
+            runtime.confirmClearAnnotations = false;
           }
           const pop = document.getElementById('settings-popover');
           const backdrop = document.getElementById('settings-backdrop');
@@ -5860,6 +6226,7 @@
           const scrollEl = document.getElementById('hw-paper-scroll');
           const isDraw = runtime.mode === 'draw';
           const isErase = runtime.mode === 'erase';
+          const isAnnotate = runtime.mode === 'highlight' || runtime.mode === 'underline';
           const isCanvasInteractive = isDraw || isErase;
 
           if (dock) dock.classList.toggle('visible', isDraw);
@@ -5881,6 +6248,7 @@
             pageCv.classList.toggle('move-hover', isMove && Boolean(runtime.hoveredGroup) && !runtime.dragState);
             pageCv.classList.toggle('moving', isMove && Boolean(runtime.dragState));
             pageCv.classList.toggle('erase-active', isErase && !panActive);
+            pageCv.classList.toggle('annotate-active', isAnnotate);
             pageCv.classList.toggle('pan-active', panActive);
             pageCv.classList.toggle('panning', runtime.isPanning);
           }
@@ -5957,8 +6325,42 @@
           renderHandwritingPage();
         }
 
+        function finalizeAnnotationStroke() {
+          if (!runtime.isAnnotating) return;
+          const raw = runtime.annotateRawPoints.slice();
+          const annType = runtime.mode === 'underline' ? 'underline' : 'highlight';
+          runtime.isAnnotating = false;
+          runtime.annotatePointerId = null;
+          runtime.annotateRawPoints = [];
+
+          if (raw.length >= 2) {
+            const page = getActivePage();
+            if (!Array.isArray(page.annotations)) page.annotations = [];
+            const cfg = getPageLayoutConfig();
+            const pref = notebook.preferences;
+            const ann = buildPageAnnotationFromDrag(raw, {
+              type: annType,
+              color: annType === 'highlight'
+                ? (pref.highlightColor || '#facc15')
+                : (pref.underlineColor || '#dc2626'),
+              lineHeight: cfg.lineHeight,
+              marginTop: cfg.marginTop,
+              baseWidth: pref.baseWidth
+            });
+            if (ann) {
+              page.annotations.push(ann);
+              page.updatedAt = Date.now();
+              saveNotebookToStorage();
+              syncSettingsUI();
+              if (runtime.drawerOpen) renderPagesList();
+            }
+          }
+          renderHandwritingPage();
+        }
+
         function setMode(nextMode) {
-          const validMode = (nextMode === 'draw' || nextMode === 'erase' || nextMode === 'scroll') ? nextMode : 'write';
+          const validModes = ['write', 'draw', 'highlight', 'underline', 'erase', 'scroll'];
+          const validMode = validModes.includes(nextMode) ? nextMode : 'write';
           const prevInteractive = runtime.mode === 'draw' || runtime.mode === 'erase';
           const nextInteractive = validMode === 'draw' || validMode === 'erase';
 
@@ -5973,6 +6375,9 @@
             runtime.croppingImage = null;
             runtime.selectedImageId = null;
             setImageCanvasCursor(null);
+          }
+          if ((runtime.mode === 'highlight' || runtime.mode === 'underline') && validMode !== runtime.mode) {
+            finalizeAnnotationStroke();
           }
           if (runtime.mode === 'erase' && validMode !== 'erase') {
             runtime.isErasing = false;
@@ -5997,11 +6402,14 @@
           const captureCv = document.getElementById('handwriting-capture-canvas');
           if (captureCv) captureCv.classList.toggle('active', validMode === 'write');
 
-          document.querySelectorAll('.mode-btn[data-mode]').forEach(btn => {
+          document.querySelectorAll('[data-mode]').forEach(btn => {
             const active = btn.getAttribute('data-mode') === validMode;
             btn.classList.toggle('active', active);
             btn.setAttribute('aria-pressed', active ? 'true' : 'false');
           });
+
+          const scrollDock = document.getElementById('scroll-mode-dock');
+          if (scrollDock) scrollDock.classList.toggle('visible', validMode === 'scroll');
 
           const undoBtn = document.getElementById('btn-undo');
           if (undoBtn) {
@@ -6011,6 +6419,12 @@
             } else if (validMode === 'draw') {
               undoBtn.setAttribute('aria-label', 'Hoàn tác nét vẽ');
               undoBtn.title = 'Xóa nét vẽ cuối / Hoàn tác (Backspace / Ctrl+Z)';
+            } else if (validMode === 'highlight') {
+              undoBtn.setAttribute('aria-label', 'Hoàn tác nét tô sáng');
+              undoBtn.title = 'Xóa nét tô sáng vừa vẽ (Backspace / Ctrl+Z)';
+            } else if (validMode === 'underline') {
+              undoBtn.setAttribute('aria-label', 'Hoàn tác nét gạch chân');
+              undoBtn.title = 'Xóa nét gạch chân vừa vẽ (Backspace / Ctrl+Z)';
             } else {
               undoBtn.setAttribute('aria-label', 'Xóa từ vừa viết');
               undoBtn.title = 'Xóa nét / từ cuối (Backspace)';
@@ -6019,12 +6433,14 @@
 
           const hintEl = document.getElementById('hw-paper-hint');
           if (hintEl) {
+            const guideKey = (validMode === 'highlight' || validMode === 'underline') ? 'highlight' : validMode;
             hintEl.querySelectorAll('.hw-hint-line').forEach((item) => {
-              item.classList.toggle('is-active', item.getAttribute('data-guide-mode') === validMode);
+              item.classList.toggle('is-active', item.getAttribute('data-guide-mode') === guideKey);
             });
           }
 
           cancelLongPress(true);
+          syncSettingsUI();
           syncZoomUI();
           syncLineCursorUI();
           startOrStopCaretBlink(validMode === 'write');
@@ -6034,9 +6450,34 @@
         function syncSettingsUI() {
           const pref = notebook.preferences;
           const page = getActivePage();
+          const isHighlight = runtime.mode === 'highlight';
+          const isUnderline = runtime.mode === 'underline';
+
+          const barInk = document.getElementById('bar-ink-swatches');
+          const barHl = document.getElementById('bar-hl-swatches');
+          const popInk = document.getElementById('pop-ink-swatches');
+          const popHl = document.getElementById('pop-hl-swatches');
+          const popColorLabel = document.getElementById('pop-color-label');
+
+          if (barInk) {
+            barInk.classList.toggle('hidden', isHighlight);
+            barInk.setAttribute('aria-label', isUnderline ? 'Màu gạch chân' : 'Màu mực');
+          }
+          if (barHl) barHl.classList.toggle('hidden', !isHighlight);
+          if (popInk) popInk.classList.toggle('hidden', isHighlight);
+          if (popHl) popHl.classList.toggle('hidden', !isHighlight);
+          if (popColorLabel) {
+            popColorLabel.textContent = isHighlight ? 'Màu tô sáng' : isUnderline ? 'Màu gạch chân' : 'Màu mực';
+          }
+
+          const activeInk = isUnderline ? (pref.underlineColor || '#dc2626') : (pref.inkColor || '#1d4ed8');
+          const activeHl = pref.highlightColor || '#facc15';
 
           document.querySelectorAll('[data-hw-color]').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-hw-color') === pref.inkColor);
+            btn.classList.toggle('active', btn.getAttribute('data-hw-color') === activeInk);
+          });
+          document.querySelectorAll('[data-hl-color]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-hl-color') === activeHl);
           });
           document.querySelectorAll('[data-hw-width]').forEach(btn => {
             const bw = parseFloat(btn.getAttribute('data-hw-width'));
@@ -6059,6 +6500,14 @@
           const normPause = normalizeHandwritingPauseMs(pref.pauseMs);
           if (pauseSlider) pauseSlider.value = String(normPause);
           if (pauseVal) pauseVal.textContent = formatHandwritingPauseSeconds(normPause);
+
+          const clearAnnBtn = document.getElementById('btn-clear-annotations');
+          if (clearAnnBtn) {
+            const hasAnns = Array.isArray(page.annotations) && page.annotations.length > 0;
+            clearAnnBtn.disabled = !hasAnns;
+            clearAnnBtn.classList.toggle('confirming', runtime.confirmClearAnnotations);
+            clearAnnBtn.textContent = runtime.confirmClearAnnotations ? 'Xác nhận xóa?' : 'Xóa đánh dấu';
+          }
 
           const clearDrawBtn = document.getElementById('btn-clear-drawings');
           if (clearDrawBtn) {
@@ -6094,6 +6543,7 @@
           document.body.dataset.activePageIndex = String(idx + 1);
           document.body.dataset.activePageWords = String(countRealWords(page.words));
           document.body.dataset.activePageDrawings = String(Array.isArray(page.drawings) ? page.drawings.length : 0);
+          document.body.dataset.activePageAnnotations = String(Array.isArray(page.annotations) ? page.annotations.length : 0);
         }
 
         function syncAllUI() {
@@ -6375,14 +6825,18 @@
             const performEraseSweep = (fromPt, toPt) => {
               const page = getActivePage();
               if (!Array.isArray(page.drawings)) page.drawings = [];
-              const res = eraseAlongSegment(page, runtime.lastLayout, fromPt.x, fromPt.y, toPt.x, toPt.y, getEraserRadius());
-              if (res.erasedDrawingIds.length > 0 || res.erasedWordIds.length > 0) {
+              if (!Array.isArray(page.annotations)) page.annotations = [];
+              const radius = getEraserRadius();
+              const res = eraseAlongSegment(page, runtime.lastLayout, fromPt.x, fromPt.y, toPt.x, toPt.y, radius);
+              const annRes = eraseAnnotationsAlongSegment(page.annotations, fromPt, toPt, radius);
+              if (res.erasedDrawingIds.length > 0 || res.erasedWordIds.length > 0 || annRes.erasedCount > 0) {
                 if (!runtime.eraserDidHit) {
                   pushPageUndoSnapshot(page);
                   runtime.eraserDidHit = true;
                 }
                 page.drawings = res.drawings;
                 page.words = res.words;
+                page.annotations = annRes.annotations;
                 if (runtime.cursorIndex !== null && runtime.cursorIndex >= page.words.length) {
                   runtime.cursorIndex = null;
                 }
@@ -6402,7 +6856,14 @@
             }, { passive: false });
 
             const blockDrawTouch = (e) => {
-              if (runtime.mode === 'draw' || runtime.mode === 'erase') e.preventDefault();
+              if (
+                runtime.mode === 'draw' ||
+                runtime.mode === 'erase' ||
+                runtime.mode === 'highlight' ||
+                runtime.mode === 'underline'
+              ) {
+                e.preventDefault();
+              }
             };
             pageCv.addEventListener('touchstart', blockDrawTouch, { passive: false });
             pageCv.addEventListener('touchmove', blockDrawTouch, { passive: false });
@@ -6436,8 +6897,25 @@
             });
 
             pageCv.addEventListener('pointerdown', (e) => {
-              if (runtime.mode !== 'draw' && runtime.mode !== 'erase') return;
+              const isAnnotateMode = runtime.mode === 'highlight' || runtime.mode === 'underline';
+              if (runtime.mode !== 'draw' && runtime.mode !== 'erase' && !isAnnotateMode) return;
               if (runtime.settingsOpen) setSettingsOpen(false);
+
+              if (isAnnotateMode) {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                e.preventDefault();
+                e.stopPropagation();
+                const rect = pageCv.getBoundingClientRect();
+                const pt = toPagePoint(e, rect);
+                runtime.isAnnotating = true;
+                runtime.annotatePointerId = e.pointerId;
+                runtime.annotateRawPoints = [{ x: pt.x, y: pt.y }];
+                try { pageCv.setPointerCapture(e.pointerId); } catch (err) {}
+                const hintEl = document.getElementById('hw-paper-hint');
+                if (hintEl) hintEl.classList.add('hidden');
+                renderHandwritingPage();
+                return;
+              }
 
               if (e.pointerType === 'touch') {
                 runtime.activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -6635,6 +7113,23 @@
             });
 
             pageCv.addEventListener('pointermove', (e) => {
+              if (runtime.isAnnotating && e.pointerId === runtime.annotatePointerId) {
+                e.preventDefault();
+                const rect = pageCv.getBoundingClientRect();
+                const coalesced = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
+                const events = (coalesced && coalesced.length > 0) ? coalesced : [e];
+                for (const ev of events) {
+                  if (!Number.isFinite(ev.clientX) || !Number.isFinite(ev.clientY)) continue;
+                  const sPt = toPagePoint(ev, rect);
+                  const prev = runtime.annotateRawPoints[runtime.annotateRawPoints.length - 1];
+                  if (!prev || Math.hypot(sPt.x - prev.x, sPt.y - prev.y) >= 1.5) {
+                    runtime.annotateRawPoints.push({ x: sPt.x, y: sPt.y });
+                  }
+                }
+                renderHandwritingPage();
+                return;
+              }
+
               if (runtime.mode !== 'draw' && runtime.mode !== 'erase') return;
 
               if (e.pointerType === 'touch' && runtime.activeTouches.has(e.pointerId)) {
@@ -6816,6 +7311,21 @@
             });
 
             const finishDrawPointer = (e) => {
+              if (runtime.isAnnotating && e.pointerId === runtime.annotatePointerId) {
+                e.preventDefault();
+                try { pageCv.releasePointerCapture(e.pointerId); } catch (err) {}
+                if (e.type === 'pointerup' && Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) {
+                  const rect = pageCv.getBoundingClientRect();
+                  const endPt = toPagePoint(e, rect);
+                  const lastPt = runtime.annotateRawPoints[runtime.annotateRawPoints.length - 1];
+                  if (!lastPt || Math.hypot(endPt.x - lastPt.x, endPt.y - lastPt.y) >= 0.5) {
+                    runtime.annotateRawPoints.push({ x: endPt.x, y: endPt.y });
+                  }
+                }
+                finalizeAnnotationStroke();
+                return;
+              }
+
               if (e.pointerType === 'touch') {
                 runtime.activeTouches.delete(e.pointerId);
                 if (runtime.activeTouches.size < 2) {
@@ -6937,6 +7447,13 @@
               setMode(btn.getAttribute('data-mode') || 'write');
             });
           });
+          document.getElementById('btn-mode-scroll').addEventListener('click', () => {
+            setMode('scroll');
+            setSettingsOpen(false);
+          });
+          document.getElementById('btn-exit-scroll-mode').addEventListener('click', () => {
+            setMode('write');
+          });
 
           // Draw sub-tools & draggable toolbar cluster
           let dockSuppressClickUntil = 0;
@@ -7029,7 +7546,6 @@
           }
 
           // Image paste & floating crop bar buttons
-          document.getElementById('btn-paste-image').addEventListener('click', pasteImageFromClipboard);
           document.getElementById('pop-paste-image').addEventListener('click', pasteImageFromClipboard);
           const uploadImgInput = document.getElementById('upload-image-input');
           document.getElementById('pop-upload-image').addEventListener('click', () => {
@@ -7092,7 +7608,20 @@
 
           document.querySelectorAll('[data-hw-color]').forEach(btn => {
             btn.addEventListener('click', () => {
-              notebook.preferences.inkColor = btn.getAttribute('data-hw-color') || '#1d4ed8';
+              const color = btn.getAttribute('data-hw-color') || '#1d4ed8';
+              if (runtime.mode === 'underline') {
+                notebook.preferences.underlineColor = color;
+              } else {
+                notebook.preferences.inkColor = color;
+              }
+              saveNotebookToStorage();
+              syncSettingsUI();
+            });
+          });
+
+          document.querySelectorAll('[data-hl-color]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              notebook.preferences.highlightColor = btn.getAttribute('data-hl-color') || '#facc15';
               saveNotebookToStorage();
               syncSettingsUI();
             });
@@ -7107,8 +7636,7 @@
             });
           });
 
-          document.getElementById('btn-space').addEventListener('click', insertSpace);
-          document.getElementById('pop-space-btn').addEventListener('click', () => {
+          document.getElementById('btn-space').addEventListener('click', () => {
             insertSpace();
             setSettingsOpen(false);
           });
@@ -7159,11 +7687,26 @@
             syncSettingsUI();
           });
 
+          document.getElementById('btn-clear-annotations').addEventListener('click', () => {
+            const page = getActivePage();
+            if (!page.annotations || page.annotations.length === 0) return;
+            if (!runtime.confirmClearAnnotations) {
+              runtime.confirmClearAnnotations = true;
+              runtime.confirmClearDrawings = false;
+              runtime.confirmClearPage = false;
+              syncSettingsUI();
+              return;
+            }
+            clearActiveAnnotations();
+            setSettingsOpen(false);
+          });
+
           document.getElementById('btn-clear-drawings').addEventListener('click', () => {
             const page = getActivePage();
             if (!page.drawings || page.drawings.length === 0) return;
             if (!runtime.confirmClearDrawings) {
               runtime.confirmClearDrawings = true;
+              runtime.confirmClearAnnotations = false;
               runtime.confirmClearPage = false;
               syncSettingsUI();
               return;
@@ -7176,6 +7719,7 @@
             if (!runtime.confirmClearPage) {
               runtime.confirmClearPage = true;
               runtime.confirmClearDrawings = false;
+              runtime.confirmClearAnnotations = false;
               syncSettingsUI();
               return;
             }
@@ -7271,6 +7815,14 @@
               return;
             }
 
+            if (runtime.mode === 'highlight' || runtime.mode === 'underline') {
+              if (e.key === 'Backspace') {
+                e.preventDefault();
+                deleteLastWord();
+              }
+              return;
+            }
+
             if (runtime.mode !== 'write') return;
 
             if (e.key === 'Enter') {
@@ -7335,11 +7887,15 @@
             const page = getActivePage();
             const drawings = Array.isArray(page.drawings) ? page.drawings : [];
             const images = Array.isArray(page.images) ? page.images : [];
+            const annotations = Array.isArray(page.annotations) ? page.annotations : [];
             const groups = getDrawingGroups(drawings);
             return {
               mode: runtime.mode,
               drawTool: runtime.drawTool,
               zoom: runtime.zoom,
+              inkColor: notebook.preferences.inkColor,
+              highlightColor: notebook.preferences.highlightColor,
+              underlineColor: notebook.preferences.underlineColor,
               cursorIndex: runtime.cursorIndex,
               targetBlankLine: runtime.targetBlankLine,
               cursorLine: runtime.lastLayout ? runtime.lastLayout.cursorLine : 0,
@@ -7347,6 +7903,18 @@
               wordsCount: countRealWords(page.words),
               drawingsCount: drawings.length,
               imagesCount: images.length,
+              annotationsCount: annotations.length,
+              annotations: annotations.map(a => ({
+                id: a.id,
+                type: a.type,
+                x1: a.x1,
+                y1: a.y1,
+                x2: a.x2,
+                y2: a.y2,
+                color: a.color,
+                thickness: a.thickness,
+                snappedLine: a.snappedLine ?? null
+              })),
               selectedImageId: runtime.selectedImageId,
               isCropping: Boolean(runtime.croppingImage),
               images: images.map(im => ({
