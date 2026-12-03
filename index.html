@@ -1305,6 +1305,28 @@
       #handwriting-page-canvas[data-img-cursor="move"] {
         cursor: move;
       }
+      #handwriting-page-canvas[data-img-cursor="crosshair"] {
+        cursor: crosshair;
+      }
+      #handwriting-page-canvas[data-img-cursor="grab"] {
+        cursor: grab;
+      }
+      #handwriting-page-canvas[data-img-cursor="grabbing"] {
+        cursor: grabbing;
+      }
+
+      #btn-math-snap.snap-on {
+        color: #0f766e;
+        background: rgba(15, 118, 110, 0.1);
+        border-color: rgba(15, 118, 110, 0.28);
+      }
+      #btn-math-snap.snap-on:hover {
+        background: rgba(15, 118, 110, 0.16);
+      }
+      #math-snap-divider.hidden,
+      #btn-math-snap.hidden {
+        display: none;
+      }
 
       /* Responsive tuning: keep writing area maximized & touch targets comfortable on mobile */
       @media (max-width: 820px) {
@@ -1395,7 +1417,8 @@
           font-size: 12px;
           white-space: nowrap;
         }
-        .zoom-label-sm-hide {
+        .zoom-label-sm-hide,
+        .snap-label-sm-hide {
           display: none;
         }
       }
@@ -1667,7 +1690,7 @@
               <strong>Tô sáng &amp; gạch chân:</strong> Chọn <strong>Tô sáng</strong> (chọn màu dạ quang) hoặc <strong>Gạch chân</strong> rồi kéo ngang qua dòng chữ — nét tự căn thẳng theo dòng kẻ và không đẩy chữ.
             </li>
             <li class="hw-hint-line" data-guide-mode="draw">
-              <strong>Vẽ tay &amp; di chuyển hình:</strong> Chọn <strong>Vẽ</strong> để phác thảo tự do và chọn <strong>Di chuyển</strong> để kéo đổi vị trí hình vẽ — thanh <strong>Bút | Di chuyển</strong> có thể kéo đến vị trí bất kỳ.
+              <strong>Vẽ tự do &amp; Hình học:</strong> Chọn <strong>Vẽ</strong> rồi chọn <strong>Tự do</strong> để phác thảo, <strong>Hình học</strong> để tự nhận diện đường thẳng, đường tròn, elip, đa giác, đồ thị đa thức, hoặc <strong>Di chuyển</strong> để kéo rời rạc, chỉnh kích thước, xoay hướng với bắt dính thông minh (đều, vuông, tiếp xúc, trung điểm).
             </li>
             <li class="hw-hint-line" data-guide-mode="erase">
               <strong>Tẩy xóa &amp; hoàn tác:</strong> Chọn <strong>Tẩy</strong> để xóa từng từ, nét vẽ, tô sáng hoặc gạch chân; nhấn <strong>Backspace / Ctrl+Z</strong> để hoàn tác nhanh.
@@ -1753,13 +1776,20 @@
             </svg>
           </div>
           <div class="dock-subtools" id="draw-subtools">
-            <button type="button" class="zoom-btn active" id="btn-draw-pen" data-draw-tool="pen" aria-pressed="true" aria-label="Bút vẽ tự do" title="Vẽ tự do">
+            <button type="button" class="zoom-btn active" id="btn-draw-pen" data-draw-tool="pen" aria-pressed="true" aria-label="Vẽ tự do" title="Vẽ tay tự do">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
               </svg>
-              <span>Bút</span>
+              <span>Tự do</span>
             </button>
-            <button type="button" class="zoom-btn" id="btn-draw-move" data-draw-tool="move" aria-pressed="false" aria-label="Di chuyển hình vẽ" title="Kéo đổi vị trí hình vẽ trên trang">
+            <button type="button" class="zoom-btn" id="btn-draw-math" data-draw-tool="math" aria-pressed="false" aria-label="Vẽ hình học tự nhận diện" title="Hình học: tự nhận diện đường thẳng, đường tròn, elip, đa giác, đồ thị đa thức">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3L3 19h18L12 3z" />
+                <circle cx="17.5" cy="7.5" r="3.2" />
+              </svg>
+              <span>Hình học</span>
+            </button>
+            <button type="button" class="zoom-btn" id="btn-draw-move" data-draw-tool="move" aria-pressed="false" aria-label="Di chuyển và chỉnh sửa hình vẽ" title="Di chuyển rời rạc, chỉnh kích thước, xoay hướng với bắt dính thông minh">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <polyline points="5 9 2 12 5 15" />
                 <polyline points="9 5 12 2 15 5" />
@@ -1769,6 +1799,15 @@
                 <line x1="12" y1="2" x2="12" y2="22" />
               </svg>
               <span>Di chuyển</span>
+            </button>
+            <div class="zoom-divider hidden" id="math-snap-divider" aria-hidden="true"></div>
+            <button type="button" class="zoom-btn hidden snap-on" id="btn-math-snap" aria-pressed="true" aria-label="Bật tắt bắt dính thông minh" title="Bắt dính thông minh: đều, vuông góc, tiếp xúc, trung điểm">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 15v-2a6 6 0 1 1 12 0v2" />
+                <path d="M6 15v4h3v-4" />
+                <path d="M15 15v4h3v-4" />
+              </svg>
+              <span class="snap-label-sm-hide">Bắt dính</span>
             </button>
           </div>
         </div>
@@ -3742,7 +3781,8 @@
             underlineColor: '#dc2626',
             baseWidth: 4.2,
             smartThickThin: true,
-            pauseMs: 800
+            pauseMs: 800,
+            mathSnap: true
           };
         }
 
@@ -3783,7 +3823,8 @@
               underlineColor: (typeof rawPref.underlineColor === 'string' && rawPref.underlineColor.trim()) ? rawPref.underlineColor : defPref.underlineColor,
               baseWidth: (typeof rawPref.baseWidth === 'number' && Number.isFinite(rawPref.baseWidth)) ? hwClamp(rawPref.baseWidth, 2, 8) : defPref.baseWidth,
               smartThickThin: rawPref.smartThickThin !== false,
-              pauseMs: normalizeHandwritingPauseMs(rawPref.pauseMs)
+              pauseMs: normalizeHandwritingPauseMs(rawPref.pauseMs),
+              mathSnap: rawPref.mathSnap !== false
             };
             const rawPages = Array.isArray(parsed.pages) ? parsed.pages : [];
             const pages = rawPages
@@ -3905,7 +3946,7 @@
               Number.isFinite(d.bounds.maxX) && Number.isFinite(d.bounds.maxY))
               ? { minX: d.bounds.minX, minY: d.bounds.minY, maxX: d.bounds.maxX, maxY: d.bounds.maxY }
               : computeDrawingBounds(d.points, d.baseWidth);
-            if (b) groups.push({ indices: [i], bounds: b });
+            if (b) groups.push({ indices: [i], bounds: b, isMath: Boolean(d.mathShape) });
           }
           if (groups.length <= 1) return groups;
 
@@ -3913,7 +3954,9 @@
           while (merged) {
             merged = false;
             for (let i = 0; i < groups.length; i++) {
+              if (groups[i].isMath) continue;
               for (let j = i + 1; j < groups.length; j++) {
+                if (groups[j].isMath) continue;
                 const a = groups[i].bounds, b = groups[j].bounds;
                 if (
                   a.minX - mergeGap <= b.maxX &&
@@ -3928,7 +3971,8 @@
                       minY: Math.min(a.minY, b.minY),
                       maxX: Math.max(a.maxX, b.maxX),
                       maxY: Math.max(a.maxY, b.maxY)
-                    }
+                    },
+                    isMath: false
                   };
                   groups.splice(j, 1);
                   merged = true;
@@ -3941,14 +3985,45 @@
           return groups;
         }
 
+        function minDistanceToStroke(stroke, px, py) {
+          const pts = stroke && stroke.points ? stroke.points : [];
+          if (pts.length === 0) return Infinity;
+          if (pts.length === 1) return Math.hypot(px - pts[0].x, py - pts[0].y);
+          let bestSq = Infinity;
+          for (let i = 0; i < pts.length - 1; i++) {
+            const dSq = pointToSegmentDistanceSq(px, py, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y);
+            if (dSq < bestSq) bestSq = dSq;
+          }
+          return Math.sqrt(bestSq);
+        }
+
         function findDrawingGroupAtPoint(drawings, px, py, hitPadding = 10, mergeGap = 14) {
           const groups = getDrawingGroups(drawings, mergeGap);
           if (groups.length === 0) return null;
 
+          let bestHitIdx = -1;
+          let bestHitDist = Infinity;
           for (let i = drawings.length - 1; i >= 0; i--) {
             if (doesStrokeHitPoint(drawings[i], px, py, hitPadding)) {
-              const grp = groups.find(g => g.indices.includes(i));
-              if (grp) return grp;
+              const dist = minDistanceToStroke(drawings[i], px, py);
+              if (bestHitIdx === -1 || dist + 2.2 < bestHitDist) {
+                bestHitIdx = i;
+                bestHitDist = dist;
+              }
+            }
+          }
+          if (bestHitIdx !== -1) {
+            const grp = groups.find(g => g.indices.includes(bestHitIdx));
+            if (grp) return grp;
+          }
+
+          for (let i = drawings.length - 1; i >= 0; i--) {
+            const ms = drawings[i] && drawings[i].mathShape;
+            if (ms && (ms.kind === 'circle' || ms.kind === 'ellipse') && typeof ms.cx === 'number' && typeof ms.cy === 'number') {
+              if (Math.hypot(px - ms.cx, py - ms.cy) <= Math.max(10, hitPadding)) {
+                const grp = groups.find(g => g.indices.includes(i));
+                if (grp) return grp;
+              }
             }
           }
 
@@ -3956,6 +4031,10 @@
           let bestArea = Infinity;
           const pad = 4;
           for (const g of groups) {
+            if (g.isMath) {
+              const ms = drawings[g.indices[0]] && drawings[g.indices[0]].mathShape;
+              if (ms && !ms.closed) continue;
+            }
             const b = g.bounds;
             if (px >= b.minX - pad && px <= b.maxX + pad && py >= b.minY - pad && py <= b.maxY + pad) {
               const area = Math.max(1, (b.maxX - b.minX) * (b.maxY - b.minY));
@@ -3996,10 +4075,2670 @@
             const bounds = oldB
               ? { minX: oldB.minX + appliedDx, minY: oldB.minY + appliedDy, maxX: oldB.maxX + appliedDx, maxY: oldB.maxY + appliedDy }
               : (computeDrawingBounds(pts, d.baseWidth) || undefined);
-            return { ...d, points: pts, bounds };
+            let mathShape = d.mathShape;
+            if (mathShape) {
+              mathShape = {
+                ...mathShape,
+                cx: typeof mathShape.cx === 'number' ? mathShape.cx + appliedDx : mathShape.cx,
+                cy: typeof mathShape.cy === 'number' ? mathShape.cy + appliedDy : mathShape.cy,
+                originX: typeof mathShape.originX === 'number' ? mathShape.originX + appliedDx : mathShape.originX,
+                originY: typeof mathShape.originY === 'number' ? mathShape.originY + appliedDy : mathShape.originY,
+                vertices: Array.isArray(mathShape.vertices)
+                  ? mathShape.vertices.map(v => ({ x: v.x + appliedDx, y: v.y + appliedDy }))
+                  : mathShape.vertices,
+                control: mathShape.control
+                  ? { x: mathShape.control.x + appliedDx, y: mathShape.control.y + appliedDy }
+                  : mathShape.control,
+                extrema: Array.isArray(mathShape.extrema)
+                  ? mathShape.extrema.map(v => ({ x: v.x + appliedDx, y: v.y + appliedDy }))
+                  : mathShape.extrema
+              };
+            }
+            return { ...d, points: pts, bounds, mathShape };
           });
           return { drawings: updated, appliedDx, appliedDy };
         }
+
+        // =========================================================================
+        // GEOMETRY RECOGNITION, SMART SNAP & TRANSFORM HANDLES ENGINE
+        // =========================================================================
+        function segmentIntersectionPoint(a1, a2, b1, b2) {
+          const dax = a2.x - a1.x;
+          const day = a2.y - a1.y;
+          const dbx = b2.x - b1.x;
+          const dby = b2.y - b1.y;
+          const denom = dax * dby - day * dbx;
+          if (Math.abs(denom) < 1e-6) return null;
+          const t = ((b1.x - a1.x) * dby - (b1.y - a1.y) * dbx) / denom;
+          const u = ((b1.x - a1.x) * day - (b1.y - a1.y) * dax) / denom;
+          if (t <= 0.02 || t >= 0.98 || u <= 0.02 || u >= 0.98) return null;
+          return { x: a1.x + dax * t, y: a1.y + day * t };
+        }
+        function getMathShapeCenter(drawing) {
+          const ms = drawing && drawing.mathShape;
+          if (ms && typeof ms.cx === "number" && typeof ms.cy === "number" && Number.isFinite(ms.cx) && Number.isFinite(ms.cy)) {
+            return { x: ms.cx, y: ms.cy };
+          }
+          if (ms && ms.kind === "polynomial" && typeof ms.originX === "number" && typeof ms.originY === "number") {
+            return { x: ms.originX, y: ms.originY };
+          }
+          if (ms && Array.isArray(ms.vertices) && ms.vertices.length > 0) {
+            let sx = 0;
+            let sy = 0;
+            for (const v of ms.vertices) {
+              sx += v.x;
+              sy += v.y;
+            }
+            return { x: sx / ms.vertices.length, y: sy / ms.vertices.length };
+          }
+          const b = drawing.bounds || computeDrawingBounds(drawing.points, drawing.baseWidth);
+          if (b) {
+            return { x: (b.minX + b.maxX) * 0.5, y: (b.minY + b.maxY) * 0.5 };
+          }
+          return { x: 0, y: 0 };
+        }
+        function collectMathSnapTargets(drawings) {
+          const points = [];
+          const segments = [];
+          const circles = [];
+          const objectCenters = [];
+          if (!drawings || drawings.length === 0) {
+            return { points, segments, circles, objectCenters };
+          }
+          for (const d of drawings) {
+            if (!d) continue;
+            const ms = d.mathShape;
+            if (ms) {
+              objectCenters.push(getMathShapeCenter(d));
+              if ((ms.kind === "line" || ms.kind === "triangle" || ms.kind === "rect" || ms.kind === "polygon" || ms.kind === "polyline") && Array.isArray(ms.vertices) && ms.vertices.length >= 2) {
+                const verts = ms.vertices;
+                const edgeCount = ms.closed ? verts.length : verts.length - 1;
+                for (let i = 0; i < verts.length; i++) {
+                  const v = verts[i];
+                  const nextV = verts[(i + 1) % verts.length];
+                  const prevV = verts[(i - 1 + verts.length) % verts.length];
+                  const refV = i < edgeCount ? nextV : prevV;
+                  const sdx = refV.x - v.x;
+                  const sdy = refV.y - v.y;
+                  const slen = Math.hypot(sdx, sdy);
+                  points.push({
+                    x: v.x,
+                    y: v.y,
+                    kind: "vertex",
+                    label: ms.kind === "line" ? "\u0110\u1EA7u \u0111o\u1EA1n" : "\u0110\u1EC9nh",
+                    priority: 5,
+                    segmentDir: slen > 1e-3 ? { dx: sdx / slen, dy: sdy / slen } : void 0
+                  });
+                }
+                for (let i = 0; i < edgeCount; i++) {
+                  const a = verts[i];
+                  const b = verts[(i + 1) % verts.length];
+                  const dx = b.x - a.x;
+                  const dy = b.y - a.y;
+                  const len = Math.hypot(dx, dy);
+                  if (len > 4) {
+                    segments.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+                    points.push({
+                      x: (a.x + b.x) * 0.5,
+                      y: (a.y + b.y) * 0.5,
+                      kind: "midpoint",
+                      label: "Trung \u0111i\u1EC3m",
+                      priority: 4.5,
+                      segmentDir: { dx: dx / len, dy: dy / len }
+                    });
+                  }
+                }
+                if (ms.closed && verts.length >= 3) {
+                  let cx = 0;
+                  let cy = 0;
+                  for (const v of verts) {
+                    cx += v.x;
+                    cy += v.y;
+                  }
+                  points.push({
+                    x: cx / verts.length,
+                    y: cy / verts.length,
+                    kind: "center",
+                    label: "T\xE2m h\xECnh",
+                    priority: 4.3
+                  });
+                }
+              } else if ((ms.kind === "circle" || ms.kind === "arc") && typeof ms.cx === "number" && typeof ms.cy === "number" && typeof ms.r === "number" && ms.r >= 6) {
+                points.push({
+                  x: ms.cx,
+                  y: ms.cy,
+                  kind: "center",
+                  label: "T\xE2m",
+                  priority: 5.2
+                });
+                if (ms.kind === "circle") {
+                  circles.push({ cx: ms.cx, cy: ms.cy, r: ms.r });
+                  const quads = [
+                    { x: ms.cx + ms.r, y: ms.cy },
+                    { x: ms.cx - ms.r, y: ms.cy },
+                    { x: ms.cx, y: ms.cy + ms.r },
+                    { x: ms.cx, y: ms.cy - ms.r }
+                  ];
+                  for (const q of quads) {
+                    points.push({
+                      x: q.x,
+                      y: q.y,
+                      kind: "quadrant",
+                      label: "\u0110i\u1EC3m tr\xF2n",
+                      priority: 3.8
+                    });
+                  }
+                } else if (Array.isArray(ms.vertices)) {
+                  for (const v of ms.vertices) {
+                    points.push({
+                      x: v.x,
+                      y: v.y,
+                      kind: "vertex",
+                      label: "\u0110\u1EA7u cung",
+                      priority: 4.8
+                    });
+                  }
+                }
+              } else if (ms.kind === "ellipse" && typeof ms.cx === "number" && typeof ms.cy === "number") {
+                points.push({
+                  x: ms.cx,
+                  y: ms.cy,
+                  kind: "center",
+                  label: "T\xE2m",
+                  priority: 5.2
+                });
+                if (typeof ms.rx === "number" && typeof ms.ry === "number") {
+                  const ang = ms.angle || 0;
+                  const ca = Math.cos(ang);
+                  const sa = Math.sin(ang);
+                  const dirs = [
+                    [ms.rx, 0],
+                    [-ms.rx, 0],
+                    [0, ms.ry],
+                    [0, -ms.ry]
+                  ];
+                  for (const [lx, ly] of dirs) {
+                    points.push({
+                      x: ms.cx + lx * ca - ly * sa,
+                      y: ms.cy + lx * sa + ly * ca,
+                      kind: "quadrant",
+                      label: "\u0110\u1EC9nh elip",
+                      priority: 3.8
+                    });
+                  }
+                }
+              } else if (ms.kind === "polynomial") {
+                if (Array.isArray(ms.extrema)) {
+                  for (const ex of ms.extrema) {
+                    points.push({
+                      x: ex.x,
+                      y: ex.y,
+                      kind: "extremum",
+                      label: ms.degree === 2 ? "\u0110\u1EC9nh parabol" : "C\u1EF1c tr\u1ECB",
+                      priority: 4.9
+                    });
+                  }
+                }
+                if (Array.isArray(ms.vertices)) {
+                  for (const v of ms.vertices) {
+                    points.push({
+                      x: v.x,
+                      y: v.y,
+                      kind: "vertex",
+                      label: "\u0110\u1EA7u \u0111\u1ED3 th\u1ECB",
+                      priority: 4.3
+                    });
+                  }
+                }
+              } else if (ms.kind === "curve" && Array.isArray(ms.vertices)) {
+                for (const v of ms.vertices) {
+                  points.push({
+                    x: v.x,
+                    y: v.y,
+                    kind: "vertex",
+                    label: "\u0110\u1EA7u n\xE9t",
+                    priority: 4.2
+                  });
+                }
+              }
+            } else if (Array.isArray(d.points) && d.points.length >= 2) {
+              const a = d.points[0];
+              const b = d.points[d.points.length - 1];
+              if (Math.hypot(b.x - a.x, b.y - a.y) >= 16) {
+                points.push({ x: a.x, y: a.y, kind: "vertex", label: "\u0110\u1EA7u n\xE9t", priority: 3.5 });
+                points.push({ x: b.x, y: b.y, kind: "vertex", label: "\u0110\u1EA7u n\xE9t", priority: 3.5 });
+              }
+            }
+          }
+          const maxSegs = Math.min(segments.length, 60);
+          for (let i = 0; i < maxSegs; i++) {
+            const s1 = segments[i];
+            for (let j = i + 1; j < maxSegs; j++) {
+              const s2 = segments[j];
+              const hit = segmentIntersectionPoint(
+                { x: s1.x1, y: s1.y1 },
+                { x: s1.x2, y: s1.y2 },
+                { x: s2.x1, y: s2.y1 },
+                { x: s2.x2, y: s2.y2 }
+              );
+              if (hit) {
+                points.push({
+                  x: hit.x,
+                  y: hit.y,
+                  kind: "intersection",
+                  label: "Giao \u0111i\u1EC3m",
+                  priority: 4.7
+                });
+              }
+            }
+          }
+          return { points, segments, circles, objectCenters };
+        }
+        function findNearestMathSnap(px, py, targets, radius = 14) {
+          if (!targets) return { x: px, y: py, snapped: false };
+          let bestPoint = null;
+          let bestScore = -Infinity;
+          for (const pt of targets.points) {
+            const dist = Math.hypot(px - pt.x, py - pt.y);
+            if (dist <= radius) {
+              const score = pt.priority * 2.5 - dist / Math.max(1, radius) * 2;
+              if (score > bestScore) {
+                bestScore = score;
+                bestPoint = pt;
+              }
+            }
+          }
+          if (bestPoint) {
+            return {
+              x: bestPoint.x,
+              y: bestPoint.y,
+              snapped: true,
+              kind: bestPoint.kind,
+              label: bestPoint.label,
+              segmentDir: bestPoint.segmentDir
+            };
+          }
+          const edgeRadius = radius * 0.85;
+          let bestEdgeDist = edgeRadius;
+          let bestEdge = null;
+          for (const seg of targets.segments) {
+            const dx = seg.x2 - seg.x1;
+            const dy = seg.y2 - seg.y1;
+            const lenSq = dx * dx + dy * dy;
+            if (lenSq < 1e-6) continue;
+            const t = hwClamp(((px - seg.x1) * dx + (py - seg.y1) * dy) / lenSq, 0, 1);
+            const cx = seg.x1 + dx * t;
+            const cy = seg.y1 + dy * t;
+            const dist = Math.hypot(px - cx, py - cy);
+            if (dist < bestEdgeDist) {
+              bestEdgeDist = dist;
+              const len = Math.sqrt(lenSq);
+              bestEdge = {
+                x: cx,
+                y: cy,
+                snapped: true,
+                kind: "on-edge",
+                label: "Tr\xEAn c\u1EA1nh",
+                segmentDir: { dx: dx / len, dy: dy / len }
+              };
+            }
+          }
+          for (const c of targets.circles) {
+            const dx = px - c.cx;
+            const dy = py - c.cy;
+            const dCenter = Math.hypot(dx, dy);
+            if (dCenter < 1e-3) continue;
+            const radialDist = Math.abs(dCenter - c.r);
+            if (radialDist < bestEdgeDist) {
+              bestEdgeDist = radialDist;
+              const scale = c.r / dCenter;
+              bestEdge = {
+                x: c.cx + dx * scale,
+                y: c.cy + dy * scale,
+                snapped: true,
+                kind: "on-edge",
+                label: "Tr\xEAn \u0111\u01B0\u1EDDng tr\xF2n"
+              };
+            }
+          }
+          return bestEdge || { x: px, y: py, snapped: false };
+        }
+        function resamplePolylineUniform(pts, targetCount, closed = false) {
+          if (pts.length === 0) return [];
+          if (pts.length === 1) return [{ x: pts[0].x, y: pts[0].y }];
+          const src = closed ? [...pts, pts[0]] : pts;
+          const cumLen = [0];
+          for (let i = 1; i < src.length; i++) {
+            cumLen.push(cumLen[i - 1] + Math.hypot(src[i].x - src[i - 1].x, src[i].y - src[i - 1].y));
+          }
+          const totalLen = cumLen[cumLen.length - 1];
+          if (totalLen < 1e-4) return [{ x: pts[0].x, y: pts[0].y }];
+          const out = [];
+          const denom = closed ? targetCount : Math.max(1, targetCount - 1);
+          let segIdx = 0;
+          for (let k = 0; k < targetCount; k++) {
+            const targetDist = k / denom * totalLen;
+            while (segIdx < cumLen.length - 2 && cumLen[segIdx + 1] < targetDist) {
+              segIdx++;
+            }
+            const segLen = cumLen[segIdx + 1] - cumLen[segIdx];
+            const frac = segLen > 1e-6 ? (targetDist - cumLen[segIdx]) / segLen : 0;
+            out.push({
+              x: src[segIdx].x + (src[segIdx + 1].x - src[segIdx].x) * frac,
+              y: src[segIdx].y + (src[segIdx + 1].y - src[segIdx].y) * frac
+            });
+          }
+          return out;
+        }
+        function simplifyPolylineRDP(pts, epsilon) {
+          if (pts.length <= 2) return pts.slice();
+          const a = pts[0];
+          const b = pts[pts.length - 1];
+          let maxDistSq = -1;
+          let splitIdx = 0;
+          for (let i = 1; i < pts.length - 1; i++) {
+            const dSq = pointToSegmentDistanceSq(pts[i].x, pts[i].y, a.x, a.y, b.x, b.y);
+            if (dSq > maxDistSq) {
+              maxDistSq = dSq;
+              splitIdx = i;
+            }
+          }
+          if (maxDistSq > epsilon * epsilon) {
+            const left = simplifyPolylineRDP(pts.slice(0, splitIdx + 1), epsilon);
+            const right = simplifyPolylineRDP(pts.slice(splitIdx), epsilon);
+            return left.slice(0, -1).concat(right);
+          }
+          return [a, b];
+        }
+        function fitCircleKasa(pts) {
+          const n = pts.length;
+          if (n < 5) return null;
+          let mx = 0;
+          let my = 0;
+          for (const p of pts) {
+            mx += p.x;
+            my += p.y;
+          }
+          mx /= n;
+          my /= n;
+          let suu = 0, suv = 0, svv = 0, suuu = 0, svvv = 0, suvv = 0, svuu = 0;
+          for (const p of pts) {
+            const u = p.x - mx;
+            const v = p.y - my;
+            const uu = u * u;
+            const vv = v * v;
+            suu += uu;
+            suv += u * v;
+            svv += vv;
+            suuu += uu * u;
+            svvv += vv * v;
+            suvv += u * vv;
+            svuu += v * uu;
+          }
+          const det = suu * svv - suv * suv;
+          if (Math.abs(det) < 1e-6) return null;
+          const rhs1 = 0.5 * (suuu + suvv);
+          const rhs2 = 0.5 * (svvv + svuu);
+          const uc = (rhs1 * svv - rhs2 * suv) / det;
+          const vc = (suu * rhs2 - suv * rhs1) / det;
+          if (!Number.isFinite(uc) || !Number.isFinite(vc)) return null;
+          const cx = mx + uc;
+          const cy = my + vc;
+          let sumR = 0;
+          for (const p of pts) sumR += Math.hypot(p.x - cx, p.y - cy);
+          const r = sumR / n;
+          if (!Number.isFinite(r) || r < 4) return null;
+          let sumSqErr = 0;
+          let maxErr = 0;
+          for (const p of pts) {
+            const err = Math.abs(Math.hypot(p.x - cx, p.y - cy) - r);
+            sumSqErr += err * err;
+            if (err > maxErr) maxErr = err;
+          }
+          return { cx, cy, r, rmse: Math.sqrt(sumSqErr / n), maxErr };
+        }
+        function fitEllipsePCA(pts) {
+          const n = pts.length;
+          if (n < 8) return null;
+          let cx = 0;
+          let cy = 0;
+          for (const p of pts) {
+            cx += p.x;
+            cy += p.y;
+          }
+          cx /= n;
+          cy /= n;
+          let cxx = 0, cxy = 0, cyy = 0;
+          for (const p of pts) {
+            const dx = p.x - cx;
+            const dy = p.y - cy;
+            cxx += dx * dx;
+            cxy += dx * dy;
+            cyy += dy * dy;
+          }
+          cxx /= n;
+          cxy /= n;
+          cyy /= n;
+          const angle = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
+          const cosA = Math.cos(angle);
+          const sinA = Math.sin(angle);
+          let sumU2 = 0, sumV2 = 0;
+          for (const p of pts) {
+            const dx = p.x - cx;
+            const dy = p.y - cy;
+            const u = dx * cosA + dy * sinA;
+            const v = -dx * sinA + dy * cosA;
+            sumU2 += u * u;
+            sumV2 += v * v;
+          }
+          const rx = Math.sqrt(2 * sumU2 / n);
+          const ry = Math.sqrt(2 * sumV2 / n);
+          if (!Number.isFinite(rx) || !Number.isFinite(ry) || rx < 6 || ry < 6) return null;
+          let sumErrSq = 0;
+          for (const p of pts) {
+            const dx = p.x - cx;
+            const dy = p.y - cy;
+            const u = (dx * cosA + dy * sinA) / rx;
+            const v = (-dx * sinA + dy * cosA) / ry;
+            const err = Math.abs(Math.hypot(u, v) - 1);
+            sumErrSq += err * err;
+          }
+          const relErr = Math.sqrt(sumErrSq / n);
+          const aspect = Math.min(rx, ry) / Math.max(rx, ry);
+          return { cx, cy, rx, ry, angle, aspect, relErr };
+        }
+        function solveLinearSystem(A, b) {
+          const n = b.length;
+          const M = A.map((row, i) => [...row, b[i]]);
+          for (let col = 0; col < n; col++) {
+            let pivot = col;
+            let maxAbs = Math.abs(M[col][col]);
+            for (let r = col + 1; r < n; r++) {
+              const v = Math.abs(M[r][col]);
+              if (v > maxAbs) {
+                maxAbs = v;
+                pivot = r;
+              }
+            }
+            if (maxAbs < 1e-10) return null;
+            if (pivot !== col) {
+              const tmp = M[col];
+              M[col] = M[pivot];
+              M[pivot] = tmp;
+            }
+            const diag = M[col][col];
+            for (let j = col; j <= n; j++) M[col][j] /= diag;
+            for (let r = 0; r < n; r++) {
+              if (r === col) continue;
+              const factor = M[r][col];
+              if (Math.abs(factor) < 1e-12) continue;
+              for (let j = col; j <= n; j++) M[r][j] -= factor * M[col][j];
+            }
+          }
+          const x = new Array(n);
+          for (let i = 0; i < n; i++) {
+            if (!Number.isFinite(M[i][n])) return null;
+            x[i] = M[i][n];
+          }
+          return x;
+        }
+        function evalPolynomialLocal(coeffs, u) {
+          let val = 0;
+          let pow = 1;
+          for (let i = 0; i < coeffs.length; i++) {
+            val += coeffs[i] * pow;
+            pow *= u;
+          }
+          return val;
+        }
+        function evalPolynomialDeriv(coeffs, u) {
+          let val = 0;
+          let pow = 1;
+          for (let i = 1; i < coeffs.length; i++) {
+            val += i * coeffs[i] * pow;
+            pow *= u;
+          }
+          return val;
+        }
+        function samplePolynomialGraph(coeffs, originX, originY, halfSpan, angle = 0, steps = 48) {
+          const ca = Math.cos(angle);
+          const sa = Math.sin(angle);
+          const toWorld = (u) => {
+            const lx = u * halfSpan;
+            const ly = evalPolynomialLocal(coeffs, u);
+            return {
+              x: originX + lx * ca - ly * sa,
+              y: originY + lx * sa + ly * ca
+            };
+          };
+          const points = [];
+          const safeSteps = Math.max(24, steps);
+          for (let i = 0; i <= safeSteps; i++) {
+            const u = -1 + 2 * i / safeSteps;
+            points.push(toWorld(u));
+          }
+          const extrema = [];
+          const gridN = 64;
+          let prevU = -0.94;
+          let prevD = evalPolynomialDeriv(coeffs, prevU);
+          for (let i = 1; i <= gridN; i++) {
+            const curU = -0.94 + 1.88 * i / gridN;
+            const curD = evalPolynomialDeriv(coeffs, curU);
+            if (prevD === 0 || prevD < 0 && curD > 0 || prevD > 0 && curD < 0) {
+              let lo = prevU;
+              let hi = curU;
+              let dLo = prevD;
+              for (let it = 0; it < 18; it++) {
+                const mid = (lo + hi) * 0.5;
+                const dMid = evalPolynomialDeriv(coeffs, mid);
+                if (dLo <= 0 && dMid <= 0 || dLo >= 0 && dMid >= 0) {
+                  lo = mid;
+                  dLo = dMid;
+                } else {
+                  hi = mid;
+                }
+              }
+              extrema.push(toWorld((lo + hi) * 0.5));
+            }
+            prevU = curU;
+            prevD = curD;
+          }
+          return { points, extrema };
+        }
+        function fitPolynomialDegree(pts, degree) {
+          const m = degree + 1;
+          if (pts.length < m + 3) return null;
+          const A = Array.from({ length: m }, () => new Array(m).fill(0));
+          const b = new Array(m).fill(0);
+          const powers = new Array(2 * degree + 1);
+          for (const pt of pts) {
+            powers[0] = 1;
+            for (let k = 1; k <= 2 * degree; k++) {
+              powers[k] = powers[k - 1] * pt.u;
+            }
+            for (let r = 0; r < m; r++) {
+              b[r] += powers[r] * pt.v;
+              for (let c = 0; c < m; c++) {
+                A[r][c] += powers[r + c];
+              }
+            }
+          }
+          for (let r = 0; r < m; r++) A[r][r] += 1e-6;
+          const coeffs = solveLinearSystem(A, b);
+          if (!coeffs) return null;
+          let sumSq = 0;
+          let maxErr = 0;
+          for (const pt of pts) {
+            const pred = evalPolynomialLocal(coeffs, pt.u);
+            const err = Math.abs(pt.v - pred);
+            sumSq += err * err;
+            if (err > maxErr) maxErr = err;
+          }
+          return { coeffs, rmse: Math.sqrt(sumSq / pts.length), maxErr };
+        }
+        function fitPolynomialGraph(pts, maxDim) {
+          if (pts.length < 10) return null;
+          const tryAxis = (angle) => {
+            const ca = Math.cos(-angle);
+            const sa = Math.sin(-angle);
+            const rot = pts.map((p) => ({
+              x: p.x * ca - p.y * sa,
+              y: p.x * sa + p.y * ca
+            }));
+            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, sumY = 0;
+            for (const p of rot) {
+              if (p.x < minX) minX = p.x;
+              if (p.x > maxX) maxX = p.x;
+              if (p.y < minY) minY = p.y;
+              if (p.y > maxY) maxY = p.y;
+              sumY += p.y;
+            }
+            const xSpan = maxX - minX;
+            const ySpan = maxY - minY;
+            if (xSpan < 26 || ySpan < 12) return null;
+            const netDx = rot[rot.length - 1].x - rot[0].x;
+            if (Math.abs(netDx) < xSpan * 0.72) return null;
+            const dir = netDx >= 0 ? 1 : -1;
+            let backtrack = 0;
+            for (let i = 1; i < rot.length; i++) {
+              const step = (rot[i].x - rot[i - 1].x) * dir;
+              if (step < 0) backtrack += -step;
+            }
+            if (backtrack > xSpan * 0.14) return null;
+            const midX = (minX + maxX) * 0.5;
+            const halfSpan = xSpan * 0.5;
+            const midY = sumY / rot.length;
+            const uv = rot.map((p) => ({
+              u: (p.x - midX) / halfSpan,
+              v: p.y - midY
+            }));
+            const f2 = fitPolynomialDegree(uv, 2);
+            const f3 = fitPolynomialDegree(uv, 3);
+            const f4 = fitPolynomialDegree(uv, 4);
+            if (!f2) return null;
+            let chosenDeg = null;
+            let chosen = f2;
+            const tol2 = Math.max(5.8, maxDim * 0.044);
+            const tol3 = Math.max(6.8, maxDim * 0.052);
+            const tol4 = Math.max(7.6, maxDim * 0.058);
+            if (f4 && f3 && f4.rmse <= tol4 && f4.rmse < f3.rmse * 0.62 && f4.rmse < f2.rmse * 0.52 && Math.abs(f4.coeffs[4]) >= Math.max(7, ySpan * 0.14)) {
+              chosenDeg = 4;
+              chosen = f4;
+            } else if (f3 && f3.rmse <= tol3 && f3.rmse < f2.rmse * 0.6 && Math.abs(f3.coeffs[3]) >= Math.max(7, ySpan * 0.14)) {
+              chosenDeg = 3;
+              chosen = f3;
+            } else if (f2.rmse <= tol2 && Math.abs(f2.coeffs[2]) >= Math.max(7, ySpan * 0.16)) {
+              chosenDeg = 2;
+              chosen = f2;
+            }
+            if (!chosenDeg) return null;
+            const wCa = Math.cos(angle);
+            const wSa = Math.sin(angle);
+            const originX = midX * wCa - midY * wSa;
+            const originY = midX * wSa + midY * wCa;
+            const sampledData = samplePolynomialGraph(chosen.coeffs, originX, originY, halfSpan, angle, 56);
+            const label = chosenDeg === 2 ? "Parabol (b\u1EADc 2)" : chosenDeg === 3 ? "\u0110\u1ED3 th\u1ECB b\u1EADc 3" : "\u0110\u1ED3 th\u1ECB b\u1EADc 4";
+            return {
+              degree: chosenDeg,
+              label,
+              coeffs: chosen.coeffs,
+              originX,
+              originY,
+              halfSpan,
+              angle,
+              rmse: chosen.rmse,
+              sampled: sampledData.points,
+              extrema: sampledData.extrema
+            };
+          };
+          const horiz = tryAxis(0);
+          if (horiz) return horiz;
+          return tryAxis(Math.PI / 2);
+        }
+        function extractClosedPolygonVertices(resampled, maxDim) {
+          const n = resampled.length;
+          let cx = 0;
+          let cy = 0;
+          for (const p of resampled) {
+            cx += p.x;
+            cy += p.y;
+          }
+          cx /= n;
+          cy /= n;
+          let startIdx = 0;
+          let bestDistSq = -1;
+          for (let i = 0; i < n; i++) {
+            const dSq = (resampled[i].x - cx) ** 2 + (resampled[i].y - cy) ** 2;
+            if (dSq > bestDistSq) {
+              bestDistSq = dSq;
+              startIdx = i;
+            }
+          }
+          const rotated = [];
+          for (let i = 0; i < n; i++) {
+            rotated.push(resampled[(startIdx + i) % n]);
+          }
+          rotated.push(rotated[0]);
+          const eps = Math.max(6, maxDim * 0.085);
+          let verts = simplifyPolylineRDP(rotated, eps);
+          if (verts.length > 1) verts = verts.slice(0, -1);
+          let changed = true;
+          const minEdge = Math.max(12, maxDim * 0.14);
+          while (changed && verts.length > 3) {
+            changed = false;
+            for (let i = 0; i < verts.length; i++) {
+              const prev = verts[(i - 1 + verts.length) % verts.length];
+              const cur = verts[i];
+              const next = verts[(i + 1) % verts.length];
+              if (Math.hypot(cur.x - prev.x, cur.y - prev.y) < minEdge) {
+                verts.splice(i, 1);
+                changed = true;
+                break;
+              }
+              const v1x = prev.x - cur.x;
+              const v1y = prev.y - cur.y;
+              const v2x = next.x - cur.x;
+              const v2y = next.y - cur.y;
+              const l1 = Math.hypot(v1x, v1y);
+              const l2 = Math.hypot(v2x, v2y);
+              if (l1 > 1e-4 && l2 > 1e-4) {
+                const deg = Math.acos(hwClamp((v1x * v2x + v1y * v2y) / (l1 * l2), -1, 1)) * 180 / Math.PI;
+                if (deg > 156) {
+                  verts.splice(i, 1);
+                  changed = true;
+                  break;
+                }
+              }
+            }
+          }
+          let maxFitErr = 0;
+          if (verts.length >= 3) {
+            for (const p of resampled) {
+              let minSq = Infinity;
+              for (let i = 0; i < verts.length; i++) {
+                const a = verts[i];
+                const b = verts[(i + 1) % verts.length];
+                const dSq = pointToSegmentDistanceSq(p.x, p.y, a.x, a.y, b.x, b.y);
+                if (dSq < minSq) minSq = dSq;
+              }
+              const d = Math.sqrt(minSq);
+              if (d > maxFitErr) maxFitErr = d;
+            }
+          }
+          return { vertices: verts, maxFitErr };
+        }
+        function buildUniformStrokePoints(pts, width) {
+          const w = hwClamp(width, 1.5, 10);
+          return pts.map((p) => ({ x: p.x, y: p.y, width: w }));
+        }
+        function samplePolygonEdges(vertices, closed, step = 6) {
+          const out = [];
+          if (vertices.length < 2) return vertices.slice();
+          const count = closed ? vertices.length : vertices.length - 1;
+          for (let i = 0; i < count; i++) {
+            const a = vertices[i];
+            const b = vertices[(i + 1) % vertices.length];
+            const len = Math.hypot(b.x - a.x, b.y - a.y);
+            const segs = Math.max(2, Math.ceil(len / step));
+            for (let k = 0; k < segs; k++) {
+              const f = k / segs;
+              out.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+            }
+          }
+          const endV = closed ? vertices[0] : vertices[vertices.length - 1];
+          out.push({ x: endV.x, y: endV.y });
+          return out;
+        }
+        function snapStraightSegmentAngle(p0, p1, startSnap, endSnap, enableAngleSnap, targets, snapRadius = 14) {
+          if (!enableAngleSnap) return { p1, angleGuide: null, rightAngleMark: null };
+          if (endSnap && endSnap.snapped && endSnap.kind !== "on-edge") {
+            return { p1, angleGuide: null, rightAngleMark: null };
+          }
+          const dx = p1.x - p0.x;
+          const dy = p1.y - p0.y;
+          const len = Math.hypot(dx, dy);
+          if (len < 10) return { p1, angleGuide: null, rightAngleMark: null };
+          if (startSnap && startSnap.snapped && startSnap.segmentDir) {
+            const sx = startSnap.segmentDir.dx;
+            const sy = startSnap.segmentDir.dy;
+            const perpX = -sy;
+            const perpY = sx;
+            const dot = (dx * perpX + dy * perpY) / len;
+            if (Math.abs(dot) >= Math.cos(6.5 * Math.PI / 180)) {
+              const sign = dot >= 0 ? 1 : -1;
+              const ux = perpX * sign;
+              const uy = perpY * sign;
+              return {
+                p1: { x: p0.x + ux * len, y: p0.y + uy * len },
+                angleGuide: { label: "Vu\xF4ng g\xF3c 90\xB0", kind: "perpendicular" },
+                rightAngleMark: { x: p0.x, y: p0.y, ux, uy, vx: sx, vy: sy }
+              };
+            }
+          }
+          if (targets && targets.segments.length > 0) {
+            const footTol = Math.max(12, snapRadius * 1.05);
+            let bestFootDist = footTol;
+            let bestFoot = null;
+            for (const seg of targets.segments) {
+              const vx = seg.x2 - seg.x1;
+              const vy = seg.y2 - seg.y1;
+              const segLenSq = vx * vx + vy * vy;
+              if (segLenSq < 16) continue;
+              const t = ((p0.x - seg.x1) * vx + (p0.y - seg.y1) * vy) / segLenSq;
+              if (t < 0 || t > 1) continue;
+              const fx = seg.x1 + vx * t;
+              const fy = seg.y1 + vy * t;
+              const altLen = Math.hypot(fx - p0.x, fy - p0.y);
+              if (altLen < 12) continue;
+              const distToFoot = Math.hypot(p1.x - fx, p1.y - fy);
+              if (distToFoot < bestFootDist) {
+                bestFootDist = distToFoot;
+                const segLen = Math.sqrt(segLenSq);
+                bestFoot = {
+                  fx,
+                  fy,
+                  ux: (p0.x - fx) / altLen,
+                  uy: (p0.y - fy) / altLen,
+                  sx: vx / segLen,
+                  sy: vy / segLen
+                };
+              }
+            }
+            if (bestFoot) {
+              return {
+                p1: { x: bestFoot.fx, y: bestFoot.fy },
+                angleGuide: { label: "Vu\xF4ng g\xF3c 90\xB0", kind: "perpendicular" },
+                rightAngleMark: {
+                  x: bestFoot.fx,
+                  y: bestFoot.fy,
+                  ux: bestFoot.ux,
+                  uy: bestFoot.uy,
+                  vx: bestFoot.sx,
+                  vy: bestFoot.sy
+                }
+              };
+            }
+            for (const seg of targets.segments) {
+              const hit = segmentIntersectionPoint(p0, p1, { x: seg.x1, y: seg.y1 }, { x: seg.x2, y: seg.y2 });
+              if (!hit) continue;
+              const segLen = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
+              if (segLen < 8) continue;
+              const sx = (seg.x2 - seg.x1) / segLen;
+              const sy = (seg.y2 - seg.y1) / segLen;
+              const perpX = -sy;
+              const perpY = sx;
+              const dot = (dx * perpX + dy * perpY) / len;
+              if (Math.abs(dot) >= Math.cos(6.5 * Math.PI / 180)) {
+                const sign = dot >= 0 ? 1 : -1;
+                const ux = perpX * sign;
+                const uy = perpY * sign;
+                const snappedP1 = { x: p0.x + ux * len, y: p0.y + uy * len };
+                const newHit = segmentIntersectionPoint(p0, snappedP1, { x: seg.x1, y: seg.y1 }, { x: seg.x2, y: seg.y2 }) || hit;
+                return {
+                  p1: snappedP1,
+                  angleGuide: { label: "Vu\xF4ng g\xF3c 90\xB0", kind: "perpendicular" },
+                  rightAngleMark: { x: newHit.x, y: newHit.y, ux, uy, vx: sx, vy: sy }
+                };
+              }
+            }
+          }
+          const deg = Math.atan2(dy, dx) * 180 / Math.PI;
+          const cardinals = [0, 90, 180, -180, -90];
+          for (const target of cardinals) {
+            if (Math.abs(deg - target) <= 6.5) {
+              const rad = target * Math.PI / 180;
+              const isHoriz = target === 0 || target === 180 || target === -180;
+              return {
+                p1: {
+                  x: isHoriz ? p0.x + Math.cos(rad) * len : p0.x,
+                  y: isHoriz ? p0.y : p0.y + Math.sin(rad) * len
+                },
+                angleGuide: {
+                  label: isHoriz ? "Ngang" : "D\u1ECDc",
+                  kind: isHoriz ? "horizontal" : "vertical"
+                },
+                rightAngleMark: null
+              };
+            }
+          }
+          if (targets && targets.segments.length > 0) {
+            for (const seg of targets.segments) {
+              const segLen = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
+              if (segLen < 16) continue;
+              const sx = (seg.x2 - seg.x1) / segLen;
+              const sy = (seg.y2 - seg.y1) / segLen;
+              const dot = (dx * sx + dy * sy) / len;
+              if (Math.abs(dot) >= Math.cos(4.5 * Math.PI / 180)) {
+                const sign = dot >= 0 ? 1 : -1;
+                return {
+                  p1: { x: p0.x + sx * sign * len, y: p0.y + sy * sign * len },
+                  angleGuide: { label: "Song song", kind: "parallel" },
+                  rightAngleMark: null
+                };
+              }
+            }
+          }
+          const diagonals = [45, 135, -45, -135];
+          for (const target of diagonals) {
+            if (Math.abs(deg - target) <= 4.5) {
+              const rad = target * Math.PI / 180;
+              return {
+                p1: { x: p0.x + Math.cos(rad) * len, y: p0.y + Math.sin(rad) * len },
+                angleGuide: { label: "45\xB0", kind: "diagonal" },
+                rightAngleMark: null
+              };
+            }
+          }
+          return { p1, angleGuide: null, rightAngleMark: null };
+        }
+        function chaikinSmoothOpen(pts, iterations = 2) {
+          let cur = pts.slice();
+          for (let it = 0; it < iterations; it++) {
+            if (cur.length < 3) break;
+            const next = [cur[0]];
+            for (let i = 0; i < cur.length - 1; i++) {
+              const a = cur[i];
+              const b = cur[i + 1];
+              next.push({ x: 0.75 * a.x + 0.25 * b.x, y: 0.75 * a.y + 0.25 * b.y });
+              next.push({ x: 0.25 * a.x + 0.75 * b.x, y: 0.25 * a.y + 0.75 * b.y });
+            }
+            next.push(cur[cur.length - 1]);
+            cur = next;
+          }
+          return cur;
+        }
+        function recognizeMathShape(rawPoints, options = {}) {
+          const baseWidth = options.baseWidth ?? 4.2;
+          const strokeWidth = hwClamp(baseWidth * 0.72, 1.8, 5.4);
+          const smartSnap = options.smartSnap !== false;
+          const snapRadius = options.snapRadius ?? 14;
+          const targets = smartSnap ? options.targets || null : null;
+          if (!rawPoints || rawPoints.length < 2) {
+            return {
+              points: buildUniformStrokePoints(rawPoints || [], strokeWidth),
+              mathShape: null,
+              snapStart: null,
+              snapEnd: null,
+              angleGuide: null,
+              rightAngleMark: null
+            };
+          }
+          const first = rawPoints[0];
+          const last = rawPoints[rawPoints.length - 1];
+          let pathLen = 0;
+          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          for (let i = 0; i < rawPoints.length; i++) {
+            const p = rawPoints[i];
+            if (p.x < minX) minX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y > maxY) maxY = p.y;
+            if (i > 0) pathLen += Math.hypot(p.x - rawPoints[i - 1].x, p.y - rawPoints[i - 1].y);
+          }
+          const bw = maxX - minX;
+          const bh = maxY - minY;
+          const maxDim = Math.max(bw, bh);
+          if (pathLen < 10) {
+            return {
+              points: buildUniformStrokePoints(rawPoints, strokeWidth),
+              mathShape: null,
+              snapStart: null,
+              snapEnd: null,
+              angleGuide: null,
+              rightAngleMark: null
+            };
+          }
+          const snapStart = targets ? findNearestMathSnap(first.x, first.y, targets, snapRadius) : null;
+          const snapEnd = targets ? findNearestMathSnap(last.x, last.y, targets, snapRadius) : null;
+          const chordLen = Math.hypot(last.x - first.x, last.y - first.y);
+          if (chordLen >= 12) {
+            let maxPerpSq = 0;
+            let sumPerpSq = 0;
+            for (const p of rawPoints) {
+              const dSq = pointToSegmentDistanceSq(p.x, p.y, first.x, first.y, last.x, last.y);
+              if (dSq > maxPerpSq) maxPerpSq = dSq;
+              sumPerpSq += dSq;
+            }
+            const maxPerp = Math.sqrt(maxPerpSq);
+            const rmsPerp = Math.sqrt(sumPerpSq / rawPoints.length);
+            const straightRatio = pathLen / Math.max(1, chordLen);
+            if (straightRatio <= 1.15 && maxPerp <= Math.max(5.5, chordLen * 0.085) && rmsPerp <= Math.max(3.2, chordLen * 0.048)) {
+              const p02 = snapStart && snapStart.snapped ? { x: snapStart.x, y: snapStart.y } : { x: first.x, y: first.y };
+              const rawP1 = snapEnd && snapEnd.snapped ? { x: snapEnd.x, y: snapEnd.y } : { x: last.x, y: last.y };
+              const snappedAng = snapStraightSegmentAngle(p02, rawP1, snapStart, snapEnd, smartSnap, targets, snapRadius);
+              const p1 = snappedAng.p1;
+              const sampled = samplePolygonEdges([p02, p1], false, 6);
+              return {
+                points: buildUniformStrokePoints(sampled, strokeWidth),
+                mathShape: {
+                  kind: "line",
+                  label: "\u0110\u01B0\u1EDDng th\u1EB3ng",
+                  vertices: [p02, p1],
+                  closed: false
+                },
+                snapStart,
+                snapEnd,
+                angleGuide: snappedAng.angleGuide,
+                rightAngleMark: snappedAng.rightAngleMark
+              };
+            }
+          }
+          const endGap = Math.hypot(last.x - first.x, last.y - first.y);
+          const isClosedLoop = pathLen >= 48 && maxDim >= 22 && endGap <= Math.max(30, maxDim * 0.44, pathLen * 0.24) && pathLen >= maxDim * 2.05;
+          if (isClosedLoop) {
+            const resampled = resamplePolylineUniform(rawPoints, 64, true);
+            const kasa = fitCircleKasa(resampled);
+            const ellipse = fitEllipsePCA(resampled);
+            const poly = extractClosedPolygonVertices(resampled, maxDim);
+            const circleRelErr = kasa ? kasa.rmse / kasa.r : Infinity;
+            const circleMaxErr = kasa ? kasa.maxErr / kasa.r : Infinity;
+            const aspect = ellipse ? ellipse.aspect : 0;
+            const looksRoundVsPoly = poly.vertices.length > 4 || kasa !== null && poly.maxFitErr > kasa.rmse * 0.92 && circleRelErr <= 0.115;
+            if (kasa && kasa.r >= 10 && circleRelErr <= 0.135 && circleMaxErr <= 0.28 && aspect >= 0.78 && looksRoundVsPoly) {
+              let cx = kasa.cx;
+              let cy = kasa.cy;
+              let r = kasa.r;
+              if (targets) {
+                const cSnap = findNearestMathSnap(cx, cy, targets, snapRadius);
+                if (cSnap.snapped && (cSnap.kind === "center" || cSnap.kind === "vertex" || cSnap.kind === "intersection")) {
+                  cx = cSnap.x;
+                  cy = cSnap.y;
+                }
+                for (const c of targets.circles) {
+                  if (Math.abs(r - c.r) <= snapRadius * 0.45) {
+                    r = c.r;
+                    break;
+                  }
+                }
+              }
+              const segs = 64;
+              const circlePts = [];
+              for (let i = 0; i <= segs; i++) {
+                const theta = i / segs * Math.PI * 2;
+                circlePts.push({ x: cx + Math.cos(theta) * r, y: cy + Math.sin(theta) * r });
+              }
+              return {
+                points: buildUniformStrokePoints(circlePts, strokeWidth),
+                mathShape: { kind: "circle", label: "\u0110\u01B0\u1EDDng tr\xF2n", cx, cy, r, closed: true },
+                snapStart: null,
+                snapEnd: null,
+                angleGuide: null,
+                rightAngleMark: null
+              };
+            }
+            if (poly.vertices.length === 3 && poly.maxFitErr <= Math.max(11, maxDim * 0.13)) {
+              const verts = poly.vertices.map((v) => {
+                if (!targets) return { x: v.x, y: v.y };
+                const s = findNearestMathSnap(v.x, v.y, targets, snapRadius);
+                return s.snapped ? { x: s.x, y: s.y } : { x: v.x, y: v.y };
+              });
+              let triLabel = "Tam gi\xE1c";
+              let triRightMark = null;
+              if (smartSnap) {
+                for (let i = 0; i < 3; i++) {
+                  const a = verts[i];
+                  const b = verts[(i + 1) % 3];
+                  const deg = Math.abs(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI);
+                  if (deg <= 5.5 || Math.abs(deg - 180) <= 5.5) {
+                    const avgY = (a.y + b.y) * 0.5;
+                    a.y = avgY;
+                    b.y = avgY;
+                  } else if (Math.abs(deg - 90) <= 5.5) {
+                    const avgX = (a.x + b.x) * 0.5;
+                    a.x = avgX;
+                    b.x = avgX;
+                  }
+                }
+                const side01 = Math.hypot(verts[1].x - verts[0].x, verts[1].y - verts[0].y);
+                const side12 = Math.hypot(verts[2].x - verts[1].x, verts[2].y - verts[1].y);
+                const side20 = Math.hypot(verts[0].x - verts[2].x, verts[0].y - verts[2].y);
+                const minS = Math.min(side01, side12, side20);
+                const maxS = Math.max(side01, side12, side20);
+                if (minS > 12 && maxS / minS <= 1.13) {
+                  const edgeSlopes = [
+                    Math.abs(verts[1].y - verts[0].y) / Math.max(1, side01),
+                    Math.abs(verts[2].y - verts[1].y) / Math.max(1, side12),
+                    Math.abs(verts[0].y - verts[2].y) / Math.max(1, side20)
+                  ];
+                  const baseIdx = edgeSlopes[0] <= edgeSlopes[1] && edgeSlopes[0] <= edgeSlopes[2] ? 0 : edgeSlopes[1] <= edgeSlopes[2] ? 1 : 2;
+                  const bA = verts[baseIdx];
+                  const bB = verts[(baseIdx + 1) % 3];
+                  const apexIdx = (baseIdx + 2) % 3;
+                  const apex = verts[apexIdx];
+                  const baseLen = Math.hypot(bB.x - bA.x, bB.y - bA.y);
+                  const bx = (bB.x - bA.x) / baseLen;
+                  const by = (bB.y - bA.y) / baseLen;
+                  const nx = -by;
+                  const ny = bx;
+                  const sideSign = (apex.x - bA.x) * nx + (apex.y - bA.y) * ny >= 0 ? 1 : -1;
+                  const h = baseLen * Math.sqrt(3) * 0.5;
+                  verts[apexIdx] = {
+                    x: (bA.x + bB.x) * 0.5 + nx * sideSign * h,
+                    y: (bA.y + bB.y) * 0.5 + ny * sideSign * h
+                  };
+                  triLabel = "Tam gi\xE1c \u0111\u1EC1u";
+                } else {
+                  for (let i = 0; i < 3; i++) {
+                    const cur = verts[i];
+                    const prev = verts[(i + 2) % 3];
+                    const next = verts[(i + 1) % 3];
+                    const v1x = prev.x - cur.x, v1y = prev.y - cur.y;
+                    const v2x = next.x - cur.x, v2y = next.y - cur.y;
+                    const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+                    if (l1 > 12 && l2 > 12) {
+                      const deg = Math.acos(hwClamp((v1x * v2x + v1y * v2y) / (l1 * l2), -1, 1)) * 180 / Math.PI;
+                      if (Math.abs(deg - 90) <= 6.5) {
+                        const u1x = v1x / l1, u1y = v1y / l1;
+                        const px = -u1y, py = u1x;
+                        const sign = v2x * px + v2y * py >= 0 ? 1 : -1;
+                        const ux = px * sign, uy = py * sign;
+                        verts[(i + 1) % 3] = { x: cur.x + ux * l2, y: cur.y + uy * l2 };
+                        triLabel = "Tam gi\xE1c vu\xF4ng";
+                        triRightMark = { x: cur.x, y: cur.y, ux: u1x, uy: u1y, vx: ux, vy: uy };
+                        break;
+                      }
+                    }
+                  }
+                }
+              }
+              const sampled = samplePolygonEdges(verts, true, 6);
+              return {
+                points: buildUniformStrokePoints(sampled, strokeWidth),
+                mathShape: { kind: "triangle", label: triLabel, vertices: verts, closed: true },
+                snapStart: null,
+                snapEnd: null,
+                angleGuide: triLabel !== "Tam gi\xE1c" ? { label: triLabel, kind: triRightMark ? "perpendicular" : "regular" } : null,
+                rightAngleMark: triRightMark
+              };
+            }
+            const isStrongEllipse = ellipse !== null && ellipse.relErr <= 0.095 && ellipse.aspect >= 0.25 && ellipse.aspect < 0.88 && poly.maxFitErr > Math.max(5.5, maxDim * 0.042);
+            if (poly.vertices.length === 4 && poly.maxFitErr <= Math.max(11, maxDim * 0.13) && !isStrongEllipse) {
+              const verts = poly.vertices.map((v) => ({ x: v.x, y: v.y }));
+              let maxCornerDev = 0;
+              for (let i = 0; i < 4; i++) {
+                const prev = verts[(i + 3) % 4];
+                const cur = verts[i];
+                const next = verts[(i + 1) % 4];
+                const v1x = prev.x - cur.x, v1y = prev.y - cur.y;
+                const v2x = next.x - cur.x, v2y = next.y - cur.y;
+                const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+                if (l1 > 1e-4 && l2 > 1e-4) {
+                  const deg = Math.acos(hwClamp((v1x * v2x + v1y * v2y) / (l1 * l2), -1, 1)) * 180 / Math.PI;
+                  maxCornerDev = Math.max(maxCornerDev, Math.abs(deg - 90));
+                }
+              }
+              if (maxCornerDev <= 20) {
+                const e0Deg = Math.abs(Math.atan2(verts[1].y - verts[0].y, verts[1].x - verts[0].x) * 180 / Math.PI);
+                const isAxisAligned = e0Deg <= 12 || Math.abs(e0Deg - 90) <= 12 || Math.abs(e0Deg - 180) <= 12;
+                let rectVerts;
+                let isSquare = false;
+                if (isAxisAligned) {
+                  let rx1 = minX, ry1 = minY, rx2 = maxX, ry2 = maxY;
+                  const rw = rx2 - rx1, rh = ry2 - ry1;
+                  if (smartSnap && Math.abs(rw - rh) / Math.max(1, rw, rh) <= 0.12) {
+                    const side = (rw + rh) * 0.5;
+                    const rcx = (rx1 + rx2) * 0.5, rcy = (ry1 + ry2) * 0.5;
+                    rx1 = rcx - side * 0.5;
+                    rx2 = rcx + side * 0.5;
+                    ry1 = rcy - side * 0.5;
+                    ry2 = rcy + side * 0.5;
+                    isSquare = true;
+                  }
+                  rectVerts = [
+                    { x: rx1, y: ry1 },
+                    { x: rx2, y: ry1 },
+                    { x: rx2, y: ry2 },
+                    { x: rx1, y: ry2 }
+                  ];
+                } else {
+                  const rcx = (verts[0].x + verts[1].x + verts[2].x + verts[3].x) * 0.25;
+                  const rcy = (verts[0].y + verts[1].y + verts[2].y + verts[3].y) * 0.25;
+                  const ang = Math.atan2(verts[1].y - verts[0].y, verts[1].x - verts[0].x);
+                  const ca = Math.cos(ang), sa = Math.sin(ang);
+                  let uMin = Infinity, uMax = -Infinity, vMin = Infinity, vMax = -Infinity;
+                  for (const v of verts) {
+                    const u = (v.x - rcx) * ca + (v.y - rcy) * sa;
+                    const w = -(v.x - rcx) * sa + (v.y - rcy) * ca;
+                    if (u < uMin) uMin = u;
+                    if (u > uMax) uMax = u;
+                    if (w < vMin) vMin = w;
+                    if (w > vMax) vMax = w;
+                  }
+                  const rw = uMax - uMin, rh = vMax - vMin;
+                  if (smartSnap && Math.abs(rw - rh) / Math.max(1, rw, rh) <= 0.12) {
+                    const half = (rw + rh) * 0.25;
+                    const um = (uMin + uMax) * 0.5, vm = (vMin + vMax) * 0.5;
+                    uMin = um - half;
+                    uMax = um + half;
+                    vMin = vm - half;
+                    vMax = vm + half;
+                    isSquare = true;
+                  }
+                  const toWorld = (u, w) => ({
+                    x: rcx + u * ca - w * sa,
+                    y: rcy + u * sa + w * ca
+                  });
+                  rectVerts = [
+                    toWorld(uMin, vMin),
+                    toWorld(uMax, vMin),
+                    toWorld(uMax, vMax),
+                    toWorld(uMin, vMax)
+                  ];
+                }
+                const sampled2 = samplePolygonEdges(rectVerts, true, 6);
+                return {
+                  points: buildUniformStrokePoints(sampled2, strokeWidth),
+                  mathShape: {
+                    kind: "rect",
+                    label: isSquare ? "H\xECnh vu\xF4ng" : "H\xECnh ch\u1EEF nh\u1EADt",
+                    vertices: rectVerts,
+                    closed: true
+                  },
+                  snapStart: null,
+                  snapEnd: null,
+                  angleGuide: null,
+                  rightAngleMark: null
+                };
+              }
+              const snappedQuads = verts.map((v) => {
+                if (!targets) return v;
+                const s = findNearestMathSnap(v.x, v.y, targets, snapRadius);
+                return s.snapped ? { x: s.x, y: s.y } : v;
+              });
+              const sampled = samplePolygonEdges(snappedQuads, true, 6);
+              return {
+                points: buildUniformStrokePoints(sampled, strokeWidth),
+                mathShape: { kind: "polygon", label: "T\u1EE9 gi\xE1c", vertices: snappedQuads, closed: true },
+                snapStart: null,
+                snapEnd: null,
+                angleGuide: null,
+                rightAngleMark: null
+              };
+            }
+            if (ellipse && ellipse.relErr <= 0.14 && ellipse.aspect >= 0.25) {
+              let cx = ellipse.cx;
+              let cy = ellipse.cy;
+              if (targets) {
+                const cSnap = findNearestMathSnap(cx, cy, targets, snapRadius);
+                if (cSnap.snapped && (cSnap.kind === "center" || cSnap.kind === "vertex" || cSnap.kind === "intersection")) {
+                  cx = cSnap.x;
+                  cy = cSnap.y;
+                }
+              }
+              const { rx, ry, angle } = ellipse;
+              const cosA = Math.cos(angle), sinA = Math.sin(angle);
+              const segs = 64;
+              const elPts = [];
+              for (let i = 0; i <= segs; i++) {
+                const t = i / segs * Math.PI * 2;
+                const lx = Math.cos(t) * rx, ly = Math.sin(t) * ry;
+                elPts.push({ x: cx + lx * cosA - ly * sinA, y: cy + lx * sinA + ly * cosA });
+              }
+              return {
+                points: buildUniformStrokePoints(elPts, strokeWidth),
+                mathShape: { kind: "ellipse", label: "H\xECnh elip", cx, cy, rx, ry, angle, closed: true },
+                snapStart: null,
+                snapEnd: null,
+                angleGuide: null,
+                rightAngleMark: null
+              };
+            }
+            if (poly.vertices.length >= 5 && poly.vertices.length <= 6 && poly.maxFitErr <= Math.max(9, maxDim * 0.09)) {
+              const sampled = samplePolygonEdges(poly.vertices, true, 6);
+              return {
+                points: buildUniformStrokePoints(sampled, strokeWidth),
+                mathShape: { kind: "polygon", label: "\u0110a gi\xE1c", vertices: poly.vertices, closed: true },
+                snapStart: null,
+                snapEnd: null,
+                angleGuide: null,
+                rightAngleMark: null
+              };
+            }
+            if (kasa && kasa.r >= 10 && circleRelErr <= 0.17 && aspect >= 0.72) {
+              const segs = 64;
+              const circlePts = [];
+              for (let i = 0; i <= segs; i++) {
+                const theta = i / segs * Math.PI * 2;
+                circlePts.push({ x: kasa.cx + Math.cos(theta) * kasa.r, y: kasa.cy + Math.sin(theta) * kasa.r });
+              }
+              return {
+                points: buildUniformStrokePoints(circlePts, strokeWidth),
+                mathShape: { kind: "circle", label: "\u0110\u01B0\u1EDDng tr\xF2n", cx: kasa.cx, cy: kasa.cy, r: kasa.r, closed: true },
+                snapStart: null,
+                snapEnd: null,
+                angleGuide: null,
+                rightAngleMark: null
+              };
+            }
+          }
+          const openResampled = resamplePolylineUniform(rawPoints, 48, false);
+          const openRdp = simplifyPolylineRDP(rawPoints, Math.max(7, maxDim * 0.08));
+          if (openRdp.length === 3 || openRdp.length === 4) {
+            let allLegsValid = true;
+            for (let i = 0; i < openRdp.length - 1; i++) {
+              if (Math.hypot(openRdp[i + 1].x - openRdp[i].x, openRdp[i + 1].y - openRdp[i].y) < 18) {
+                allLegsValid = false;
+                break;
+              }
+            }
+            let allCornersSharp = true;
+            for (let i = 1; i < openRdp.length - 1; i++) {
+              const prev = openRdp[i - 1], cur = openRdp[i], next = openRdp[i + 1];
+              const v1x = prev.x - cur.x, v1y = prev.y - cur.y;
+              const v2x = next.x - cur.x, v2y = next.y - cur.y;
+              const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+              const deg = Math.acos(hwClamp((v1x * v2x + v1y * v2y) / Math.max(1e-4, l1 * l2), -1, 1)) * 180 / Math.PI;
+              if (deg > 140 || deg < 15) {
+                allCornersSharp = false;
+                break;
+              }
+              let bestIdx = 2, bestD = Infinity;
+              for (let k = 2; k < openResampled.length - 2; k++) {
+                const d = Math.hypot(openResampled[k].x - cur.x, openResampled[k].y - cur.y);
+                if (d < bestD) {
+                  bestD = d;
+                  bestIdx = k;
+                }
+              }
+              const lp = openResampled[bestIdx - 2], lc = openResampled[bestIdx], ln = openResampled[bestIdx + 2];
+              const lv1x = lp.x - lc.x, lv1y = lp.y - lc.y, lv2x = ln.x - lc.x, lv2y = ln.y - lc.y;
+              const localDeg = Math.acos(hwClamp((lv1x * lv2x + lv1y * lv2y) / Math.max(1e-4, Math.hypot(lv1x, lv1y) * Math.hypot(lv2x, lv2y)), -1, 1)) * 180 / Math.PI;
+              if (localDeg > 136) {
+                allCornersSharp = false;
+                break;
+              }
+            }
+            if (allLegsValid && allCornersSharp) {
+              let maxErr = 0;
+              for (const p of rawPoints) {
+                let minSq = Infinity;
+                for (let i = 0; i < openRdp.length - 1; i++) {
+                  const dSq = pointToSegmentDistanceSq(p.x, p.y, openRdp[i].x, openRdp[i].y, openRdp[i + 1].x, openRdp[i + 1].y);
+                  if (dSq < minSq) minSq = dSq;
+                }
+                const d = Math.sqrt(minSq);
+                if (d > maxErr) maxErr = d;
+              }
+              if (maxErr <= Math.max(5.5, maxDim * 0.045)) {
+                const verts = openRdp.map((v) => ({ x: v.x, y: v.y }));
+                if (snapStart && snapStart.snapped) verts[0] = { x: snapStart.x, y: snapStart.y };
+                if (snapEnd && snapEnd.snapped) verts[verts.length - 1] = { x: snapEnd.x, y: snapEnd.y };
+                let polyRightMark = null;
+                if (smartSnap) {
+                  for (let i = 0; i < verts.length - 1; i++) {
+                    const prevDir = i > 0 ? (() => {
+                      const pdx = verts[i].x - verts[i - 1].x;
+                      const pdy = verts[i].y - verts[i - 1].y;
+                      const plen = Math.hypot(pdx, pdy) || 1;
+                      return { x: verts[i].x, y: verts[i].y, snapped: true, segmentDir: { dx: pdx / plen, dy: pdy / plen } };
+                    })() : null;
+                    const res = snapStraightSegmentAngle(verts[i], verts[i + 1], prevDir, i === verts.length - 2 ? snapEnd : null, true, targets, snapRadius);
+                    verts[i + 1] = res.p1;
+                    if (res.rightAngleMark) polyRightMark = res.rightAngleMark;
+                  }
+                }
+                const sampled = samplePolygonEdges(verts, false, 6);
+                return {
+                  points: buildUniformStrokePoints(sampled, strokeWidth),
+                  mathShape: { kind: "polyline", label: "\u0110\u01B0\u1EDDng g\u1EA5p kh\xFAc", vertices: verts, closed: false },
+                  snapStart,
+                  snapEnd,
+                  angleGuide: polyRightMark ? { label: "Vu\xF4ng g\xF3c 90\xB0", kind: "perpendicular" } : null,
+                  rightAngleMark: polyRightMark
+                };
+              }
+            }
+          }
+          const polyFit = fitPolynomialGraph(openResampled, maxDim);
+          const arcFit = fitCircleKasa(openResampled);
+          let validArc = null;
+          if (arcFit && arcFit.r >= 14 && arcFit.r <= 1400 && arcFit.rmse / arcFit.r <= 0.08 && arcFit.maxErr / arcFit.r <= 0.16) {
+            let totalSweep = 0;
+            let prevAng = Math.atan2(openResampled[0].y - arcFit.cy, openResampled[0].x - arcFit.cx);
+            const startAngle = prevAng;
+            let positiveSteps = 0;
+            let negativeSteps = 0;
+            for (let i = 1; i < openResampled.length; i++) {
+              const ang = Math.atan2(openResampled[i].y - arcFit.cy, openResampled[i].x - arcFit.cx);
+              let delta = ang - prevAng;
+              while (delta > Math.PI) delta -= Math.PI * 2;
+              while (delta < -Math.PI) delta += Math.PI * 2;
+              totalSweep += delta;
+              if (delta > 2e-3) positiveSteps++;
+              else if (delta < -2e-3) negativeSteps++;
+              prevAng = ang;
+            }
+            const absSweepDeg = Math.abs(totalSweep) * 180 / Math.PI;
+            const dominantDir = Math.max(positiveSteps, negativeSteps) / Math.max(1, positiveSteps + negativeSteps);
+            if (absSweepDeg >= 28 && absSweepDeg <= 335 && dominantDir >= 0.84) {
+              const steps = Math.max(16, Math.ceil(Math.abs(totalSweep) * arcFit.r / 5));
+              const arcPts = [];
+              for (let i = 0; i <= steps; i++) {
+                const theta = startAngle + i / steps * totalSweep;
+                arcPts.push({ x: arcFit.cx + Math.cos(theta) * arcFit.r, y: arcFit.cy + Math.sin(theta) * arcFit.r });
+              }
+              validArc = {
+                cx: arcFit.cx,
+                cy: arcFit.cy,
+                r: arcFit.r,
+                rmse: arcFit.rmse,
+                startAngle,
+                totalSweep,
+                arcPts
+              };
+            }
+          }
+          if (polyFit) {
+            const arcClearlyBetter = polyFit.extrema.length <= 1 && validArc !== null && validArc.rmse / validArc.r <= 0.035 && validArc.rmse <= polyFit.rmse * 1.4 + 0.6;
+            if (!arcClearlyBetter) {
+              const sPts = polyFit.sampled;
+              return {
+                points: buildUniformStrokePoints(sPts, strokeWidth),
+                mathShape: {
+                  kind: "polynomial",
+                  label: polyFit.label,
+                  degree: polyFit.degree,
+                  coeffs: polyFit.coeffs,
+                  originX: polyFit.originX,
+                  originY: polyFit.originY,
+                  halfSpan: polyFit.halfSpan,
+                  angle: polyFit.angle,
+                  vertices: [sPts[0], sPts[sPts.length - 1]],
+                  extrema: polyFit.extrema,
+                  closed: false
+                },
+                snapStart: null,
+                snapEnd: null,
+                angleGuide: null,
+                rightAngleMark: null
+              };
+            }
+          }
+          if (validArc) {
+            return {
+              points: buildUniformStrokePoints(validArc.arcPts, strokeWidth),
+              mathShape: {
+                kind: "arc",
+                label: "Cung tr\xF2n",
+                cx: validArc.cx,
+                cy: validArc.cy,
+                r: validArc.r,
+                startAngle: validArc.startAngle,
+                endAngle: validArc.startAngle + validArc.totalSweep,
+                ccw: validArc.totalSweep < 0,
+                vertices: [validArc.arcPts[0], validArc.arcPts[validArc.arcPts.length - 1]],
+                closed: false
+              },
+              snapStart: null,
+              snapEnd: null,
+              angleGuide: null,
+              rightAngleMark: null
+            };
+          }
+          const p0 = snapStart && snapStart.snapped ? { x: snapStart.x, y: snapStart.y } : { x: first.x, y: first.y };
+          const p2 = snapEnd && snapEnd.snapped ? { x: snapEnd.x, y: snapEnd.y } : { x: last.x, y: last.y };
+          let sumW2 = 0, sumWx = 0, sumWy = 0;
+          for (let i = 1; i < openResampled.length - 1; i++) {
+            const t = i / (openResampled.length - 1);
+            const omt = 1 - t;
+            const w = 2 * omt * t;
+            sumW2 += w * w;
+            sumWx += w * (openResampled[i].x - omt * omt * p0.x - t * t * p2.x);
+            sumWy += w * (openResampled[i].y - omt * omt * p0.y - t * t * p2.y);
+          }
+          if (sumW2 > 1e-4) {
+            const pc = { x: sumWx / sumW2, y: sumWy / sumW2 };
+            let sumSq = 0;
+            for (let i = 0; i < openResampled.length; i++) {
+              const t = i / (openResampled.length - 1);
+              const omt = 1 - t;
+              const qx = omt * omt * p0.x + 2 * omt * t * pc.x + t * t * p2.x;
+              const qy = omt * omt * p0.y + 2 * omt * t * pc.y + t * t * p2.y;
+              sumSq += (openResampled[i].x - qx) ** 2 + (openResampled[i].y - qy) ** 2;
+            }
+            if (Math.sqrt(sumSq / openResampled.length) <= Math.max(10, pathLen * 0.08)) {
+              const steps = Math.max(24, Math.ceil(pathLen / 5));
+              const curvePts = [];
+              for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                const omt = 1 - t;
+                curvePts.push({
+                  x: omt * omt * p0.x + 2 * omt * t * pc.x + t * t * p2.x,
+                  y: omt * omt * p0.y + 2 * omt * t * pc.y + t * t * p2.y
+                });
+              }
+              return {
+                points: buildUniformStrokePoints(curvePts, strokeWidth),
+                mathShape: { kind: "curve", label: "\u0110\u01B0\u1EDDng cong", vertices: [p0, p2], control: pc, closed: false },
+                snapStart,
+                snapEnd,
+                angleGuide: null,
+                rightAngleMark: null
+              };
+            }
+          }
+          const coarse = resamplePolylineUniform(rawPoints, Math.min(20, Math.max(8, Math.round(pathLen / 18))), false);
+          if (coarse.length >= 2) {
+            coarse[0] = p0;
+            coarse[coarse.length - 1] = p2;
+          }
+          const smoothed = chaikinSmoothOpen(coarse, 2);
+          return {
+            points: buildUniformStrokePoints(smoothed, strokeWidth),
+            mathShape: { kind: "curve", label: "\u0110\u01B0\u1EDDng cong", vertices: [p0, p2], closed: false },
+            snapStart,
+            snapEnd,
+            angleGuide: null,
+            rightAngleMark: null
+          };
+        }
+        function getMathShapeAnchorPoints(drawing) {
+          const anchors = [];
+          const ms = drawing && drawing.mathShape;
+          if (!ms) return anchors;
+          if (ms.kind === "circle" && typeof ms.cx === "number" && typeof ms.cy === "number" && typeof ms.r === "number") {
+            anchors.push({ x: ms.cx, y: ms.cy, label: "T\xE2m", kind: "center", priority: 5.3 });
+            anchors.push({ x: ms.cx + ms.r, y: ms.cy, label: "\u0110i\u1EC3m tr\xF2n", kind: "quadrant", priority: 3.4 });
+            anchors.push({ x: ms.cx - ms.r, y: ms.cy, label: "\u0110i\u1EC3m tr\xF2n", kind: "quadrant", priority: 3.4 });
+            anchors.push({ x: ms.cx, y: ms.cy + ms.r, label: "\u0110i\u1EC3m tr\xF2n", kind: "quadrant", priority: 3.4 });
+            anchors.push({ x: ms.cx, y: ms.cy - ms.r, label: "\u0110i\u1EC3m tr\xF2n", kind: "quadrant", priority: 3.4 });
+            return anchors;
+          }
+          if (ms.kind === "ellipse" && typeof ms.cx === "number" && typeof ms.cy === "number") {
+            anchors.push({ x: ms.cx, y: ms.cy, label: "T\xE2m", kind: "center", priority: 5.3 });
+            if (typeof ms.rx === "number" && typeof ms.ry === "number") {
+              const ang = ms.angle || 0;
+              const ca = Math.cos(ang), sa = Math.sin(ang);
+              for (const [lx, ly] of [[ms.rx, 0], [-ms.rx, 0], [0, ms.ry], [0, -ms.ry]]) {
+                anchors.push({
+                  x: ms.cx + lx * ca - ly * sa,
+                  y: ms.cy + lx * sa + ly * ca,
+                  label: "\u0110\u1EC9nh elip",
+                  kind: "quadrant",
+                  priority: 3.4
+                });
+              }
+            }
+            return anchors;
+          }
+          if (ms.kind === "arc") {
+            if (typeof ms.cx === "number" && typeof ms.cy === "number") {
+              anchors.push({ x: ms.cx, y: ms.cy, label: "T\xE2m", kind: "center", priority: 5 });
+            }
+            if (Array.isArray(ms.vertices)) {
+              for (const v of ms.vertices) {
+                anchors.push({ x: v.x, y: v.y, label: "\u0110\u1EA7u cung", kind: "vertex", priority: 4.8 });
+              }
+            }
+            return anchors;
+          }
+          if (ms.kind === "polynomial") {
+            if (Array.isArray(ms.extrema)) {
+              for (const ex of ms.extrema) {
+                anchors.push({
+                  x: ex.x,
+                  y: ex.y,
+                  label: ms.degree === 2 ? "\u0110\u1EC9nh parabol" : "C\u1EF1c tr\u1ECB",
+                  kind: "extremum",
+                  priority: 5.1
+                });
+              }
+            }
+            if (typeof ms.originX === "number" && typeof ms.originY === "number") {
+              anchors.push({ x: ms.originX, y: ms.originY, label: "T\xE2m \u0111\u1ED3 th\u1ECB", kind: "center", priority: 4.2 });
+            }
+            if (Array.isArray(ms.vertices)) {
+              for (const v of ms.vertices) {
+                anchors.push({ x: v.x, y: v.y, label: "\u0110\u1EA7u \u0111\u1ED3 th\u1ECB", kind: "vertex", priority: 4.4 });
+              }
+            }
+            return anchors;
+          }
+          if (Array.isArray(ms.vertices) && ms.vertices.length >= 2) {
+            const verts = ms.vertices;
+            const vertLabel = ms.kind === "line" ? "\u0110\u1EA7u \u0111o\u1EA1n" : ms.kind === "curve" ? "\u0110\u1EA7u n\xE9t" : "\u0110\u1EC9nh";
+            for (const v of verts) {
+              anchors.push({ x: v.x, y: v.y, label: vertLabel, kind: "vertex", priority: 5 });
+            }
+            if (ms.kind === "line") {
+              anchors.push({
+                x: (verts[0].x + verts[1].x) * 0.5,
+                y: (verts[0].y + verts[1].y) * 0.5,
+                label: "Trung \u0111i\u1EC3m",
+                kind: "midpoint",
+                priority: 4.4
+              });
+            } else if (ms.closed && verts.length >= 3) {
+              let cx = 0, cy = 0;
+              for (const v of verts) {
+                cx += v.x;
+                cy += v.y;
+              }
+              anchors.push({ x: cx / verts.length, y: cy / verts.length, label: "T\xE2m h\xECnh", kind: "center", priority: 4.5 });
+              for (let i = 0; i < verts.length; i++) {
+                const a = verts[i], b = verts[(i + 1) % verts.length];
+                anchors.push({ x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5, label: "Trung \u0111i\u1EC3m", kind: "midpoint", priority: 3.9 });
+              }
+            }
+          }
+          return anchors;
+        }
+        function computeMathMoveSnap(initialDrawings, movingIndices, rawDx, rawDy, options = {}) {
+          const noSnap = {
+            dx: rawDx,
+            dy: rawDy,
+            snapped: false,
+            snapPoint: null,
+            label: null,
+            guideLine: null,
+            rightAngleMark: null,
+            spacingGuide: null
+          };
+          if (options.smartSnap === false || !initialDrawings || !movingIndices || movingIndices.length === 0) {
+            return noSnap;
+          }
+          const movingSet = new Set(movingIndices);
+          const movingMathDrawings = [];
+          const stationaryDrawings = [];
+          for (let i = 0; i < initialDrawings.length; i++) {
+            const d = initialDrawings[i];
+            if (!d) continue;
+            if (movingSet.has(i)) {
+              if (d.mathShape) movingMathDrawings.push(d);
+            } else {
+              stationaryDrawings.push(d);
+            }
+          }
+          if (movingMathDrawings.length === 0 || stationaryDrawings.length === 0) {
+            return noSnap;
+          }
+          const snapRadius = options.snapRadius ?? 14;
+          const targets = collectMathSnapTargets(stationaryDrawings);
+          const anchors = [];
+          for (const md of movingMathDrawings) {
+            anchors.push(...getMathShapeAnchorPoints(md));
+          }
+          if (anchors.length === 0) return noSnap;
+          const singleMs = movingMathDrawings.length === 1 ? movingMathDrawings[0].mathShape : null;
+          let movingLineDir = null;
+          if (singleMs && singleMs.kind === "line" && Array.isArray(singleMs.vertices) && singleMs.vertices.length === 2) {
+            const ldx = singleMs.vertices[1].x - singleMs.vertices[0].x;
+            const ldy = singleMs.vertices[1].y - singleMs.vertices[0].y;
+            const llen = Math.hypot(ldx, ldy);
+            if (llen > 8) movingLineDir = { ux: ldx / llen, uy: ldy / llen };
+          }
+          const targetBonus = (kind) => {
+            if (kind === "center" || kind === "vertex") return 5.4;
+            if (kind === "extremum") return 5.2;
+            if (kind === "intersection") return 5.1;
+            if (kind === "midpoint") return 4.9;
+            if (kind === "quadrant") return 3.3;
+            return 2.7;
+          };
+          let bestScore = -Infinity;
+          let bestResult = null;
+          let bestIsDiscrete = false;
+          for (const ma of anchors) {
+            const curX = ma.x + rawDx;
+            const curY = ma.y + rawDy;
+            const hit = findNearestMathSnap(curX, curY, targets, snapRadius);
+            if (!hit.snapped) continue;
+            const sdx = hit.x - ma.x;
+            const sdy = hit.y - ma.y;
+            const dist = Math.hypot(sdx - rawDx, sdy - rawDy);
+            if (dist > snapRadius * 1.05) continue;
+            const isDiscrete = hit.kind !== "on-edge" && hit.kind !== "quadrant" && ma.kind !== "quadrant";
+            let score = targetBonus(hit.kind) + ma.priority * 0.45 - (ma.kind === "quadrant" ? 1.4 : 0) - dist / Math.max(1, snapRadius) * 2.2;
+            const targetLabel = hit.label || "\u0110i\u1EC3m \u0111\u1EB7c bi\u1EC7t";
+            let label = ma.kind === "center" && hit.kind === "center" ? "\u0110\u1ED3ng t\xE2m" : ma.label === targetLabel ? `${ma.label} \u2194 ${targetLabel}` : `${ma.label} \u2192 ${targetLabel}`;
+            let rightAngleMark = null;
+            if (movingLineDir && hit.segmentDir) {
+              const dot = Math.abs(movingLineDir.ux * hit.segmentDir.dx + movingLineDir.uy * hit.segmentDir.dy);
+              if (dot <= Math.sin(5 * Math.PI / 180)) {
+                const v0 = singleMs.vertices[0];
+                const v1 = singleMs.vertices[1];
+                const mv0 = { x: v0.x + sdx, y: v0.y + sdy };
+                const mv1 = { x: v1.x + sdx, y: v1.y + sdy };
+                const d0 = Math.hypot(mv0.x - hit.x, mv0.y - hit.y);
+                const d1 = Math.hypot(mv1.x - hit.x, mv1.y - hit.y);
+                const away = d1 >= d0 ? mv1 : mv0;
+                const aLen = Math.hypot(away.x - hit.x, away.y - hit.y) || 1;
+                rightAngleMark = {
+                  x: hit.x,
+                  y: hit.y,
+                  ux: (away.x - hit.x) / aLen,
+                  uy: (away.y - hit.y) / aLen,
+                  vx: hit.segmentDir.dx,
+                  vy: hit.segmentDir.dy
+                };
+                label = hit.kind === "midpoint" ? "Trung tr\u1EF1c 90\xB0" : "Vu\xF4ng g\xF3c 90\xB0";
+                score += 1.1;
+              }
+            }
+            if (score > bestScore) {
+              bestScore = score;
+              bestIsDiscrete = isDiscrete || Boolean(rightAngleMark);
+              bestResult = {
+                dx: sdx,
+                dy: sdy,
+                snapped: true,
+                snapPoint: { x: hit.x, y: hit.y },
+                label,
+                guideLine: null,
+                rightAngleMark,
+                spacingGuide: null
+              };
+            }
+          }
+          if (!bestIsDiscrete && singleMs) {
+            const tanRadius = snapRadius * 0.85;
+            if (singleMs.kind === "circle" && typeof singleMs.cx === "number" && typeof singleMs.cy === "number" && typeof singleMs.r === "number" && singleMs.r >= 8) {
+              const curCx = singleMs.cx + rawDx;
+              const curCy = singleMs.cy + rawDy;
+              const r = singleMs.r;
+              for (const seg of targets.segments) {
+                const vx = seg.x2 - seg.x1;
+                const vy = seg.y2 - seg.y1;
+                const lenSq = vx * vx + vy * vy;
+                if (lenSq < 1e-6) continue;
+                const t = hwClamp(((curCx - seg.x1) * vx + (curCy - seg.y1) * vy) / lenSq, 0, 1);
+                const px = seg.x1 + vx * t;
+                const py = seg.y1 + vy * t;
+                const dist = Math.hypot(curCx - px, curCy - py);
+                const err = Math.abs(dist - r);
+                if (dist > 1e-3 && err <= tanRadius) {
+                  const nx = (curCx - px) / dist;
+                  const ny = (curCy - py) / dist;
+                  const newCx = px + nx * r;
+                  const newCy = py + ny * r;
+                  const segLen = Math.sqrt(lenSq);
+                  const score = 5.35 - err / Math.max(1, tanRadius) * 1.8;
+                  if (score > bestScore) {
+                    bestScore = score;
+                    bestResult = {
+                      dx: newCx - singleMs.cx,
+                      dy: newCy - singleMs.cy,
+                      snapped: true,
+                      snapPoint: { x: px, y: py },
+                      label: "Ti\u1EBFp x\xFAc c\u1EA1nh",
+                      guideLine: { x1: newCx, y1: newCy, x2: px, y2: py },
+                      rightAngleMark: { x: px, y: py, ux: nx, uy: ny, vx: vx / segLen, vy: vy / segLen },
+                      spacingGuide: null
+                    };
+                  }
+                }
+              }
+              for (const c of targets.circles) {
+                const dxC = curCx - c.cx;
+                const dyC = curCy - c.cy;
+                const d = Math.hypot(dxC, dyC);
+                if (d < 1e-3) continue;
+                const ux = dxC / d;
+                const uy = dyC / d;
+                const extTarget = r + c.r;
+                const extErr = Math.abs(d - extTarget);
+                if (extErr <= tanRadius) {
+                  const score = 5.45 - extErr / Math.max(1, tanRadius) * 1.8;
+                  if (score > bestScore) {
+                    bestScore = score;
+                    const contact = { x: c.cx + ux * c.r, y: c.cy + uy * c.r };
+                    bestResult = {
+                      dx: c.cx + ux * extTarget - singleMs.cx,
+                      dy: c.cy + uy * extTarget - singleMs.cy,
+                      snapped: true,
+                      snapPoint: contact,
+                      label: "Ti\u1EBFp x\xFAc ngo\xE0i",
+                      guideLine: { x1: c.cx, y1: c.cy, x2: c.cx + ux * extTarget, y2: c.cy + uy * extTarget },
+                      rightAngleMark: null,
+                      spacingGuide: null
+                    };
+                  }
+                }
+                const intTarget = Math.abs(r - c.r);
+                if (intTarget >= 4) {
+                  const intErr = Math.abs(d - intTarget);
+                  if (intErr <= tanRadius) {
+                    const score = 5.4 - intErr / Math.max(1, tanRadius) * 1.8;
+                    if (score > bestScore) {
+                      bestScore = score;
+                      const contactSign = r > c.r ? -1 : 1;
+                      const contact = { x: c.cx + ux * contactSign * c.r, y: c.cy + uy * contactSign * c.r };
+                      bestResult = {
+                        dx: c.cx + ux * intTarget - singleMs.cx,
+                        dy: c.cy + uy * intTarget - singleMs.cy,
+                        snapped: true,
+                        snapPoint: contact,
+                        label: "Ti\u1EBFp x\xFAc trong",
+                        guideLine: { x1: c.cx, y1: c.cy, x2: contact.x, y2: contact.y },
+                        rightAngleMark: null,
+                        spacingGuide: null
+                      };
+                    }
+                  }
+                }
+              }
+            }
+            if (singleMs.kind === "line" && movingLineDir && Array.isArray(singleMs.vertices) && singleMs.vertices.length === 2) {
+              const v0 = singleMs.vertices[0];
+              const v1 = singleMs.vertices[1];
+              const mv0x = v0.x + rawDx, mv0y = v0.y + rawDy;
+              const mv1x = v1.x + rawDx, mv1y = v1.y + rawDy;
+              const ldx = mv1x - mv0x, ldy = mv1y - mv0y;
+              const lLenSq = ldx * ldx + ldy * ldy;
+              if (lLenSq > 64) {
+                for (const c of targets.circles) {
+                  const t = ((c.cx - mv0x) * ldx + (c.cy - mv0y) * ldy) / lLenSq;
+                  if (t < -0.05 || t > 1.05) continue;
+                  const projX = mv0x + ldx * t;
+                  const projY = mv0y + ldy * t;
+                  const dist = Math.hypot(projX - c.cx, projY - c.cy);
+                  const err = Math.abs(dist - c.r);
+                  if (dist > 1e-3 && err <= tanRadius) {
+                    const nx = (projX - c.cx) / dist;
+                    const ny = (projY - c.cy) / dist;
+                    const shiftX = c.cx + nx * c.r - projX;
+                    const shiftY = c.cy + ny * c.r - projY;
+                    const contact = { x: c.cx + nx * c.r, y: c.cy + ny * c.r };
+                    const score = 5.45 - err / Math.max(1, tanRadius) * 1.8;
+                    if (score > bestScore) {
+                      bestScore = score;
+                      bestResult = {
+                        dx: rawDx + shiftX,
+                        dy: rawDy + shiftY,
+                        snapped: true,
+                        snapPoint: contact,
+                        label: "Ti\u1EBFp x\xFAc \u0111\u01B0\u1EDDng tr\xF2n",
+                        guideLine: { x1: c.cx, y1: c.cy, x2: contact.x, y2: contact.y },
+                        rightAngleMark: {
+                          x: contact.x,
+                          y: contact.y,
+                          ux: -nx,
+                          uy: -ny,
+                          vx: movingLineDir.ux,
+                          vy: movingLineDir.uy
+                        },
+                        spacingGuide: null
+                      };
+                    }
+                  }
+                }
+              }
+            }
+          }
+          if (bestResult) return bestResult;
+          const primaryRef = anchors.find((a) => a.kind === "center") || anchors.find((a) => a.kind === "extremum") || anchors.find((a) => a.kind === "midpoint") || anchors[0];
+          const refX = primaryRef.x + rawDx;
+          const refY = primaryRef.y + rawDy;
+          const alignRadius = snapRadius * 0.68;
+          if (targets.objectCenters.length >= 2) {
+            let bestEqDist = snapRadius * 0.92;
+            let bestEq = null;
+            const cs = targets.objectCenters;
+            const maxC = Math.min(cs.length, 24);
+            for (let i = 0; i < maxC; i++) {
+              for (let j = i + 1; j < maxC; j++) {
+                const a = cs[i];
+                const b = cs[j];
+                if (Math.hypot(b.x - a.x, b.y - a.y) < 18) continue;
+                const cands = [
+                  { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5, p1: a, p2: { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5 }, p3: b },
+                  { x: 2 * b.x - a.x, y: 2 * b.y - a.y, p1: a, p2: b, p3: { x: 2 * b.x - a.x, y: 2 * b.y - a.y } },
+                  { x: 2 * a.x - b.x, y: 2 * a.y - b.y, p1: { x: 2 * a.x - b.x, y: 2 * a.y - b.y }, p2: a, p3: b }
+                ];
+                for (const c of cands) {
+                  const d = Math.hypot(refX - c.x, refY - c.y);
+                  if (d < bestEqDist) {
+                    bestEqDist = d;
+                    bestEq = { x: c.x, y: c.y, guide: { p1: c.p1, p2: c.p2, p3: c.p3 } };
+                  }
+                }
+              }
+            }
+            if (bestEq) {
+              return {
+                dx: bestEq.x - primaryRef.x,
+                dy: bestEq.y - primaryRef.y,
+                snapped: true,
+                snapPoint: { x: bestEq.x, y: bestEq.y },
+                label: "C\xE1ch \u0111\u1EC1u",
+                guideLine: null,
+                rightAngleMark: null,
+                spacingGuide: bestEq.guide
+              };
+            }
+          }
+          let bestHoriz = null;
+          let bestVert = null;
+          for (const pt of targets.points) {
+            if (pt.kind !== "center" && pt.kind !== "vertex" && pt.kind !== "intersection" && pt.kind !== "extremum") continue;
+            const errY = Math.abs(refY - pt.y);
+            if (errY <= alignRadius && (!bestHoriz || errY < bestHoriz.err)) {
+              bestHoriz = { pt, err: errY };
+            }
+            const errX = Math.abs(refX - pt.x);
+            if (errX <= alignRadius && (!bestVert || errX < bestVert.err)) {
+              bestVert = { pt, err: errX };
+            }
+          }
+          if (bestHoriz && bestVert) {
+            const snappedX = bestVert.pt.x;
+            const snappedY = bestHoriz.pt.y;
+            return {
+              dx: snappedX - primaryRef.x,
+              dy: snappedY - primaryRef.y,
+              snapped: true,
+              snapPoint: { x: snappedX, y: snappedY },
+              label: "C\u0103n th\u1EB3ng h\xE0ng",
+              guideLine: { x1: bestHoriz.pt.x, y1: bestHoriz.pt.y, x2: snappedX, y2: snappedY },
+              rightAngleMark: null,
+              spacingGuide: null
+            };
+          }
+          if (bestHoriz) {
+            const snappedY = bestHoriz.pt.y;
+            return {
+              dx: rawDx,
+              dy: snappedY - primaryRef.y,
+              snapped: true,
+              snapPoint: { x: refX, y: snappedY },
+              label: "Th\u1EB3ng h\xE0ng ngang",
+              guideLine: { x1: bestHoriz.pt.x, y1: bestHoriz.pt.y, x2: refX, y2: snappedY },
+              rightAngleMark: null,
+              spacingGuide: null
+            };
+          }
+          if (bestVert) {
+            const snappedX = bestVert.pt.x;
+            return {
+              dx: snappedX - primaryRef.x,
+              dy: rawDy,
+              snapped: true,
+              snapPoint: { x: snappedX, y: refY },
+              label: "Th\u1EB3ng h\xE0ng d\u1ECDc",
+              guideLine: { x1: bestVert.pt.x, y1: bestVert.pt.y, x2: snappedX, y2: refY },
+              rightAngleMark: null,
+              spacingGuide: null
+            };
+          }
+          return noSnap;
+        }
+        function getCursorForAngleRad(rad) {
+          let deg = rad * 180 / Math.PI % 180;
+          if (deg < 0) deg += 180;
+          if (deg < 22.5 || deg >= 157.5) return "ew-resize";
+          if (deg < 67.5) return "nwse-resize";
+          if (deg < 112.5) return "ns-resize";
+          return "nesw-resize";
+        }
+        function normalizeAngleDiff(rad) {
+          let a = rad;
+          while (a > Math.PI) a -= Math.PI * 2;
+          while (a <= -Math.PI) a += Math.PI * 2;
+          return a;
+        }
+        function rotatePointAround(p, cx, cy, rad) {
+          const c = Math.cos(rad);
+          const s = Math.sin(rad);
+          const dx = p.x - cx;
+          const dy = p.y - cy;
+          return { x: cx + dx * c - dy * s, y: cy + dx * s + dy * c };
+        }
+        function rebuildMathDrawingFromShape(baseDrawing, nextShape, overridePoints) {
+          const strokeWidth = baseDrawing.points && baseDrawing.points.length > 0 && baseDrawing.points[0].width || hwClamp((baseDrawing.baseWidth || 4.2) * 0.72, 1.8, 5.4);
+          let points = overridePoints || baseDrawing.points;
+          const shapeOut = { ...nextShape };
+          if (shapeOut.kind === "circle" && typeof shapeOut.cx === "number" && typeof shapeOut.cy === "number" && typeof shapeOut.r === "number") {
+            const r = Math.max(8, shapeOut.r);
+            shapeOut.r = r;
+            const steps = Math.max(40, Math.min(96, Math.round(2 * Math.PI * r / 5)));
+            const pts = [];
+            for (let i = 0; i <= steps; i++) {
+              const a = i / steps * Math.PI * 2;
+              pts.push({ x: shapeOut.cx + Math.cos(a) * r, y: shapeOut.cy + Math.sin(a) * r });
+            }
+            points = buildUniformStrokePoints(pts, strokeWidth);
+          } else if (shapeOut.kind === "ellipse" && typeof shapeOut.cx === "number" && typeof shapeOut.cy === "number" && typeof shapeOut.rx === "number" && typeof shapeOut.ry === "number") {
+            const rx = Math.max(8, shapeOut.rx);
+            const ry = Math.max(8, shapeOut.ry);
+            const ang = shapeOut.angle || 0;
+            shapeOut.rx = rx;
+            shapeOut.ry = ry;
+            shapeOut.angle = ang;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const steps = Math.max(44, Math.min(96, Math.round(Math.PI * (rx + ry) / 4)));
+            const pts = [];
+            for (let i = 0; i <= steps; i++) {
+              const t = i / steps * Math.PI * 2;
+              const lx = Math.cos(t) * rx, ly = Math.sin(t) * ry;
+              pts.push({ x: shapeOut.cx + lx * ca - ly * sa, y: shapeOut.cy + lx * sa + ly * ca });
+            }
+            points = buildUniformStrokePoints(pts, strokeWidth);
+          } else if (shapeOut.kind === "arc" && typeof shapeOut.cx === "number" && typeof shapeOut.cy === "number" && typeof shapeOut.r === "number" && typeof shapeOut.startAngle === "number" && typeof shapeOut.endAngle === "number") {
+            const r = Math.max(10, shapeOut.r);
+            shapeOut.r = r;
+            const a0 = shapeOut.startAngle;
+            let delta = shapeOut.endAngle - a0;
+            if (shapeOut.ccw) {
+              while (delta > 0) delta -= Math.PI * 2;
+              if (delta > -0.1) delta = -0.1;
+            } else {
+              while (delta < 0) delta += Math.PI * 2;
+              if (delta < 0.1) delta = 0.1;
+            }
+            const steps = Math.max(18, Math.min(96, Math.ceil(Math.abs(delta) * r / 5)));
+            const pts = [];
+            for (let i = 0; i <= steps; i++) {
+              const a = a0 + delta * i / steps;
+              pts.push({ x: shapeOut.cx + Math.cos(a) * r, y: shapeOut.cy + Math.sin(a) * r });
+            }
+            shapeOut.vertices = [{ x: pts[0].x, y: pts[0].y }, { x: pts[pts.length - 1].x, y: pts[pts.length - 1].y }];
+            points = buildUniformStrokePoints(pts, strokeWidth);
+          } else if (shapeOut.kind === "polynomial" && Array.isArray(shapeOut.coeffs) && typeof shapeOut.originX === "number" && typeof shapeOut.originY === "number" && typeof shapeOut.halfSpan === "number") {
+            const sampledData = samplePolynomialGraph(
+              shapeOut.coeffs,
+              shapeOut.originX,
+              shapeOut.originY,
+              Math.max(14, shapeOut.halfSpan),
+              shapeOut.angle || 0,
+              56
+            );
+            shapeOut.vertices = [
+              sampledData.points[0],
+              sampledData.points[sampledData.points.length - 1]
+            ];
+            shapeOut.extrema = sampledData.extrema;
+            points = buildUniformStrokePoints(sampledData.points, strokeWidth);
+          } else if (shapeOut.kind === "curve" && shapeOut.control && Array.isArray(shapeOut.vertices) && shapeOut.vertices.length >= 2) {
+            const p0 = shapeOut.vertices[0];
+            const p2 = shapeOut.vertices[shapeOut.vertices.length - 1];
+            const pc = shapeOut.control;
+            const estLen = Math.hypot(pc.x - p0.x, pc.y - p0.y) + Math.hypot(p2.x - pc.x, p2.y - pc.y);
+            const steps = Math.max(24, Math.min(96, Math.ceil(estLen / 5)));
+            const pts = [];
+            for (let i = 0; i <= steps; i++) {
+              const t = i / steps;
+              const omt = 1 - t;
+              pts.push({
+                x: omt * omt * p0.x + 2 * omt * t * pc.x + t * t * p2.x,
+                y: omt * omt * p0.y + 2 * omt * t * pc.y + t * t * p2.y
+              });
+            }
+            points = buildUniformStrokePoints(pts, strokeWidth);
+          } else if ((shapeOut.kind === "line" || shapeOut.kind === "triangle" || shapeOut.kind === "rect" || shapeOut.kind === "polygon" || shapeOut.kind === "polyline") && Array.isArray(shapeOut.vertices) && shapeOut.vertices.length >= 2) {
+            const sampled = samplePolygonEdges(shapeOut.vertices, Boolean(shapeOut.closed), 6);
+            points = buildUniformStrokePoints(sampled, strokeWidth);
+          } else if (overridePoints && overridePoints.length >= 2 && shapeOut.kind === "curve") {
+            shapeOut.vertices = [
+              { x: overridePoints[0].x, y: overridePoints[0].y },
+              { x: overridePoints[overridePoints.length - 1].x, y: overridePoints[overridePoints.length - 1].y }
+            ];
+          }
+          const bounds = computeDrawingBounds(points, baseDrawing.baseWidth) || baseDrawing.bounds;
+          return { ...baseDrawing, points, bounds, mathShape: shapeOut };
+        }
+        function getMathTransformHandles(drawing, zoom = 1) {
+          if (!drawing || !drawing.mathShape) {
+            return { handles: [], rotateStem: null, boxBounds: null };
+          }
+          const ms = drawing.mathShape;
+          const boxBounds = drawing.bounds || computeDrawingBounds(drawing.points, drawing.baseWidth);
+          const safeZoom = Math.max(0.35, zoom || 1);
+          const pad = 7;
+          const stemLen = 26 / safeZoom;
+          const handles = [];
+          let rotateStem = null;
+          if (ms.kind === "line" && Array.isArray(ms.vertices) && ms.vertices.length >= 2) {
+            handles.push(
+              { id: "v0", kind: "vertex", index: 0, x: ms.vertices[0].x, y: ms.vertices[0].y, cursor: "crosshair" },
+              { id: "v1", kind: "vertex", index: 1, x: ms.vertices[1].x, y: ms.vertices[1].y, cursor: "crosshair" }
+            );
+            return { handles, rotateStem: null, boxBounds };
+          }
+          if (ms.kind === "circle" && typeof ms.cx === "number" && typeof ms.cy === "number" && typeof ms.r === "number") {
+            handles.push(
+              { id: "r-e", kind: "radius", x: ms.cx + ms.r, y: ms.cy, cursor: "ew-resize" },
+              { id: "r-w", kind: "radius", x: ms.cx - ms.r, y: ms.cy, cursor: "ew-resize" },
+              { id: "r-s", kind: "radius", x: ms.cx, y: ms.cy + ms.r, cursor: "ns-resize" },
+              { id: "r-n", kind: "radius", x: ms.cx, y: ms.cy - ms.r, cursor: "ns-resize" }
+            );
+            return { handles, rotateStem: null, boxBounds };
+          }
+          if (ms.kind === "ellipse" && typeof ms.cx === "number" && typeof ms.cy === "number" && typeof ms.rx === "number" && typeof ms.ry === "number") {
+            const ang = ms.angle || 0;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const rxCur = getCursorForAngleRad(ang);
+            const ryCur = getCursorForAngleRad(ang + Math.PI / 2);
+            handles.push(
+              { id: "rx+", kind: "ellipse-rx", sign: 1, x: ms.cx + ms.rx * ca, y: ms.cy + ms.rx * sa, cursor: rxCur },
+              { id: "rx-", kind: "ellipse-rx", sign: -1, x: ms.cx - ms.rx * ca, y: ms.cy - ms.rx * sa, cursor: rxCur },
+              { id: "ry+", kind: "ellipse-ry", sign: 1, x: ms.cx - ms.ry * sa, y: ms.cy + ms.ry * ca, cursor: ryCur },
+              { id: "ry-", kind: "ellipse-ry", sign: -1, x: ms.cx + ms.ry * sa, y: ms.cy - ms.ry * ca, cursor: ryCur }
+            );
+            const stemBaseX = ms.cx + ms.ry * sa;
+            const stemBaseY = ms.cy - ms.ry * ca;
+            const rotX = ms.cx + (ms.ry + stemLen) * sa;
+            const rotY = ms.cy - (ms.ry + stemLen) * ca;
+            rotateStem = { x1: stemBaseX, y1: stemBaseY, x2: rotX, y2: rotY };
+            handles.push({ id: "rot", kind: "rotate", x: rotX, y: rotY, cursor: "grab" });
+            return { handles, rotateStem, boxBounds };
+          }
+          if (ms.kind === "arc" && Array.isArray(ms.vertices) && ms.vertices.length >= 2) {
+            handles.push(
+              { id: "arc-start", kind: "arc-start", x: ms.vertices[0].x, y: ms.vertices[0].y, cursor: "crosshair" },
+              { id: "arc-end", kind: "arc-end", x: ms.vertices[1].x, y: ms.vertices[1].y, cursor: "crosshair" }
+            );
+            if (boxBounds) {
+              const mx = (boxBounds.minX + boxBounds.maxX) * 0.5;
+              const topY = boxBounds.minY - pad;
+              rotateStem = { x1: mx, y1: topY, x2: mx, y2: topY - stemLen };
+              handles.push({ id: "rot", kind: "rotate", x: mx, y: topY - stemLen, cursor: "grab" });
+            }
+            return { handles, rotateStem, boxBounds };
+          }
+          if (ms.kind === "rect" && Array.isArray(ms.vertices) && ms.vertices.length === 4) {
+            const verts = ms.vertices;
+            const center = getMathShapeCenter(drawing);
+            for (let i = 0; i < 4; i++) {
+              const dir = Math.atan2(verts[i].y - center.y, verts[i].x - center.x);
+              handles.push({
+                id: `rc-${i}`,
+                kind: "rect-corner",
+                index: i,
+                x: verts[i].x,
+                y: verts[i].y,
+                cursor: getCursorForAngleRad(dir)
+              });
+            }
+            let topEdgeIdx = 0;
+            let minMidY = Infinity;
+            for (let i = 0; i < 4; i++) {
+              const my = (verts[i].y + verts[(i + 1) % 4].y) * 0.5;
+              if (my < minMidY) {
+                minMidY = my;
+                topEdgeIdx = i;
+              }
+            }
+            const ea = verts[topEdgeIdx], eb = verts[(topEdgeIdx + 1) % 4];
+            const emx = (ea.x + eb.x) * 0.5, emy = (ea.y + eb.y) * 0.5;
+            const ndx = emx - center.x, ndy = emy - center.y;
+            const nLen = Math.hypot(ndx, ndy) || 1;
+            const rotX = emx + ndx / nLen * stemLen;
+            const rotY = emy + ndy / nLen * stemLen;
+            rotateStem = { x1: emx, y1: emy, x2: rotX, y2: rotY };
+            handles.push({ id: "rot", kind: "rotate", x: rotX, y: rotY, cursor: "grab" });
+            return { handles, rotateStem, boxBounds };
+          }
+          if (ms.kind === "curve" && ms.control && Array.isArray(ms.vertices) && ms.vertices.length >= 2) {
+            const p0 = ms.vertices[0], p2 = ms.vertices[ms.vertices.length - 1], pc = ms.control;
+            const midX = 0.25 * p0.x + 0.5 * pc.x + 0.25 * p2.x;
+            const midY = 0.25 * p0.y + 0.5 * pc.y + 0.25 * p2.y;
+            handles.push(
+              { id: "v0", kind: "vertex", index: 0, x: p0.x, y: p0.y, cursor: "crosshair" },
+              { id: "v1", kind: "vertex", index: 1, x: p2.x, y: p2.y, cursor: "crosshair" },
+              { id: "ctrl", kind: "control", x: midX, y: midY, cursor: "move" }
+            );
+            if (boxBounds) {
+              const mx = (boxBounds.minX + boxBounds.maxX) * 0.5;
+              const topY = boxBounds.minY - pad;
+              rotateStem = { x1: mx, y1: topY, x2: mx, y2: topY - stemLen };
+              handles.push({ id: "rot", kind: "rotate", x: mx, y: topY - stemLen, cursor: "grab" });
+            }
+            return { handles, rotateStem, boxBounds };
+          }
+          if ((ms.kind === "triangle" || ms.kind === "polygon" || ms.kind === "polyline") && Array.isArray(ms.vertices) && ms.vertices.length >= 2) {
+            for (let i = 0; i < ms.vertices.length; i++) {
+              handles.push({
+                id: `v-${i}`,
+                kind: "vertex",
+                index: i,
+                x: ms.vertices[i].x,
+                y: ms.vertices[i].y,
+                cursor: "crosshair"
+              });
+            }
+          }
+          if (boxBounds) {
+            const x0 = boxBounds.minX - pad;
+            const y0 = boxBounds.minY - pad;
+            const x1 = boxBounds.maxX + pad;
+            const y1 = boxBounds.maxY + pad;
+            handles.push(
+              { id: "sc-nw", kind: "scale", corner: "nw", x: x0, y: y0, anchorX: boxBounds.maxX, anchorY: boxBounds.maxY, cursor: "nwse-resize" },
+              { id: "sc-ne", kind: "scale", corner: "ne", x: x1, y: y0, anchorX: boxBounds.minX, anchorY: boxBounds.maxY, cursor: "nesw-resize" },
+              { id: "sc-sw", kind: "scale", corner: "sw", x: x0, y: y1, anchorX: boxBounds.maxX, anchorY: boxBounds.minY, cursor: "nesw-resize" },
+              { id: "sc-se", kind: "scale", corner: "se", x: x1, y: y1, anchorX: boxBounds.minX, anchorY: boxBounds.minY, cursor: "nwse-resize" }
+            );
+            const mx = (boxBounds.minX + boxBounds.maxX) * 0.5;
+            rotateStem = { x1: mx, y1: y0, x2: mx, y2: y0 - stemLen };
+            handles.push({ id: "rot", kind: "rotate", x: mx, y: y0 - stemLen, cursor: "grab" });
+          }
+          return { handles, rotateStem, boxBounds };
+        }
+        function hitTestMathTransformHandle(drawing, px, py, hitRadius = 11, zoom = 1) {
+          const { handles } = getMathTransformHandles(drawing, zoom);
+          if (handles.length === 0) return null;
+          const priorityOf = (kind) => {
+            if (kind === "rotate") return 3;
+            if (kind === "scale") return 1;
+            return 2;
+          };
+          let best = null;
+          let bestPri = -1;
+          let bestDist = Infinity;
+          for (const h of handles) {
+            const r = h.kind === "rotate" ? hitRadius * 1.18 : hitRadius;
+            const d = Math.hypot(px - h.x, py - h.y);
+            if (d <= r) {
+              const pri = priorityOf(h.kind);
+              if (pri > bestPri || pri === bestPri && d < bestDist) {
+                best = h;
+                bestPri = pri;
+                bestDist = d;
+              }
+            }
+          }
+          return best;
+        }
+        function applyMathHandleDrag(initialDrawings, drawingIndex, handle, pointerX, pointerY, options = {}) {
+          const empty = {
+            drawings: initialDrawings,
+            snapPoint: null,
+            label: null,
+            guideLine: null,
+            rightAngleMark: null,
+            angleDeg: null
+          };
+          if (!initialDrawings || drawingIndex < 0 || drawingIndex >= initialDrawings.length) return empty;
+          const base = initialDrawings[drawingIndex];
+          const ms = base && base.mathShape;
+          if (!ms) return empty;
+          const smartSnap = options.smartSnap !== false;
+          const snapRadius = options.snapRadius ?? 14;
+          const stationary = initialDrawings.filter((_, idx) => idx !== drawingIndex);
+          const targets = smartSnap && stationary.length > 0 ? collectMathSnapTargets(stationary) : null;
+          const px = Math.max(4, pointerX);
+          const py = Math.max(4, pointerY);
+          const replaceAt = (updatedDrawing, snapPoint, label, guideLine = null, angleDeg = null, rightAngleMark = null) => {
+            const nextList = initialDrawings.slice();
+            nextList[drawingIndex] = updatedDrawing;
+            return { drawings: nextList, snapPoint, label, guideLine, rightAngleMark, angleDeg };
+          };
+          if (handle.kind === "vertex" && typeof handle.index === "number" && Array.isArray(ms.vertices)) {
+            const idx = handle.index;
+            const verts = ms.vertices.map((v) => ({ x: v.x, y: v.y }));
+            if (idx < 0 || idx >= verts.length) return empty;
+            const hit = targets ? findNearestMathSnap(px, py, targets, snapRadius) : null;
+            let nx = hit && hit.snapped ? hit.x : px;
+            let ny = hit && hit.snapped ? hit.y : py;
+            let label = hit && hit.snapped ? hit.label || "\u0110i\u1EC3m \u0111\u1EB7c bi\u1EC7t" : null;
+            let snapPoint = hit && hit.snapped ? { x: nx, y: ny } : null;
+            let rightAngleMark = null;
+            if (ms.kind === "line" && verts.length === 2) {
+              const fixed = verts[1 - idx];
+              const startSnap = targets ? findNearestMathSnap(fixed.x, fixed.y, targets, 4) : null;
+              const angSnap = snapStraightSegmentAngle(fixed, { x: nx, y: ny }, startSnap, hit, smartSnap, targets, snapRadius);
+              nx = angSnap.p1.x;
+              ny = angSnap.p1.y;
+              rightAngleMark = angSnap.rightAngleMark;
+              if (angSnap.angleGuide) {
+                label = angSnap.angleGuide.label;
+                snapPoint = angSnap.rightAngleMark ? { x: angSnap.rightAngleMark.x, y: angSnap.rightAngleMark.y } : { x: (fixed.x + nx) * 0.5, y: (fixed.y + ny) * 0.5 };
+              }
+              if (Math.hypot(nx - fixed.x, ny - fixed.y) < 10) return empty;
+              verts[idx] = { x: nx, y: ny };
+              const rebuilt2 = rebuildMathDrawingFromShape(base, { ...ms, vertices: verts });
+              const deg = Math.round(Math.atan2(verts[1].y - verts[0].y, verts[1].x - verts[0].x) * 180 / Math.PI);
+              return replaceAt(
+                rebuilt2,
+                snapPoint || { x: nx, y: ny },
+                label || `${Math.round(Math.hypot(verts[1].x - verts[0].x, verts[1].y - verts[0].y))} px`,
+                null,
+                deg,
+                rightAngleMark
+              );
+            }
+            if (ms.kind === "triangle" && verts.length === 3 && smartSnap && !(hit && hit.snapped && hit.kind !== "on-edge")) {
+              const a = verts[(idx + 1) % 3];
+              const b = verts[(idx + 2) % 3];
+              const abx = b.x - a.x, aby = b.y - a.y;
+              const baseLen = Math.hypot(abx, aby);
+              if (baseLen > 14) {
+                const bx = abx / baseLen, by = aby / baseLen;
+                const perpX = -by, perpY = bx;
+                const midX = (a.x + b.x) * 0.5, midY = (a.y + b.y) * 0.5;
+                const sideSign = (nx - a.x) * perpX + (ny - a.y) * perpY >= 0 ? 1 : -1;
+                const eqH = baseLen * Math.sqrt(3) * 0.5;
+                const eqX = midX + perpX * sideSign * eqH;
+                const eqY = midY + perpY * sideSign * eqH;
+                if (Math.hypot(nx - eqX, ny - eqY) <= snapRadius * 0.95) {
+                  nx = eqX;
+                  ny = eqY;
+                  label = "Tam gi\xE1c \u0111\u1EC1u";
+                  snapPoint = { x: nx, y: ny };
+                } else {
+                  const projA = (nx - a.x) * bx + (ny - a.y) * by;
+                  const projB = (nx - b.x) * bx + (ny - b.y) * by;
+                  const hDist = Math.abs((nx - a.x) * perpX + (ny - a.y) * perpY);
+                  if (hDist > 14 && Math.abs(projA) <= snapRadius * 0.72) {
+                    nx = a.x + perpX * sideSign * hDist;
+                    ny = a.y + perpY * sideSign * hDist;
+                    label = "Vu\xF4ng g\xF3c 90\xB0";
+                    snapPoint = { x: a.x, y: a.y };
+                    rightAngleMark = { x: a.x, y: a.y, ux: bx, uy: by, vx: perpX * sideSign, vy: perpY * sideSign };
+                  } else if (hDist > 14 && Math.abs(projB) <= snapRadius * 0.72) {
+                    nx = b.x + perpX * sideSign * hDist;
+                    ny = b.y + perpY * sideSign * hDist;
+                    label = "Vu\xF4ng g\xF3c 90\xB0";
+                    snapPoint = { x: b.x, y: b.y };
+                    rightAngleMark = { x: b.x, y: b.y, ux: -bx, uy: -by, vx: perpX * sideSign, vy: perpY * sideSign };
+                  } else {
+                    const dMid = Math.hypot(nx - midX, ny - midY);
+                    const thalesR = baseLen * 0.5;
+                    if (dMid > 8 && Math.abs(dMid - thalesR) <= snapRadius * 0.55) {
+                      nx = midX + (nx - midX) / dMid * thalesR;
+                      ny = midY + (ny - midY) / dMid * thalesR;
+                      const lA = Math.hypot(a.x - nx, a.y - ny) || 1;
+                      const lB = Math.hypot(b.x - nx, b.y - ny) || 1;
+                      label = "Vu\xF4ng g\xF3c 90\xB0";
+                      snapPoint = { x: nx, y: ny };
+                      rightAngleMark = {
+                        x: nx,
+                        y: ny,
+                        ux: (a.x - nx) / lA,
+                        uy: (a.y - ny) / lA,
+                        vx: (b.x - nx) / lB,
+                        vy: (b.y - ny) / lB
+                      };
+                    } else {
+                      const distFromBisector = Math.abs((nx - midX) * bx + (ny - midY) * by);
+                      if (hDist > 14 && distFromBisector <= snapRadius * 0.5) {
+                        nx = midX + perpX * sideSign * hDist;
+                        ny = midY + perpY * sideSign * hDist;
+                        label = "Tam gi\xE1c c\xE2n";
+                        snapPoint = { x: nx, y: ny };
+                      }
+                    }
+                  }
+                }
+              }
+              verts[idx] = { x: nx, y: ny };
+              const rebuilt2 = rebuildMathDrawingFromShape(base, {
+                ...ms,
+                label: label === "Tam gi\xE1c \u0111\u1EC1u" ? "Tam gi\xE1c \u0111\u1EC1u" : label === "Vu\xF4ng g\xF3c 90\xB0" ? "Tam gi\xE1c vu\xF4ng" : "Tam gi\xE1c",
+                vertices: verts
+              });
+              return replaceAt(rebuilt2, snapPoint, label, null, null, rightAngleMark);
+            }
+            if (ms.kind === "curve" && ms.control && verts.length === 2) {
+              const fixed = verts[1 - idx];
+              const oldMoved = verts[idx];
+              const oldLen = Math.hypot(oldMoved.x - fixed.x, oldMoved.y - fixed.y);
+              const newLen = Math.hypot(nx - fixed.x, ny - fixed.y);
+              if (newLen < 12) return empty;
+              let nextCtrl = { x: ms.control.x, y: ms.control.y };
+              if (oldLen > 4) {
+                const scale = newLen / oldLen;
+                const rot = Math.atan2(ny - fixed.y, nx - fixed.x) - Math.atan2(oldMoved.y - fixed.y, oldMoved.x - fixed.x);
+                const relX = (ms.control.x - fixed.x) * scale, relY = (ms.control.y - fixed.y) * scale;
+                const cr = Math.cos(rot), sr = Math.sin(rot);
+                nextCtrl = { x: fixed.x + relX * cr - relY * sr, y: fixed.y + relX * sr + relY * cr };
+              }
+              verts[idx] = { x: nx, y: ny };
+              const rebuilt2 = rebuildMathDrawingFromShape(base, { ...ms, vertices: verts, control: nextCtrl });
+              return replaceAt(rebuilt2, snapPoint, label);
+            }
+            if (smartSnap && !(hit && hit.snapped && hit.kind !== "on-edge") && verts.length >= 3) {
+              const prevIdx = idx > 0 ? idx - 1 : ms.closed ? verts.length - 1 : -1;
+              if (prevIdx >= 0) {
+                const anchor = verts[prevIdx];
+                const prevPrevIdx = prevIdx > 0 ? prevIdx - 1 : ms.closed ? verts.length - 1 : -1;
+                if (prevPrevIdx >= 0 && prevPrevIdx !== idx) {
+                  const pp = verts[prevPrevIdx];
+                  const adx = anchor.x - pp.x, ady = anchor.y - pp.y;
+                  const alen = Math.hypot(adx, ady);
+                  if (alen > 10) {
+                    const pSnap = { x: anchor.x, y: anchor.y, snapped: true, segmentDir: { dx: adx / alen, dy: ady / alen } };
+                    const res = snapStraightSegmentAngle(anchor, { x: nx, y: ny }, pSnap, null, true, null, snapRadius);
+                    if (res.rightAngleMark) {
+                      nx = res.p1.x;
+                      ny = res.p1.y;
+                      label = "Vu\xF4ng g\xF3c 90\xB0";
+                      snapPoint = { x: anchor.x, y: anchor.y };
+                      rightAngleMark = res.rightAngleMark;
+                    }
+                  }
+                }
+              }
+            }
+            verts[idx] = { x: nx, y: ny };
+            const rebuilt = rebuildMathDrawingFromShape(base, { ...ms, vertices: verts });
+            return replaceAt(rebuilt, snapPoint, label, null, null, rightAngleMark);
+          }
+          if (handle.kind === "control" && ms.kind === "curve" && Array.isArray(ms.vertices) && ms.vertices.length >= 2) {
+            const p0 = ms.vertices[0], p2 = ms.vertices[ms.vertices.length - 1];
+            const hit = targets ? findNearestMathSnap(px, py, targets, snapRadius) : null;
+            const mx = hit && hit.snapped ? hit.x : px;
+            const my = hit && hit.snapped ? hit.y : py;
+            const nextCtrl = { x: 2 * mx - 0.5 * (p0.x + p2.x), y: 2 * my - 0.5 * (p0.y + p2.y) };
+            const rebuilt = rebuildMathDrawingFromShape(base, { ...ms, control: nextCtrl });
+            return replaceAt(rebuilt, { x: mx, y: my }, hit && hit.snapped ? hit.label || "B\u1EAFt d\xEDnh" : "\u0110\u1ED9 cong");
+          }
+          if (handle.kind === "radius" && ms.kind === "circle" && typeof ms.cx === "number" && typeof ms.cy === "number") {
+            let newR = Math.max(10, Math.hypot(px - ms.cx, py - ms.cy));
+            let label = null;
+            let snapPoint = { x: px, y: py };
+            let rightAngleMark = null;
+            if (targets && targets.segments.length > 0) {
+              for (const seg of targets.segments) {
+                const vx = seg.x2 - seg.x1, vy = seg.y2 - seg.y1;
+                const lenSq = vx * vx + vy * vy;
+                if (lenSq < 16) continue;
+                const t = hwClamp(((ms.cx - seg.x1) * vx + (ms.cy - seg.y1) * vy) / lenSq, 0, 1);
+                const fx = seg.x1 + vx * t, fy = seg.y1 + vy * t;
+                const dist = Math.hypot(ms.cx - fx, ms.cy - fy);
+                if (dist >= 10 && Math.abs(newR - dist) <= snapRadius * 0.65) {
+                  newR = dist;
+                  label = "Ti\u1EBFp x\xFAc c\u1EA1nh";
+                  snapPoint = { x: fx, y: fy };
+                  const slen = Math.sqrt(lenSq);
+                  rightAngleMark = { x: fx, y: fy, ux: (ms.cx - fx) / dist, uy: (ms.cy - fy) / dist, vx: vx / slen, vy: vy / slen };
+                  break;
+                }
+              }
+            }
+            if (!label && targets && targets.circles.length > 0) {
+              for (const c of targets.circles) {
+                const dC = Math.hypot(ms.cx - c.cx, ms.cy - c.cy);
+                if (dC > c.r + 8 && Math.abs(newR - (dC - c.r)) <= snapRadius * 0.55) {
+                  newR = dC - c.r;
+                  label = "Ti\u1EBFp x\xFAc ngo\xE0i";
+                  snapPoint = { x: c.cx + (ms.cx - c.cx) / dC * c.r, y: c.cy + (ms.cy - c.cy) / dC * c.r };
+                  break;
+                }
+                if (Math.abs(newR - c.r) <= snapRadius * 0.55) {
+                  newR = c.r;
+                  label = "B\u1EB1ng b\xE1n k\xEDnh";
+                  const ang = Math.atan2(py - ms.cy, px - ms.cx);
+                  snapPoint = { x: ms.cx + Math.cos(ang) * newR, y: ms.cy + Math.sin(ang) * newR };
+                  break;
+                }
+              }
+            }
+            if (!label && targets) {
+              const hit = findNearestMathSnap(px, py, targets, snapRadius);
+              if (hit.snapped) {
+                newR = Math.max(10, Math.hypot(hit.x - ms.cx, hit.y - ms.cy));
+                label = hit.label || "B\u1EAFt d\xEDnh";
+                snapPoint = { x: hit.x, y: hit.y };
+              }
+            }
+            const rebuilt = rebuildMathDrawingFromShape(base, { ...ms, r: newR });
+            const guideLine = { x1: ms.cx, y1: ms.cy, x2: snapPoint.x, y2: snapPoint.y };
+            return replaceAt(rebuilt, snapPoint, label || `R = ${Math.round(newR)}`, guideLine, null, rightAngleMark);
+          }
+          if ((handle.kind === "ellipse-rx" || handle.kind === "ellipse-ry") && ms.kind === "ellipse" && typeof ms.cx === "number" && typeof ms.cy === "number" && typeof ms.rx === "number" && typeof ms.ry === "number") {
+            const ang = ms.angle || 0;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const dx = px - ms.cx, dy = py - ms.cy;
+            let nextRx = ms.rx, nextRy = ms.ry;
+            let label = null;
+            if (handle.kind === "ellipse-rx") {
+              nextRx = Math.max(10, Math.abs(dx * ca + dy * sa));
+              if (smartSnap && Math.abs(nextRx - nextRy) <= 5) {
+                nextRx = nextRy;
+                label = "\u0110\u01B0\u1EDDng tr\xF2n";
+              }
+            } else {
+              nextRy = Math.max(10, Math.abs(-dx * sa + dy * ca));
+              if (smartSnap && Math.abs(nextRy - nextRx) <= 5) {
+                nextRy = nextRx;
+                label = "\u0110\u01B0\u1EDDng tr\xF2n";
+              }
+            }
+            const rebuilt = rebuildMathDrawingFromShape(base, { ...ms, rx: nextRx, ry: nextRy });
+            return replaceAt(rebuilt, { x: px, y: py }, label || `${Math.round(nextRx)} \xD7 ${Math.round(nextRy)}`);
+          }
+          if ((handle.kind === "arc-start" || handle.kind === "arc-end") && ms.kind === "arc" && typeof ms.cx === "number" && typeof ms.cy === "number") {
+            const hit = targets ? findNearestMathSnap(px, py, targets, snapRadius) : null;
+            const tx = hit && hit.snapped ? hit.x : px;
+            const ty = hit && hit.snapped ? hit.y : py;
+            const newR = Math.max(12, Math.hypot(tx - ms.cx, ty - ms.cy));
+            let ang = Math.atan2(ty - ms.cy, tx - ms.cx);
+            let label = hit && hit.snapped ? hit.label || "B\u1EAFt d\xEDnh" : null;
+            if (!label && smartSnap) {
+              const deg = ang * 180 / Math.PI;
+              const snappedDeg = Math.round(deg / 15) * 15;
+              if (Math.abs(deg - snappedDeg) <= 4.5) {
+                ang = snappedDeg * Math.PI / 180;
+                label = `${snappedDeg}\xB0`;
+              }
+            }
+            const rebuilt = rebuildMathDrawingFromShape(base, {
+              ...ms,
+              r: newR,
+              startAngle: handle.kind === "arc-start" ? ang : ms.startAngle,
+              endAngle: handle.kind === "arc-end" ? ang : ms.endAngle
+            });
+            const endPt = { x: ms.cx + Math.cos(ang) * newR, y: ms.cy + Math.sin(ang) * newR };
+            return replaceAt(rebuilt, endPt, label || `R = ${Math.round(newR)}`, { x1: ms.cx, y1: ms.cy, x2: endPt.x, y2: endPt.y }, Math.round(ang * 180 / Math.PI));
+          }
+          if (handle.kind === "rect-corner" && ms.kind === "rect" && typeof handle.index === "number" && Array.isArray(ms.vertices) && ms.vertices.length === 4) {
+            const idx = handle.index;
+            const oppIdx = (idx + 2) % 4;
+            const adjAIdx = (idx + 1) % 4;
+            const adjBIdx = (idx + 3) % 4;
+            const opp = ms.vertices[oppIdx], adjA = ms.vertices[adjAIdx], adjB = ms.vertices[adjBIdx];
+            const lenA = Math.hypot(adjA.x - opp.x, adjA.y - opp.y) || 1;
+            const lenB = Math.hypot(adjB.x - opp.x, adjB.y - opp.y) || 1;
+            const uAx = (adjA.x - opp.x) / lenA, uAy = (adjA.y - opp.y) / lenA;
+            const uBx = (adjB.x - opp.x) / lenB, uBy = (adjB.y - opp.y) / lenB;
+            const hit = targets ? findNearestMathSnap(px, py, targets, snapRadius) : null;
+            const tx = hit && hit.snapped ? hit.x : px;
+            const ty = hit && hit.snapped ? hit.y : py;
+            let wA = Math.max(16, (tx - opp.x) * uAx + (ty - opp.y) * uAy);
+            let wB = Math.max(16, (tx - opp.x) * uBx + (ty - opp.y) * uBy);
+            let label = hit && hit.snapped ? hit.label || "B\u1EAFt d\xEDnh" : null;
+            if (!label && smartSnap && Math.abs(wA - wB) <= 6) {
+              const side = (wA + wB) * 0.5;
+              wA = side;
+              wB = side;
+              label = "H\xECnh vu\xF4ng";
+            }
+            const nextVerts = new Array(4);
+            nextVerts[oppIdx] = { x: opp.x, y: opp.y };
+            nextVerts[adjAIdx] = { x: opp.x + uAx * wA, y: opp.y + uAy * wA };
+            nextVerts[adjBIdx] = { x: opp.x + uBx * wB, y: opp.y + uBy * wB };
+            nextVerts[idx] = { x: opp.x + uAx * wA + uBx * wB, y: opp.y + uAy * wA + uBy * wB };
+            const isSquare = Math.abs(wA - wB) <= 2;
+            const rebuilt = rebuildMathDrawingFromShape(base, {
+              ...ms,
+              label: isSquare ? "H\xECnh vu\xF4ng" : "H\xECnh ch\u1EEF nh\u1EADt",
+              vertices: nextVerts
+            });
+            return replaceAt(rebuilt, nextVerts[idx], label || `${Math.round(wA)} \xD7 ${Math.round(wB)}`);
+          }
+          if (handle.kind === "scale" && typeof handle.anchorX === "number" && typeof handle.anchorY === "number") {
+            const b = base.bounds || computeDrawingBounds(base.points, base.baseWidth);
+            if (!b) return empty;
+            const ax = handle.anchorX, ay = handle.anchorY;
+            const origDx = handle.x - ax, origDy = handle.y - ay;
+            const curDx = px - ax, curDy = py - ay;
+            const bw = Math.max(12, b.maxX - b.minX);
+            const bh = Math.max(12, b.maxY - b.minY);
+            const minSx = 18 / bw, minSy = 18 / bh;
+            let sx = Math.abs(origDx) > 4 ? curDx / origDx : 1;
+            let sy = Math.abs(origDy) > 4 ? curDy / origDy : 1;
+            sx = hwClamp(sx, minSx, 8);
+            sy = hwClamp(sy, minSy, 8);
+            let label = null;
+            if (smartSnap && Math.abs(sx - sy) <= 0.065) {
+              const uniform = (sx + sy) * 0.5;
+              sx = uniform;
+              sy = uniform;
+              label = "Gi\u1EEF t\u1EC9 l\u1EC7";
+            }
+            const scalePt = (p) => ({
+              x: Math.max(4, ax + (p.x - ax) * sx),
+              y: Math.max(4, ay + (p.y - ay) * sy)
+            });
+            if (ms.kind === "polynomial" && Array.isArray(ms.coeffs) && typeof ms.originX === "number" && typeof ms.originY === "number" && typeof ms.halfSpan === "number") {
+              const ang = ms.angle || 0;
+              const newOrigin = scalePt({ x: ms.originX, y: ms.originY });
+              const ca = Math.cos(ang), sa = Math.sin(ang);
+              const localSx = Math.hypot(ca * sx, sa * sy);
+              const localSy = Math.hypot(-sa * sx, ca * sy);
+              const nextShape2 = {
+                ...ms,
+                originX: newOrigin.x,
+                originY: newOrigin.y,
+                halfSpan: Math.max(14, ms.halfSpan * localSx),
+                coeffs: ms.coeffs.map((c) => c * localSy)
+              };
+              const rebuilt2 = rebuildMathDrawingFromShape(base, nextShape2);
+              return replaceAt(rebuilt2, { x: px, y: py }, label || `${Math.round(sx * 100)}%`);
+            }
+            if (ms.kind === "curve" && !ms.control) {
+              const scaledPts = (base.points || []).map((pt) => {
+                const sp = scalePt(pt);
+                return { x: sp.x, y: sp.y, width: pt.width };
+              });
+              const rebuilt2 = rebuildMathDrawingFromShape(base, { ...ms }, scaledPts);
+              return replaceAt(rebuilt2, { x: px, y: py }, label || `${Math.round(sx * 100)}%`);
+            }
+            const nextShape = { ...ms };
+            if (Array.isArray(ms.vertices)) nextShape.vertices = ms.vertices.map(scalePt);
+            if (ms.control) nextShape.control = scalePt(ms.control);
+            const rebuilt = rebuildMathDrawingFromShape(base, nextShape);
+            return replaceAt(rebuilt, { x: px, y: py }, label || `${Math.round(sx * 100)}%`);
+          }
+          if (handle.kind === "rotate") {
+            const center = getMathShapeCenter(base);
+            const startAng = Math.atan2(handle.y - center.y, handle.x - center.x);
+            const curAng = Math.atan2(py - center.y, px - center.x);
+            let delta = normalizeAngleDiff(curAng - startAng);
+            let displayDeg = Math.round(delta * 180 / Math.PI);
+            const snapAngle15 = (rad) => {
+              if (!smartSnap) return rad;
+              const deg = rad * 180 / Math.PI;
+              const snappedDeg = Math.round(deg / 15) * 15;
+              return Math.abs(deg - snappedDeg) <= 4.5 ? snappedDeg * Math.PI / 180 : rad;
+            };
+            if (ms.kind === "ellipse") {
+              const baseOri = ms.angle || 0;
+              const targetOri = snapAngle15(normalizeAngleDiff(baseOri + delta));
+              delta = normalizeAngleDiff(targetOri - baseOri);
+              displayDeg = Math.round(targetOri * 180 / Math.PI);
+              const rebuilt2 = rebuildMathDrawingFromShape(base, { ...ms, angle: targetOri });
+              const guidePt2 = rotatePointAround(handle, center.x, center.y, delta);
+              return replaceAt(rebuilt2, guidePt2, `${displayDeg}\xB0`, { x1: center.x, y1: center.y, x2: guidePt2.x, y2: guidePt2.y }, displayDeg);
+            }
+            if (ms.kind === "polynomial") {
+              const baseOri = ms.angle || 0;
+              const targetOri = snapAngle15(normalizeAngleDiff(baseOri + delta));
+              delta = normalizeAngleDiff(targetOri - baseOri);
+              displayDeg = Math.round(targetOri * 180 / Math.PI);
+              const rebuilt2 = rebuildMathDrawingFromShape(base, { ...ms, angle: targetOri });
+              const guidePt2 = rotatePointAround(handle, center.x, center.y, delta);
+              return replaceAt(rebuilt2, guidePt2, `${displayDeg}\xB0`, { x1: center.x, y1: center.y, x2: guidePt2.x, y2: guidePt2.y }, displayDeg);
+            }
+            if (ms.kind === "rect" && Array.isArray(ms.vertices) && ms.vertices.length === 4) {
+              const baseOri = Math.atan2(ms.vertices[1].y - ms.vertices[0].y, ms.vertices[1].x - ms.vertices[0].x);
+              const targetOri = snapAngle15(normalizeAngleDiff(baseOri + delta));
+              delta = normalizeAngleDiff(targetOri - baseOri);
+              displayDeg = Math.round(targetOri * 180 / Math.PI);
+            } else if (smartSnap) {
+              delta = snapAngle15(delta);
+              displayDeg = Math.round(delta * 180 / Math.PI);
+            }
+            const guidePt = rotatePointAround(handle, center.x, center.y, delta);
+            const guideLine = { x1: center.x, y1: center.y, x2: guidePt.x, y2: guidePt.y };
+            if (ms.kind === "arc" && typeof ms.startAngle === "number" && typeof ms.endAngle === "number") {
+              const rebuilt2 = rebuildMathDrawingFromShape(base, {
+                ...ms,
+                startAngle: ms.startAngle + delta,
+                endAngle: ms.endAngle + delta
+              });
+              return replaceAt(rebuilt2, guidePt, `${displayDeg}\xB0`, guideLine, displayDeg);
+            }
+            if (ms.kind === "curve" && !ms.control) {
+              const rotPts = (base.points || []).map((pt) => {
+                const rp = rotatePointAround(pt, center.x, center.y, delta);
+                return { x: rp.x, y: rp.y, width: pt.width };
+              });
+              const rebuilt2 = rebuildMathDrawingFromShape(base, { ...ms }, rotPts);
+              return replaceAt(rebuilt2, guidePt, `${displayDeg}\xB0`, guideLine, displayDeg);
+            }
+            const nextShape = { ...ms };
+            if (Array.isArray(ms.vertices)) {
+              nextShape.vertices = ms.vertices.map((v) => rotatePointAround(v, center.x, center.y, delta));
+            }
+            if (ms.control) nextShape.control = rotatePointAround(ms.control, center.x, center.y, delta);
+            const rebuilt = rebuildMathDrawingFromShape(base, nextShape);
+            return replaceAt(rebuilt, guidePt, `${displayDeg}\xB0`, guideLine, displayDeg);
+          }
+          return empty;
+        }
+
 
         function eraseAtPoint(page, layout, px, py, eraserRadius = 14) {
           const erasedDrawingIds = [];
@@ -4305,7 +7044,7 @@
         // =========================================================================
         const runtime = {
           mode: 'write', // 'write' | 'draw' | 'highlight' | 'underline' | 'erase' | 'scroll'
-          drawTool: 'pen', // 'pen' | 'move'
+          drawTool: 'pen', // 'pen' | 'math' | 'move'
           zoom: 1,
           drawPanTool: false,
           spaceHeld: false,
@@ -4316,11 +7055,17 @@
           isFreehandDrawing: false,
           freehandPointerId: null,
           freehandRawPoints: [],
+          mathSnapTargets: null,
+          mathLivePreview: null,
+          mathHoverSnap: null,
+          selectedMathId: null,
+          hoveredMathHandleId: null,
+          mathTransformState: null, // { pointerId, drawingId, drawingIndex, handle, initialDrawings, moved, lastResult }
           isAnnotating: false,
           annotatePointerId: null,
           annotateRawPoints: [],
           hoveredGroup: null,
-          dragState: null, // { pointerId, indices, startX, startY, initialDrawings, initialBounds, moved }
+          dragState: null, // { pointerId, indices, isMath, startX, startY, initialDrawings, initialBounds, currentBounds, moved, snapResult }
           isErasing: false,
           eraserPointerId: null,
           eraserLastPt: null,
@@ -4407,11 +7152,14 @@
         }
 
         function handleToCursorAttr(handle) {
-          if (handle === 'nw' || handle === 'se') return 'nwse';
-          if (handle === 'ne' || handle === 'sw') return 'nesw';
-          if (handle === 'n' || handle === 's') return 'ns';
-          if (handle === 'e' || handle === 'w') return 'ew';
-          if (handle === 'inside') return 'move';
+          if (handle === 'nw' || handle === 'se' || handle === 'nwse-resize') return 'nwse';
+          if (handle === 'ne' || handle === 'sw' || handle === 'nesw-resize') return 'nesw';
+          if (handle === 'n' || handle === 's' || handle === 'ns-resize') return 'ns';
+          if (handle === 'e' || handle === 'w' || handle === 'ew-resize') return 'ew';
+          if (handle === 'inside' || handle === 'move') return 'move';
+          if (handle === 'crosshair') return 'crosshair';
+          if (handle === 'grab') return 'grab';
+          if (handle === 'grabbing') return 'grabbing';
           return '';
         }
 
@@ -4431,6 +7179,164 @@
           const page = getActivePage();
           const imgs = Array.isArray(page.images) ? page.images : [];
           return imgs.find(im => im.id === runtime.selectedImageId) || null;
+        }
+
+        function getActiveSelectedMathDrawing() {
+          if (!runtime.selectedMathId) return null;
+          const page = getActivePage();
+          const drawings = Array.isArray(page.drawings) ? page.drawings : [];
+          const idx = drawings.findIndex(d => d && d.id === runtime.selectedMathId && d.mathShape);
+          if (idx === -1) return null;
+          return { drawing: drawings[idx], index: idx };
+        }
+
+        function refreshMathSnapTargets() {
+          const page = getActivePage();
+          runtime.mathSnapTargets = collectMathSnapTargets(Array.isArray(page.drawings) ? page.drawings : []);
+        }
+
+        function clearMathSelectionState() {
+          runtime.selectedMathId = null;
+          runtime.hoveredMathHandleId = null;
+          runtime.mathTransformState = null;
+          runtime.mathLivePreview = null;
+          runtime.mathHoverSnap = null;
+        }
+
+        function deleteSelectedMathDrawing() {
+          const sel = getActiveSelectedMathDrawing();
+          if (!sel) return;
+          const page = getActivePage();
+          pushPageUndoSnapshot(page);
+          page.drawings.splice(sel.index, 1);
+          page.updatedAt = Date.now();
+          clearMathSelectionState();
+          runtime.hoveredGroup = null;
+          setImageCanvasCursor(null);
+          refreshMathSnapTargets();
+          saveNotebookToStorage();
+          syncZoomUI();
+          renderHandwritingPage();
+          if (runtime.drawerOpen) renderPagesList();
+          showToast('Đã xóa đối tượng hình học.');
+        }
+
+        function drawRightAngleMark(ctx, mark, zoom, color = '#0f766e') {
+          if (!mark) return;
+          const z = Math.max(0.35, zoom || 1);
+          const sz = 9 / z;
+          const p1x = mark.x + mark.ux * sz;
+          const p1y = mark.y + mark.uy * sz;
+          const p2x = p1x + mark.vx * sz;
+          const p2y = p1y + mark.vy * sz;
+          const p3x = mark.x + mark.vx * sz;
+          const p3y = mark.y + mark.vy * sz;
+          ctx.save();
+          ctx.fillStyle = 'rgba(15, 118, 110, 0.14)';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.4 / z;
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(mark.x, mark.y);
+          ctx.lineTo(p1x, p1y);
+          ctx.lineTo(p2x, p2y);
+          ctx.lineTo(p3x, p3y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(p1x, p1y);
+          ctx.lineTo(p2x, p2y);
+          ctx.lineTo(p3x, p3y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function drawSpacingGuide(ctx, sg, zoom) {
+          if (!sg || !sg.p1 || !sg.p2 || !sg.p3) return;
+          const z = Math.max(0.35, zoom || 1);
+          const drawSegWithTicks = (a, b) => {
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const len = Math.hypot(dx, dy);
+            if (len < 6) return;
+            const ux = dx / len, uy = dy / len;
+            const nx = -uy, ny = ux;
+            const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
+            const tickHalf = 4.5 / z;
+            const tickGap = 2.2 / z;
+            ctx.beginPath();
+            ctx.setLineDash([4 / z, 3 / z]);
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            for (const offset of [-tickGap, tickGap]) {
+              const cx = mx + ux * offset;
+              const cy = my + uy * offset;
+              ctx.beginPath();
+              ctx.moveTo(cx - nx * tickHalf, cy - ny * tickHalf);
+              ctx.lineTo(cx + nx * tickHalf, cy + ny * tickHalf);
+              ctx.stroke();
+            }
+          };
+          ctx.save();
+          ctx.strokeStyle = '#0f766e';
+          ctx.fillStyle = '#0f766e';
+          ctx.lineWidth = 1.35 / z;
+          drawSegWithTicks(sg.p1, sg.p2);
+          drawSegWithTicks(sg.p2, sg.p3);
+          for (const pt of [sg.p1, sg.p2, sg.p3]) {
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 3.2 / z, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        function drawMathSnapPointRing(ctx, x, y, zoom, color = '#0f766e') {
+          const z = Math.max(0.35, zoom || 1);
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = '#ffffff';
+          ctx.lineWidth = 2 / z;
+          ctx.beginPath();
+          ctx.arc(x, y, 5.2 / z, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x, y, 2.2 / z, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function drawMathSnapBadge(ctx, x, y, text, zoom, bgColor = 'rgba(15, 118, 110, 0.94)') {
+          if (!text) return;
+          const z = Math.max(0.35, zoom || 1);
+          ctx.save();
+          const fontSize = Math.max(9.5, 11.5 / z);
+          ctx.font = '600 ' + fontSize + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          const tw = ctx.measureText(text).width;
+          const padX = 7 / z;
+          const boxH = 20 / z;
+          const boxW = tw + padX * 2;
+          let bx = x - boxW * 0.5;
+          let by = y - boxH - 12 / z;
+          if (bx < 8 / z) bx = 8 / z;
+          if (by < 8 / z) by = y + 14 / z;
+          ctx.fillStyle = bgColor;
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(bx, by, boxW, boxH, 5 / z);
+          } else {
+            ctx.rect(bx, by, boxW, boxH);
+          }
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, bx + boxW * 0.5, by + boxH * 0.5 + 0.5 / z);
+          ctx.restore();
         }
 
         function syncImageBarUI() {
@@ -4940,50 +7846,273 @@
             if (liveHl) drawPageAnnotation(ctx, liveHl, true);
           }
 
-          // Render committed freehand drawings
+          // Render committed drawings (freehand + geometry)
+          const showMathCenters = showActiveGuides && runtime.mode === 'draw' &&
+            (runtime.drawTool === 'math' || runtime.drawTool === 'move');
+          const curZoom = Math.max(0.35, runtime.zoom || 1);
           for (const st of page.drawings || []) {
             drawCalligraphicStroke(ctx, st, 0, 0, 1, 1);
-          }
-
-          // Render active in-progress freehand drawing stroke
-          if (showActiveGuides && runtime.isFreehandDrawing && runtime.freehandRawPoints.length > 0) {
-            const pref = notebook.preferences;
-            const liveStroke = {
-              color: pref.inkColor,
-              baseWidth: pref.baseWidth,
-              points: computeCalligraphicStrokePoints(runtime.freehandRawPoints, {
-                baseWidth: pref.baseWidth,
-                smartThickThin: pref.smartThickThin
-              })
-            };
-            drawCalligraphicStroke(ctx, liveStroke, 0, 0, 1, 1);
-          }
-
-          // Render selection/hover highlight box while moving a drawing
-          if (showActiveGuides && runtime.mode === 'draw' && runtime.drawTool === 'move' && !runtime.croppingImage) {
-            const activeBounds = runtime.dragState
-              ? runtime.dragState.currentBounds
-              : (runtime.hoveredGroup ? runtime.hoveredGroup.bounds : null);
-            if (activeBounds) {
-              const pad = 7;
-              const rx = activeBounds.minX - pad;
-              const ry = activeBounds.minY - pad;
-              const rw = (activeBounds.maxX - activeBounds.minX) + pad * 2;
-              const rh = (activeBounds.maxY - activeBounds.minY) + pad * 2;
+            if (showMathCenters && st.mathShape && (st.mathShape.kind === 'circle' || st.mathShape.kind === 'ellipse') &&
+              typeof st.mathShape.cx === 'number' && typeof st.mathShape.cy === 'number') {
+              const arm = 4 / curZoom;
               ctx.save();
-              ctx.fillStyle = runtime.dragState ? 'rgba(15, 118, 110, 0.08)' : 'rgba(15, 118, 110, 0.045)';
-              ctx.strokeStyle = runtime.dragState ? 'rgba(15, 118, 110, 0.82)' : 'rgba(15, 118, 110, 0.52)';
-              ctx.lineWidth = 1.4 / (runtime.zoom || 1);
-              ctx.setLineDash([5 / (runtime.zoom || 1), 4 / (runtime.zoom || 1)]);
+              ctx.strokeStyle = st.id === runtime.selectedMathId ? 'rgba(79, 70, 229, 0.72)' : 'rgba(15, 118, 110, 0.42)';
+              ctx.lineWidth = 1.2 / curZoom;
               ctx.beginPath();
-              if (ctx.roundRect) {
-                ctx.roundRect(rx, ry, rw, rh, 6);
-              } else {
-                ctx.rect(rx, ry, rw, rh);
-              }
-              ctx.fill();
+              ctx.moveTo(st.mathShape.cx - arm, st.mathShape.cy);
+              ctx.lineTo(st.mathShape.cx + arm, st.mathShape.cy);
+              ctx.moveTo(st.mathShape.cx, st.mathShape.cy - arm);
+              ctx.lineTo(st.mathShape.cx, st.mathShape.cy + arm);
               ctx.stroke();
               ctx.restore();
+            }
+          }
+
+          // Render active in-progress drawing stroke (Tự do or Hình học live preview)
+          if (showActiveGuides && runtime.isFreehandDrawing && runtime.freehandRawPoints.length > 0) {
+            const pref = notebook.preferences;
+            if (runtime.drawTool === 'math') {
+              // Faint raw sketch trace
+              const rawTrace = {
+                color: pref.inkColor,
+                baseWidth: Math.max(1.8, pref.baseWidth * 0.6),
+                points: runtime.freehandRawPoints.map(p => ({ x: p.x, y: p.y, width: Math.max(1.4, pref.baseWidth * 0.45) }))
+              };
+              ctx.save();
+              ctx.globalAlpha = 0.22;
+              drawCalligraphicStroke(ctx, rawTrace, 0, 0, 1, 1);
+              ctx.restore();
+
+              const prev = runtime.mathLivePreview;
+              if (prev && prev.points && prev.points.length > 0) {
+                drawCalligraphicStroke(ctx, { color: pref.inkColor, baseWidth: pref.baseWidth, points: prev.points }, 0, 0, 1, 1);
+                if (prev.snapStart && prev.snapStart.snapped) {
+                  drawMathSnapPointRing(ctx, prev.snapStart.x, prev.snapStart.y, curZoom, '#0f766e');
+                }
+                if (prev.snapEnd && prev.snapEnd.snapped) {
+                  drawMathSnapPointRing(ctx, prev.snapEnd.x, prev.snapEnd.y, curZoom, '#0f766e');
+                }
+                if (prev.rightAngleMark) {
+                  drawRightAngleMark(ctx, prev.rightAngleMark, curZoom, '#0f766e');
+                }
+                const lastRaw = runtime.freehandRawPoints[runtime.freehandRawPoints.length - 1];
+                const shapeLbl = prev.mathShape ? prev.mathShape.label : '';
+                const guideLbl = prev.angleGuide ? prev.angleGuide.label : '';
+                const badgeTxt = shapeLbl && guideLbl ? (shapeLbl + ' · ' + guideLbl) : (shapeLbl || guideLbl);
+                if (badgeTxt && lastRaw) {
+                  drawMathSnapBadge(ctx, lastRaw.x, lastRaw.y, badgeTxt, curZoom, 'rgba(30, 41, 59, 0.9)');
+                }
+              }
+            } else {
+              const liveStroke = {
+                color: pref.inkColor,
+                baseWidth: pref.baseWidth,
+                points: computeCalligraphicStrokePoints(runtime.freehandRawPoints, {
+                  baseWidth: pref.baseWidth,
+                  smartThickThin: pref.smartThickThin
+                })
+              };
+              drawCalligraphicStroke(ctx, liveStroke, 0, 0, 1, 1);
+            }
+          }
+
+          // Hover snap indicator in Hình học mode before pointerdown
+          if (showActiveGuides && runtime.mode === 'draw' && runtime.drawTool === 'math' && !runtime.isFreehandDrawing &&
+            runtime.mathHoverSnap && runtime.mathHoverSnap.snapped) {
+            drawMathSnapPointRing(ctx, runtime.mathHoverSnap.x, runtime.mathHoverSnap.y, curZoom, '#0f766e');
+            if (runtime.mathHoverSnap.label) {
+              drawMathSnapBadge(ctx, runtime.mathHoverSnap.x, runtime.mathHoverSnap.y, runtime.mathHoverSnap.label, curZoom);
+            }
+          }
+
+          // Render selection/hover highlight, smart snap guides, and interactive geometry handles in Di chuyển mode
+          if (showActiveGuides && runtime.mode === 'draw' && runtime.drawTool === 'move' && !runtime.croppingImage) {
+            if (runtime.dragState) {
+              const b = runtime.dragState.currentBounds;
+              if (b) {
+                const pad = 7;
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 118, 110, 0.08)';
+                ctx.strokeStyle = 'rgba(15, 118, 110, 0.85)';
+                ctx.lineWidth = 1.4 / curZoom;
+                ctx.setLineDash([5 / curZoom, 4 / curZoom]);
+                ctx.beginPath();
+                if (ctx.roundRect) ctx.roundRect(b.minX - pad, b.minY - pad, (b.maxX - b.minX) + pad * 2, (b.maxY - b.minY) + pad * 2, 6);
+                else ctx.rect(b.minX - pad, b.minY - pad, (b.maxX - b.minX) + pad * 2, (b.maxY - b.minY) + pad * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+              }
+              const sr = runtime.dragState.snapResult;
+              if (sr && sr.snapped) {
+                if (sr.guideLine) {
+                  ctx.save();
+                  ctx.strokeStyle = 'rgba(15, 118, 110, 0.78)';
+                  ctx.lineWidth = 1.25 / curZoom;
+                  ctx.setLineDash([4 / curZoom, 3 / curZoom]);
+                  ctx.beginPath();
+                  ctx.moveTo(sr.guideLine.x1, sr.guideLine.y1);
+                  ctx.lineTo(sr.guideLine.x2, sr.guideLine.y2);
+                  ctx.stroke();
+                  ctx.restore();
+                }
+                if (sr.spacingGuide) drawSpacingGuide(ctx, sr.spacingGuide, curZoom);
+                if (sr.rightAngleMark) drawRightAngleMark(ctx, sr.rightAngleMark, curZoom, '#0f766e');
+                if (sr.snapPoint) {
+                  drawMathSnapPointRing(ctx, sr.snapPoint.x, sr.snapPoint.y, curZoom, '#0f766e');
+                  if (sr.label) drawMathSnapBadge(ctx, sr.snapPoint.x, sr.snapPoint.y, sr.label, curZoom);
+                } else if (sr.label && b) {
+                  drawMathSnapBadge(ctx, (b.minX + b.maxX) * 0.5, b.minY, sr.label, curZoom);
+                }
+              }
+            } else {
+              const selMath = !runtime.selectedImageId ? getActiveSelectedMathDrawing() : null;
+              if (selMath) {
+                const { handles, rotateStem, boxBounds } = getMathTransformHandles(selMath.drawing, curZoom);
+                const ms = selMath.drawing.mathShape;
+                // Selection outline for non-line geometry shapes
+                if (boxBounds && ms && ms.kind !== 'line') {
+                  const pad = 7;
+                  ctx.save();
+                  ctx.strokeStyle = 'rgba(79, 70, 229, 0.45)';
+                  ctx.fillStyle = 'rgba(79, 70, 229, 0.035)';
+                  ctx.lineWidth = 1.25 / curZoom;
+                  ctx.setLineDash([5 / curZoom, 4 / curZoom]);
+                  ctx.beginPath();
+                  if (ctx.roundRect) {
+                    ctx.roundRect(boxBounds.minX - pad, boxBounds.minY - pad, (boxBounds.maxX - boxBounds.minX) + pad * 2, (boxBounds.maxY - boxBounds.minY) + pad * 2, 5);
+                  } else {
+                    ctx.rect(boxBounds.minX - pad, boxBounds.minY - pad, (boxBounds.maxX - boxBounds.minX) + pad * 2, (boxBounds.maxY - boxBounds.minY) + pad * 2);
+                  }
+                  ctx.fill();
+                  ctx.stroke();
+                  ctx.restore();
+                }
+
+                // Subtle extremum markers on selected polynomial graph
+                if (ms && ms.kind === 'polynomial' && Array.isArray(ms.extrema)) {
+                  ctx.save();
+                  ctx.fillStyle = '#0f766e';
+                  ctx.strokeStyle = '#ffffff';
+                  ctx.lineWidth = 1.4 / curZoom;
+                  for (const ex of ms.extrema) {
+                    ctx.beginPath();
+                    ctx.arc(ex.x, ex.y, 3.6 / curZoom, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                  }
+                  ctx.restore();
+                }
+
+                // Rotate stem
+                if (rotateStem) {
+                  ctx.save();
+                  ctx.strokeStyle = 'rgba(79, 70, 229, 0.65)';
+                  ctx.lineWidth = 1.35 / curZoom;
+                  ctx.setLineDash([3 / curZoom, 2.5 / curZoom]);
+                  ctx.beginPath();
+                  ctx.moveTo(rotateStem.x1, rotateStem.y1);
+                  ctx.lineTo(rotateStem.x2, rotateStem.y2);
+                  ctx.stroke();
+                  ctx.restore();
+                }
+
+                // Active handle transform guides & HUD
+                const trRes = runtime.mathTransformState ? runtime.mathTransformState.lastResult : null;
+                if (trRes) {
+                  if (trRes.guideLine) {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(15, 118, 110, 0.8)';
+                    ctx.lineWidth = 1.25 / curZoom;
+                    ctx.setLineDash([4 / curZoom, 3 / curZoom]);
+                    ctx.beginPath();
+                    ctx.moveTo(trRes.guideLine.x1, trRes.guideLine.y1);
+                    ctx.lineTo(trRes.guideLine.x2, trRes.guideLine.y2);
+                    ctx.stroke();
+                    ctx.restore();
+                  }
+                  if (trRes.rightAngleMark) drawRightAngleMark(ctx, trRes.rightAngleMark, curZoom, '#0f766e');
+                  if (trRes.snapPoint) {
+                    drawMathSnapPointRing(ctx, trRes.snapPoint.x, trRes.snapPoint.y, curZoom, '#0f766e');
+                  }
+                }
+
+                // Draw transform handles
+                const activeHandleId = runtime.mathTransformState
+                  ? runtime.mathTransformState.handle.id
+                  : runtime.hoveredMathHandleId;
+                for (const h of handles) {
+                  const isHot = h.id === activeHandleId;
+                  ctx.save();
+                  ctx.strokeStyle = isHot ? '#ffffff' : '#4f46e5';
+                  ctx.fillStyle = isHot ? '#4f46e5' : '#ffffff';
+                  ctx.lineWidth = 1.7 / curZoom;
+                  if (h.kind === 'rotate') {
+                    const rr = 7.2 / curZoom;
+                    ctx.beginPath();
+                    ctx.arc(h.x, h.y, rr, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // Circular arrow glyph inside rotate knob
+                    ctx.strokeStyle = isHot ? '#ffffff' : '#4f46e5';
+                    ctx.lineWidth = 1.35 / curZoom;
+                    ctx.beginPath();
+                    ctx.arc(h.x, h.y, 3.3 / curZoom, -Math.PI * 0.75, Math.PI * 0.65);
+                    ctx.stroke();
+                  } else if (h.kind === 'scale') {
+                    const hs = 4.6 / curZoom;
+                    ctx.beginPath();
+                    ctx.rect(h.x - hs, h.y - hs, hs * 2, hs * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                  } else if (h.kind === 'control') {
+                    const ds = 5.6 / curZoom;
+                    ctx.beginPath();
+                    ctx.moveTo(h.x, h.y - ds);
+                    ctx.lineTo(h.x + ds, h.y);
+                    ctx.lineTo(h.x, h.y + ds);
+                    ctx.lineTo(h.x - ds, h.y);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                  } else {
+                    const hr = 5.2 / curZoom;
+                    ctx.beginPath();
+                    ctx.arc(h.x, h.y, hr, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                  }
+                  ctx.restore();
+                }
+
+                // Live transform badge (drawn on top of handles)
+                if (trRes && trRes.label) {
+                  const badgePt = trRes.snapPoint || (boxBounds ? { x: (boxBounds.minX + boxBounds.maxX) * 0.5, y: boxBounds.minY } : null);
+                  if (badgePt) {
+                    drawMathSnapBadge(ctx, badgePt.x, badgePt.y, trRes.label, curZoom, 'rgba(79, 70, 229, 0.94)');
+                  }
+                }
+              }
+
+              // Hover highlight for non-selected drawing group
+              if (runtime.hoveredGroup) {
+                const isSameAsSel = selMath && runtime.hoveredGroup.indices.length === 1 && runtime.hoveredGroup.indices[0] === selMath.index;
+                if (!isSameAsSel) {
+                  const hb = runtime.hoveredGroup.bounds;
+                  const pad = 7;
+                  ctx.save();
+                  ctx.fillStyle = 'rgba(15, 118, 110, 0.045)';
+                  ctx.strokeStyle = 'rgba(15, 118, 110, 0.52)';
+                  ctx.lineWidth = 1.4 / curZoom;
+                  ctx.setLineDash([5 / curZoom, 4 / curZoom]);
+                  ctx.beginPath();
+                  if (ctx.roundRect) ctx.roundRect(hb.minX - pad, hb.minY - pad, (hb.maxX - hb.minX) + pad * 2, (hb.maxY - hb.minY) + pad * 2, 6);
+                  else ctx.rect(hb.minX - pad, hb.minY - pad, (hb.maxX - hb.minX) + pad * 2, (hb.maxY - hb.minY) + pad * 2);
+                  ctx.fill();
+                  ctx.stroke();
+                  ctx.restore();
+                }
+              }
             }
           }
 
@@ -5658,6 +8787,10 @@
                 if (runtime.selectedImageId && !page.images.some(im => im.id === runtime.selectedImageId)) {
                   runtime.selectedImageId = null;
                 }
+                if (runtime.selectedMathId && !page.drawings.some(d => d && d.id === runtime.selectedMathId)) {
+                  clearMathSelectionState();
+                }
+                refreshMathSnapTargets();
                 if (runtime.cursorIndex !== null && runtime.cursorIndex >= page.words.length) {
                   runtime.cursorIndex = null;
                 }
@@ -5751,6 +8884,8 @@
           page.drawings = [];
           page.updatedAt = Date.now();
           runtime.confirmClearDrawings = false;
+          clearMathSelectionState();
+          refreshMathSnapTargets();
           syncSettingsUI();
           saveNotebookToStorage();
           renderHandwritingPage();
@@ -5772,6 +8907,8 @@
           runtime.selectedImageId = null;
           runtime.croppingImage = null;
           runtime.imageDragState = null;
+          clearMathSelectionState();
+          refreshMathSnapTargets();
           setImageCanvasCursor(null);
           resetCursorToEnd();
           syncImageBarUI();
@@ -5798,6 +8935,8 @@
           runtime.selectedImageId = null;
           runtime.croppingImage = null;
           runtime.imageDragState = null;
+          clearMathSelectionState();
+          refreshMathSnapTargets();
           setImageCanvasCursor(null);
           resetCursorToEnd();
           saveNotebookToStorage();
@@ -5822,6 +8961,8 @@
           runtime.selectedImageId = null;
           runtime.croppingImage = null;
           runtime.imageDragState = null;
+          clearMathSelectionState();
+          refreshMathSnapTargets();
           setImageCanvasCursor(null);
           resetCursorToEnd();
           saveNotebookToStorage();
@@ -5852,6 +8993,8 @@
           runtime.selectedImageId = null;
           runtime.croppingImage = null;
           runtime.imageDragState = null;
+          clearMathSelectionState();
+          refreshMathSnapTargets();
           setImageCanvasCursor(null);
           resetCursorToEnd();
           saveNotebookToStorage();
@@ -5873,6 +9016,8 @@
             runtime.selectedImageId = null;
             runtime.croppingImage = null;
             runtime.imageDragState = null;
+            clearMathSelectionState();
+            refreshMathSnapTargets();
             setImageCanvasCursor(null);
             resetCursorToEnd();
             saveNotebookToStorage();
@@ -5891,6 +9036,8 @@
           runtime.selectedImageId = null;
           runtime.croppingImage = null;
           runtime.imageDragState = null;
+          clearMathSelectionState();
+          refreshMathSnapTargets();
           setImageCanvasCursor(null);
           resetCursorToEnd();
           saveNotebookToStorage();
@@ -6224,6 +9371,8 @@
           const subtools = document.getElementById('draw-subtools');
           const pageCv = document.getElementById('handwriting-page-canvas');
           const scrollEl = document.getElementById('hw-paper-scroll');
+          const snapDivider = document.getElementById('math-snap-divider');
+          const snapBtn = document.getElementById('btn-math-snap');
           const isDraw = runtime.mode === 'draw';
           const isErase = runtime.mode === 'erase';
           const isAnnotate = runtime.mode === 'highlight' || runtime.mode === 'underline';
@@ -6231,6 +9380,15 @@
 
           if (dock) dock.classList.toggle('visible', isDraw);
           if (subtools) subtools.classList.toggle('hidden', !isDraw);
+
+          const showSnapToggle = isDraw && (runtime.drawTool === 'math' || runtime.drawTool === 'move');
+          const snapOn = notebook.preferences.mathSnap !== false;
+          if (snapDivider) snapDivider.classList.toggle('hidden', !showSnapToggle);
+          if (snapBtn) {
+            snapBtn.classList.toggle('hidden', !showSnapToggle);
+            snapBtn.classList.toggle('snap-on', snapOn);
+            snapBtn.setAttribute('aria-pressed', snapOn ? 'true' : 'false');
+          }
 
           document.querySelectorAll('[data-draw-tool]').forEach(btn => {
             const active = btn.getAttribute('data-draw-tool') === runtime.drawTool && !runtime.drawPanTool;
@@ -6243,7 +9401,8 @@
           if (pageCv) {
             const panActive = isCanvasInteractive && (runtime.drawPanTool || runtime.spaceHeld);
             const isMove = isDraw && runtime.drawTool === 'move' && !panActive;
-            pageCv.classList.toggle('draw-active', isDraw && runtime.drawTool === 'pen' && !panActive);
+            const isPenOrMath = isDraw && (runtime.drawTool === 'pen' || runtime.drawTool === 'math') && !panActive;
+            pageCv.classList.toggle('draw-active', isPenOrMath);
             pageCv.classList.toggle('move-active', isMove && !runtime.hoveredGroup && !runtime.dragState);
             pageCv.classList.toggle('move-hover', isMove && Boolean(runtime.hoveredGroup) && !runtime.dragState);
             pageCv.classList.toggle('moving', isMove && Boolean(runtime.dragState));
@@ -6255,17 +9414,25 @@
         }
 
         function setDrawTool(nextTool) {
-          const valid = nextTool === 'move' ? 'move' : 'pen';
+          const valid = (nextTool === 'move' || nextTool === 'math') ? nextTool : 'pen';
           if (runtime.isFreehandDrawing) finalizeFreehandStroke();
           runtime.drawTool = valid;
           runtime.drawPanTool = false;
           runtime.hoveredGroup = null;
           runtime.dragState = null;
           runtime.imageDragState = null;
-          if (valid === 'pen') {
+          runtime.mathLivePreview = null;
+          runtime.mathHoverSnap = null;
+          runtime.hoveredMathHandleId = null;
+          runtime.mathTransformState = null;
+          if (valid !== 'move') {
             runtime.croppingImage = null;
             runtime.selectedImageId = null;
+            runtime.selectedMathId = null;
             setImageCanvasCursor(null);
+          }
+          if (valid === 'math' || valid === 'move') {
+            refreshMathSnapTargets();
           }
           syncZoomUI();
           syncImageBarUI();
@@ -6300,27 +9467,54 @@
         function finalizeFreehandStroke() {
           if (!runtime.isFreehandDrawing) return;
           const pref = notebook.preferences;
-          const pts = computeCalligraphicStrokePoints(runtime.freehandRawPoints, {
-            baseWidth: pref.baseWidth,
-            smartThickThin: pref.smartThickThin
-          });
+          const rawCopy = runtime.freehandRawPoints.slice();
+          const isMathDraw = runtime.drawTool === 'math';
           runtime.isFreehandDrawing = false;
           runtime.freehandPointerId = null;
           runtime.freehandRawPoints = [];
+          runtime.mathLivePreview = null;
+
+          let pts = [];
+          let mathShape = null;
+          let feedbackLabel = null;
+
+          if (isMathDraw && rawCopy.length >= 2) {
+            const snapR = 14 / Math.sqrt(runtime.zoom || 1);
+            const rec = recognizeMathShape(rawCopy, {
+              baseWidth: pref.baseWidth,
+              targets: runtime.mathSnapTargets,
+              snapRadius: snapR,
+              smartSnap: pref.mathSnap !== false
+            });
+            pts = rec.points || [];
+            mathShape = rec.mathShape || null;
+            if (mathShape && mathShape.label) {
+              feedbackLabel = rec.angleGuide ? (mathShape.label + ' · ' + rec.angleGuide.label) : mathShape.label;
+            }
+          } else {
+            pts = computeCalligraphicStrokePoints(rawCopy, {
+              baseWidth: pref.baseWidth,
+              smartThickThin: pref.smartThickThin
+            });
+          }
 
           if (pts.length > 0) {
             const page = getActivePage();
             if (!Array.isArray(page.drawings)) page.drawings = [];
-            page.drawings.push({
+            const newDrawing = {
               id: 'draw_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
               color: pref.inkColor,
               baseWidth: pref.baseWidth,
               points: pts,
               bounds: computeDrawingBounds(pts, pref.baseWidth) || undefined
-            });
+            };
+            if (mathShape) newDrawing.mathShape = mathShape;
+            page.drawings.push(newDrawing);
             page.updatedAt = Date.now();
+            refreshMathSnapTargets();
             saveNotebookToStorage();
             if (runtime.drawerOpen) renderPagesList();
+            if (feedbackLabel) showGestureFeedback('✓ ' + feedbackLabel);
           }
           renderHandwritingPage();
         }
@@ -6374,7 +9568,11 @@
             runtime.imageDragState = null;
             runtime.croppingImage = null;
             runtime.selectedImageId = null;
+            clearMathSelectionState();
             setImageCanvasCursor(null);
+          }
+          if (validMode === 'draw') {
+            refreshMathSnapTargets();
           }
           if ((runtime.mode === 'highlight' || runtime.mode === 'underline') && validMode !== runtime.mode) {
             finalizeAnnotationStroke();
@@ -6874,12 +10072,20 @@
                 runtime.eraserCursor = null;
                 needsRender = true;
               }
+              if (runtime.mathHoverSnap) {
+                runtime.mathHoverSnap = null;
+                needsRender = true;
+              }
+              if (runtime.hoveredMathHandleId && !runtime.mathTransformState) {
+                runtime.hoveredMathHandleId = null;
+                needsRender = true;
+              }
               if (runtime.hoveredGroup && !runtime.dragState) {
                 runtime.hoveredGroup = null;
                 syncZoomUI();
                 needsRender = true;
               }
-              if (!runtime.imageDragState && !(runtime.croppingImage && runtime.croppingImage.dragHandle)) {
+              if (!runtime.imageDragState && !runtime.mathTransformState && !(runtime.croppingImage && runtime.croppingImage.dragHandle)) {
                 setImageCanvasCursor(null);
               }
               if (needsRender) renderHandwritingPage();
@@ -6924,9 +10130,13 @@
                     runtime.isFreehandDrawing = false;
                     runtime.freehandPointerId = null;
                     runtime.freehandRawPoints = [];
+                    runtime.mathLivePreview = null;
                   }
                   if (runtime.dragState) {
                     runtime.dragState = null;
+                  }
+                  if (runtime.mathTransformState) {
+                    runtime.mathTransformState = null;
                   }
                   if (runtime.imageDragState) {
                     runtime.imageDragState = null;
@@ -7017,10 +10227,11 @@
                 return;
               }
 
-              // Mode: Draw + Move tool (select/drag/resize pasted images OR drag drawing group)
+              // Mode: Draw + Move tool (select/drag/resize pasted images OR transform/move geometry & freehand shapes)
               if (runtime.drawTool === 'move') {
                 const page = getActivePage();
                 if (!Array.isArray(page.images)) page.images = [];
+                if (!Array.isArray(page.drawings)) page.drawings = [];
                 const handleR = (e.pointerType === 'touch' ? 22 : 14) / Math.sqrt(runtime.zoom || 1);
 
                 // Priority 1: resize corner handle of currently selected image
@@ -7030,6 +10241,7 @@
                   if (h && h !== 'inside') {
                     pushPageUndoSnapshot(page);
                     runtime.hoveredGroup = null;
+                    runtime.selectedMathId = null;
                     runtime.imageDragState = {
                       pointerId: e.pointerId,
                       imageId: selImg.id,
@@ -7051,6 +10263,7 @@
                 if (hitImg) {
                   pushPageUndoSnapshot(page);
                   runtime.selectedImageId = hitImg.id;
+                  runtime.selectedMathId = null;
                   runtime.hoveredGroup = null;
                   runtime.imageDragState = {
                     pointerId: e.pointerId,
@@ -7075,25 +10288,59 @@
                   syncImageBarUI();
                 }
 
+                // Priority 3: transform handle (resize / rotate / vertex / curve bend) on selected geometry shape
+                const selMath = getActiveSelectedMathDrawing();
+                if (selMath) {
+                  const mathHandleR = (e.pointerType === 'touch' ? 22 : 12) / Math.sqrt(runtime.zoom || 1);
+                  const mh = hitTestMathTransformHandle(selMath.drawing, pt.x, pt.y, mathHandleR, runtime.zoom);
+                  if (mh) {
+                    pushPageUndoSnapshot(page);
+                    runtime.hoveredGroup = null;
+                    runtime.hoveredMathHandleId = mh.id;
+                    runtime.mathTransformState = {
+                      pointerId: e.pointerId,
+                      drawingId: selMath.drawing.id,
+                      drawingIndex: selMath.index,
+                      handle: mh,
+                      initialDrawings: JSON.parse(JSON.stringify(page.drawings)),
+                      moved: false,
+                      lastResult: null
+                    };
+                    try { pageCv.setPointerCapture(e.pointerId); } catch (err) {}
+                    setImageCanvasCursor(mh.kind === 'rotate' ? 'grabbing' : mh.cursor);
+                    renderHandwritingPage();
+                    return;
+                  }
+                }
+
+                // Priority 4: click/drag on any geometry shape or freehand group
                 const drawHitPad = (e.pointerType === 'touch' ? 24 : 14) / Math.sqrt(runtime.zoom || 1);
-                const hit = findDrawingGroupAtPoint(page.drawings || [], pt.x, pt.y, drawHitPad);
+                const hit = findDrawingGroupAtPoint(page.drawings, pt.x, pt.y, drawHitPad);
                 if (!hit) {
                   runtime.hoveredGroup = null;
+                  runtime.selectedMathId = null;
+                  runtime.hoveredMathHandleId = null;
+                  setImageCanvasCursor(null);
                   syncZoomUI();
                   renderHandwritingPage();
                   return;
                 }
                 pushPageUndoSnapshot(page);
+                const isMathHit = Boolean(hit.isMath && hit.indices.length === 1 && page.drawings[hit.indices[0]] && page.drawings[hit.indices[0]].mathShape);
+                runtime.selectedMathId = isMathHit ? page.drawings[hit.indices[0]].id : null;
+                runtime.hoveredMathHandleId = null;
                 runtime.hoveredGroup = hit;
                 runtime.dragState = {
                   pointerId: e.pointerId,
                   indices: hit.indices.slice(),
+                  isMath: isMathHit,
                   startX: pt.x,
                   startY: pt.y,
-                  initialDrawings: JSON.parse(JSON.stringify(page.drawings || [])),
+                  initialDrawings: JSON.parse(JSON.stringify(page.drawings)),
                   initialBounds: { ...hit.bounds },
                   currentBounds: { ...hit.bounds },
-                  moved: false
+                  moved: false,
+                  snapResult: null
                 };
                 try { pageCv.setPointerCapture(e.pointerId); } catch (err) {}
                 syncZoomUI();
@@ -7101,7 +10348,12 @@
                 return;
               }
 
-              // Mode: Draw + Pen tool
+              // Mode: Draw + Tự do ('pen') or Hình học ('math')
+              if (runtime.drawTool === 'math') {
+                refreshMathSnapTargets();
+                runtime.mathHoverSnap = null;
+                runtime.mathLivePreview = null;
+              }
               runtime.isFreehandDrawing = true;
               runtime.freehandPointerId = e.pointerId;
               runtime.freehandRawPoints = [pt];
@@ -7207,7 +10459,7 @@
                 return;
               }
 
-              // Draw + Move tool: image drag/resize OR drawing drag/hover
+              // Draw + Move tool: image drag/resize, geometry transform handle drag, or drawing drag/hover
               if (runtime.drawTool === 'move') {
                 if (runtime.imageDragState && e.pointerId === runtime.imageDragState.pointerId) {
                   e.preventDefault();
@@ -7228,11 +10480,46 @@
                   return;
                 }
 
+                if (runtime.mathTransformState && e.pointerId === runtime.mathTransformState.pointerId) {
+                  e.preventDefault();
+                  const page = getActivePage();
+                  const snapR = 14 / Math.sqrt(runtime.zoom || 1);
+                  const res = applyMathHandleDrag(
+                    runtime.mathTransformState.initialDrawings,
+                    runtime.mathTransformState.drawingIndex,
+                    runtime.mathTransformState.handle,
+                    pt.x,
+                    pt.y,
+                    { snapRadius: snapR, smartSnap: notebook.preferences.mathSnap !== false }
+                  );
+                  page.drawings = res.drawings;
+                  runtime.mathTransformState.moved = true;
+                  runtime.mathTransformState.lastResult = res;
+                  renderHandwritingPage();
+                  return;
+                }
+
                 if (runtime.dragState && e.pointerId === runtime.dragState.pointerId) {
                   e.preventDefault();
-                  const dx = pt.x - runtime.dragState.startX;
-                  const dy = pt.y - runtime.dragState.startY;
+                  let dx = pt.x - runtime.dragState.startX;
+                  let dy = pt.y - runtime.dragState.startY;
                   const page = getActivePage();
+                  let snapRes = null;
+                  if (runtime.dragState.isMath && notebook.preferences.mathSnap !== false) {
+                    const snapR = 14 / Math.sqrt(runtime.zoom || 1);
+                    snapRes = computeMathMoveSnap(
+                      runtime.dragState.initialDrawings,
+                      runtime.dragState.indices,
+                      dx,
+                      dy,
+                      { snapRadius: snapR, smartSnap: true }
+                    );
+                    if (snapRes && snapRes.snapped) {
+                      dx = snapRes.dx;
+                      dy = snapRes.dy;
+                    }
+                  }
+                  runtime.dragState.snapResult = snapRes;
                   const movedRes = translateDrawingGroup(
                     runtime.dragState.initialDrawings,
                     runtime.dragState.indices,
@@ -7280,6 +10567,26 @@
                     }
                     return;
                   }
+
+                  const selMath = getActiveSelectedMathDrawing();
+                  if (selMath) {
+                    const mh = hitTestMathTransformHandle(selMath.drawing, pt.x, pt.y, 12 / Math.sqrt(runtime.zoom || 1), runtime.zoom);
+                    if (mh) {
+                      setImageCanvasCursor(mh.cursor);
+                      if (runtime.hoveredMathHandleId !== mh.id || runtime.hoveredGroup) {
+                        runtime.hoveredMathHandleId = mh.id;
+                        runtime.hoveredGroup = null;
+                        syncZoomUI();
+                        renderHandwritingPage();
+                      }
+                      return;
+                    }
+                  }
+
+                  if (runtime.hoveredMathHandleId) {
+                    runtime.hoveredMathHandleId = null;
+                    renderHandwritingPage();
+                  }
                   setImageCanvasCursor(null);
 
                   const hit = findDrawingGroupAtPoint(page.drawings || [], pt.x, pt.y, 10 / Math.sqrt(runtime.zoom || 1));
@@ -7294,7 +10601,25 @@
                 return;
               }
 
-              // Draw + Pen tool
+              // Draw + Hình học hover snap before drawing
+              if (runtime.drawTool === 'math' && !runtime.isFreehandDrawing) {
+                if (e.pointerType === 'mouse' && !runtime.drawPanTool && !runtime.spaceHeld && notebook.preferences.mathSnap !== false) {
+                  if (!runtime.mathSnapTargets) refreshMathSnapTargets();
+                  const snapR = 14 / Math.sqrt(runtime.zoom || 1);
+                  const hit = findNearestMathSnap(pt.x, pt.y, runtime.mathSnapTargets, snapR);
+                  const nextSnap = hit && hit.snapped ? hit : null;
+                  const prev = runtime.mathHoverSnap;
+                  const changed = Boolean(prev) !== Boolean(nextSnap) ||
+                    (prev && nextSnap && (Math.hypot(prev.x - nextSnap.x, prev.y - nextSnap.y) > 0.5 || prev.label !== nextSnap.label));
+                  if (changed) {
+                    runtime.mathHoverSnap = nextSnap;
+                    renderHandwritingPage();
+                  }
+                }
+                return;
+              }
+
+              // Draw + Pen ('pen') or Hình học ('math') active stroke
               if (!runtime.isFreehandDrawing || e.pointerId !== runtime.freehandPointerId) return;
               e.preventDefault();
               const coalesced = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
@@ -7306,6 +10631,15 @@
                 if (!prev || Math.hypot(sPt.x - prev.x, sPt.y - prev.y) >= 0.7) {
                   runtime.freehandRawPoints.push(sPt);
                 }
+              }
+              if (runtime.drawTool === 'math' && runtime.freehandRawPoints.length >= 2) {
+                const snapR = 14 / Math.sqrt(runtime.zoom || 1);
+                runtime.mathLivePreview = recognizeMathShape(runtime.freehandRawPoints, {
+                  baseWidth: notebook.preferences.baseWidth,
+                  targets: runtime.mathSnapTargets,
+                  snapRadius: snapR,
+                  smartSnap: notebook.preferences.mathSnap !== false
+                });
               }
               renderHandwritingPage();
             });
@@ -7367,6 +10701,26 @@
                 return;
               }
 
+              if (runtime.mathTransformState && e.pointerId === runtime.mathTransformState.pointerId) {
+                try { pageCv.releasePointerCapture(e.pointerId); } catch (err) {}
+                const didMove = runtime.mathTransformState.moved;
+                runtime.mathTransformState = null;
+                runtime.hoveredMathHandleId = null;
+                setImageCanvasCursor(null);
+                if (didMove) {
+                  const page = getActivePage();
+                  page.updatedAt = Date.now();
+                  refreshMathSnapTargets();
+                  saveNotebookToStorage();
+                  if (runtime.drawerOpen) renderPagesList();
+                } else {
+                  if (runtime.undoStack.length > 0) runtime.undoStack.pop();
+                }
+                syncZoomUI();
+                renderHandwritingPage();
+                return;
+              }
+
               if (runtime.isErasing && e.pointerId === runtime.eraserPointerId) {
                 try { pageCv.releasePointerCapture(e.pointerId); } catch (err) {}
                 runtime.isErasing = false;
@@ -7374,6 +10728,7 @@
                 runtime.eraserLastPt = null;
                 if (e.pointerType !== 'mouse') runtime.eraserCursor = null;
                 if (runtime.eraserDidHit) {
+                  refreshMathSnapTargets();
                   saveNotebookToStorage();
                   if (runtime.drawerOpen) renderPagesList();
                 }
@@ -7387,15 +10742,16 @@
                 const didMove = runtime.dragState.moved;
                 const finalBounds = runtime.dragState.currentBounds;
                 const indices = runtime.dragState.indices;
+                const isMathDrag = runtime.dragState.isMath;
                 runtime.dragState = null;
                 if (didMove) {
                   const page = getActivePage();
                   page.updatedAt = Date.now();
+                  refreshMathSnapTargets();
                   saveNotebookToStorage();
                   if (runtime.drawerOpen) renderPagesList();
-                  runtime.hoveredGroup = { indices, bounds: finalBounds };
+                  runtime.hoveredGroup = isMathDrag ? null : { indices, bounds: finalBounds };
                 } else {
-                  // Didn't actually move -> pop unused undo snapshot
                   if (runtime.undoStack.length > 0) runtime.undoStack.pop();
                 }
                 syncZoomUI();
@@ -7467,6 +10823,23 @@
               setDrawTool(btn.getAttribute('data-draw-tool') || 'pen');
             });
           });
+
+          const mathSnapBtn = document.getElementById('btn-math-snap');
+          if (mathSnapBtn) {
+            mathSnapBtn.addEventListener('click', (e) => {
+              if (Date.now() < dockSuppressClickUntil) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+              }
+              notebook.preferences.mathSnap = notebook.preferences.mathSnap === false;
+              runtime.mathHoverSnap = null;
+              saveNotebookToStorage();
+              syncZoomUI();
+              renderHandwritingPage();
+              showToast(notebook.preferences.mathSnap ? 'Đã bật bắt dính thông minh.' : 'Đã tắt bắt dính thông minh.');
+            });
+          }
 
           const drawDock = document.getElementById('draw-zoom-dock');
           const paperStageEl = document.getElementById('paper-stage');
@@ -7745,6 +11118,8 @@
               runtime.selectedImageId = null;
               runtime.croppingImage = null;
               runtime.imageDragState = null;
+              clearMathSelectionState();
+              refreshMathSnapTargets();
               setImageCanvasCursor(null);
               saveNotebookToStorage();
               setSettingsOpen(false);
@@ -7768,6 +11143,13 @@
                 runtime.selectedImageId = null;
                 setImageCanvasCursor(null);
                 syncImageBarUI();
+                renderHandwritingPage();
+                return;
+              }
+              if (runtime.selectedMathId) {
+                clearMathSelectionState();
+                setImageCanvasCursor(null);
+                syncZoomUI();
                 renderHandwritingPage();
                 return;
               }
@@ -7808,6 +11190,9 @@
               } else if (e.key === 'Delete' && runtime.selectedImageId && !runtime.croppingImage) {
                 e.preventDefault();
                 deleteSelectedImage();
+              } else if (e.key === 'Delete' && runtime.selectedMathId && !runtime.croppingImage) {
+                e.preventDefault();
+                deleteSelectedMathDrawing();
               } else if (e.key === 'Backspace') {
                 e.preventDefault();
                 deleteLastWord();
@@ -7889,9 +11274,19 @@
             const images = Array.isArray(page.images) ? page.images : [];
             const annotations = Array.isArray(page.annotations) ? page.annotations : [];
             const groups = getDrawingGroups(drawings);
+            const selMath = getActiveSelectedMathDrawing();
+            const selHandles = selMath
+              ? getMathTransformHandles(selMath.drawing, runtime.zoom).handles.map(h => ({
+                  id: h.id,
+                  kind: h.kind,
+                  x: h.x,
+                  y: h.y
+                }))
+              : [];
             return {
               mode: runtime.mode,
               drawTool: runtime.drawTool,
+              mathSnap: notebook.preferences.mathSnap !== false,
               zoom: runtime.zoom,
               inkColor: notebook.preferences.inkColor,
               highlightColor: notebook.preferences.highlightColor,
@@ -7902,6 +11297,13 @@
               cursorX: runtime.lastLayout ? runtime.lastLayout.cursorX : 0,
               wordsCount: countRealWords(page.words),
               drawingsCount: drawings.length,
+              drawings: drawings.map(d => ({
+                id: d.id,
+                bounds: d.bounds || null,
+                mathShape: d.mathShape || null
+              })),
+              selectedMathId: runtime.selectedMathId,
+              selectedMathHandles: selHandles,
               imagesCount: images.length,
               annotationsCount: annotations.length,
               annotations: annotations.map(a => ({
@@ -7925,7 +11327,7 @@
                 height: im.height,
                 crop: normalizeImageCrop(im.crop)
               })),
-              drawingGroups: groups.map(g => ({ indices: g.indices, bounds: g.bounds })),
+              drawingGroups: groups.map(g => ({ indices: g.indices, bounds: g.bounds, isMath: Boolean(g.isMath) })),
               layout: runtime.lastLayout
             };
           };
