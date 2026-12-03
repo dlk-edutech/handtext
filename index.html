@@ -1315,16 +1315,19 @@
         cursor: grabbing;
       }
 
-      #btn-math-snap.snap-on {
+      #btn-math-snap.snap-on,
+      #btn-highlight-snap.snap-on {
         color: #0f766e;
         background: rgba(15, 118, 110, 0.1);
         border-color: rgba(15, 118, 110, 0.28);
       }
-      #btn-math-snap.snap-on:hover {
+      #btn-math-snap.snap-on:hover,
+      #btn-highlight-snap.snap-on:hover {
         background: rgba(15, 118, 110, 0.16);
       }
       #math-snap-divider.hidden,
-      #btn-math-snap.hidden {
+      #btn-math-snap.hidden,
+      #highlight-subtools.hidden {
         display: none;
       }
 
@@ -1440,10 +1443,12 @@
           top: auto;
           bottom: calc(10px + env(safe-area-inset-bottom, 0px));
         }
-        body[data-pen-mode="draw"] #app-toast {
+        body[data-pen-mode="draw"] #app-toast,
+        body[data-pen-mode="highlight"] #app-toast {
           top: calc(var(--bar-h) + 58px);
         }
-        body[data-pen-mode="draw"] #hw-paper-hint {
+        body[data-pen-mode="draw"] #hw-paper-hint,
+        body[data-pen-mode="highlight"] #hw-paper-hint {
           top: 54%;
         }
       }
@@ -1687,7 +1692,7 @@
               <strong>Viết tay:</strong> Viết tự do lên trang — dừng tay để tự đưa chữ vào dòng; viết <strong>\\</strong> hoặc nhấn <strong>Dòng</strong> để xuống dòng, chạm giữ lâu tại dòng bất kỳ để viết tiếp tại dòng đó.
             </li>
             <li class="hw-hint-line" data-guide-mode="highlight">
-              <strong>Tô sáng &amp; gạch chân:</strong> Chọn <strong>Tô sáng</strong> (chọn màu dạ quang) hoặc <strong>Gạch chân</strong> rồi kéo ngang qua dòng chữ — nét tự căn thẳng theo dòng kẻ và không đẩy chữ.
+              <strong>Tô sáng &amp; gạch chân:</strong> Chọn <strong>Tô sáng</strong> (bật/tắt <strong>Bắt dính</strong> để tô thẳng theo dòng kẻ hoặc tô tự do) hoặc <strong>Gạch chân</strong> — nét không làm đẩy chữ.
             </li>
             <li class="hw-hint-line" data-guide-mode="draw">
               <strong>Vẽ tự do &amp; Hình học:</strong> Chọn <strong>Vẽ</strong> rồi chọn <strong>Tự do</strong> để phác thảo, <strong>Hình học</strong> để tự nhận diện đường thẳng, đường tròn, elip, đa giác, đồ thị đa thức, hoặc <strong>Di chuyển</strong> để kéo rời rạc, chỉnh kích thước, xoay hướng với bắt dính thông minh (đều, vuông, tiếp xúc, trung điểm).
@@ -1808,6 +1813,16 @@
                 <path d="M15 15v4h3v-4" />
               </svg>
               <span class="snap-label-sm-hide">Bắt dính</span>
+            </button>
+          </div>
+          <div class="dock-subtools hidden" id="highlight-subtools">
+            <button type="button" class="zoom-btn snap-on" id="btn-highlight-snap" aria-pressed="true" aria-label="Bật tắt bắt dính dòng kẻ khi tô sáng" title="Bắt dính dòng kẻ: bật để tô thẳng theo dòng, tắt để tô tự do">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 15v-2a6 6 0 1 1 12 0v2" />
+                <path d="M6 15v4h3v-4" />
+                <path d="M15 15v4h3v-4" />
+              </svg>
+              <span>Bắt dính</span>
             </button>
           </div>
         </div>
@@ -3782,7 +3797,8 @@
             baseWidth: 4.2,
             smartThickThin: true,
             pauseMs: 800,
-            mathSnap: true
+            mathSnap: true,
+            highlightSnap: true
           };
         }
 
@@ -3824,7 +3840,8 @@
               baseWidth: (typeof rawPref.baseWidth === 'number' && Number.isFinite(rawPref.baseWidth)) ? hwClamp(rawPref.baseWidth, 2, 8) : defPref.baseWidth,
               smartThickThin: rawPref.smartThickThin !== false,
               pauseMs: normalizeHandwritingPauseMs(rawPref.pauseMs),
-              mathSnap: rawPref.mathSnap !== false
+              mathSnap: rawPref.mathSnap !== false,
+              highlightSnap: rawPref.highlightSnap !== false
             };
             const rawPages = Array.isArray(parsed.pages) ? parsed.pages : [];
             const pages = rawPages
@@ -6883,6 +6900,7 @@
           const lh = Math.max(24, options.lineHeight || 44);
           const marginTop = options.marginTop ?? 18;
           const isHighlight = options.type === 'highlight';
+          const allowLineSnap = options.snapToLine !== false;
           const thickness = isHighlight
             ? hwClamp(Math.round(lh * 0.64), 18, 52)
             : hwClamp((options.baseWidth ?? 4.2) * 0.66, 2.0, 4.6);
@@ -6899,6 +6917,7 @@
           const absDy = Math.abs(dy);
 
           const isHorizontalLineSwipe =
+            allowLineSnap &&
             absDx >= 10 &&
             absDy <= lh * (isHighlight ? 0.58 : 0.48) &&
             ySpread <= lh * (isHighlight ? 0.85 : 0.68) &&
@@ -6928,7 +6947,7 @@
             const simplified = [{ x: first.x, y: first.y }];
             for (let i = 1; i < rawPoints.length - 1; i++) {
               const prev = simplified[simplified.length - 1];
-              if (Math.hypot(rawPoints[i].x - prev.x, rawPoints[i].y - prev.y) >= 4) {
+              if (Math.hypot(rawPoints[i].x - prev.x, rawPoints[i].y - prev.y) >= 3) {
                 simplified.push({ x: rawPoints[i].x, y: rawPoints[i].y });
               }
             }
@@ -7841,7 +7860,8 @@
               color: notebook.preferences.highlightColor || '#facc15',
               lineHeight: config.lineHeight,
               marginTop: config.marginTop,
-              baseWidth: notebook.preferences.baseWidth
+              baseWidth: notebook.preferences.baseWidth,
+              snapToLine: notebook.preferences.highlightSnap !== false
             });
             if (liveHl) drawPageAnnotation(ctx, liveHl, true);
           }
@@ -9369,17 +9389,21 @@
         function syncZoomUI() {
           const dock = document.getElementById('draw-zoom-dock');
           const subtools = document.getElementById('draw-subtools');
+          const hlSubtools = document.getElementById('highlight-subtools');
           const pageCv = document.getElementById('handwriting-page-canvas');
           const scrollEl = document.getElementById('hw-paper-scroll');
           const snapDivider = document.getElementById('math-snap-divider');
           const snapBtn = document.getElementById('btn-math-snap');
+          const hlSnapBtn = document.getElementById('btn-highlight-snap');
           const isDraw = runtime.mode === 'draw';
+          const isHighlight = runtime.mode === 'highlight';
           const isErase = runtime.mode === 'erase';
-          const isAnnotate = runtime.mode === 'highlight' || runtime.mode === 'underline';
+          const isAnnotate = isHighlight || runtime.mode === 'underline';
           const isCanvasInteractive = isDraw || isErase;
 
-          if (dock) dock.classList.toggle('visible', isDraw);
+          if (dock) dock.classList.toggle('visible', isDraw || isHighlight);
           if (subtools) subtools.classList.toggle('hidden', !isDraw);
+          if (hlSubtools) hlSubtools.classList.toggle('hidden', !isHighlight);
 
           const showSnapToggle = isDraw && (runtime.drawTool === 'math' || runtime.drawTool === 'move');
           const snapOn = notebook.preferences.mathSnap !== false;
@@ -9388,6 +9412,15 @@
             snapBtn.classList.toggle('hidden', !showSnapToggle);
             snapBtn.classList.toggle('snap-on', snapOn);
             snapBtn.setAttribute('aria-pressed', snapOn ? 'true' : 'false');
+          }
+
+          const hlSnapOn = notebook.preferences.highlightSnap !== false;
+          if (hlSnapBtn) {
+            hlSnapBtn.classList.toggle('snap-on', hlSnapOn);
+            hlSnapBtn.setAttribute('aria-pressed', hlSnapOn ? 'true' : 'false');
+            hlSnapBtn.title = hlSnapOn
+              ? 'Bắt dính dòng kẻ: Đang bật (tô thẳng trên dòng). Nhấn để tô tự do.'
+              : 'Bắt dính dòng kẻ: Đang tắt (tô tự do). Nhấn để bật bắt dính dòng kẻ.';
           }
 
           document.querySelectorAll('[data-draw-tool]').forEach(btn => {
@@ -9539,7 +9572,8 @@
                 : (pref.underlineColor || '#dc2626'),
               lineHeight: cfg.lineHeight,
               marginTop: cfg.marginTop,
-              baseWidth: pref.baseWidth
+              baseWidth: pref.baseWidth,
+              snapToLine: annType === 'highlight' ? (pref.highlightSnap !== false) : true
             });
             if (ann) {
               page.annotations.push(ann);
@@ -10841,6 +10875,22 @@
             });
           }
 
+          const hlSnapBtn = document.getElementById('btn-highlight-snap');
+          if (hlSnapBtn) {
+            hlSnapBtn.addEventListener('click', (e) => {
+              if (Date.now() < dockSuppressClickUntil) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+              }
+              notebook.preferences.highlightSnap = notebook.preferences.highlightSnap === false;
+              saveNotebookToStorage();
+              syncZoomUI();
+              renderHandwritingPage();
+              showToast(notebook.preferences.highlightSnap ? 'Đã bật bắt dính dòng kẻ (tô theo dòng).' : 'Đã tắt bắt dính (tô sáng tự do).');
+            });
+          }
+
           const drawDock = document.getElementById('draw-zoom-dock');
           const paperStageEl = document.getElementById('paper-stage');
           let dockDrag = null;
@@ -11287,6 +11337,7 @@
               mode: runtime.mode,
               drawTool: runtime.drawTool,
               mathSnap: notebook.preferences.mathSnap !== false,
+              highlightSnap: notebook.preferences.highlightSnap !== false,
               zoom: runtime.zoom,
               inkColor: notebook.preferences.inkColor,
               highlightColor: notebook.preferences.highlightColor,
