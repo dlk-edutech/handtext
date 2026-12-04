@@ -237,6 +237,70 @@
         outline-offset: 1px;
       }
 
+      .ink-custom-swatch {
+        position: relative;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        background: transparent;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: transform 0.12s ease, border-color 0.12s ease;
+      }
+
+      .ink-custom-swatch:hover {
+        transform: scale(1.1);
+      }
+
+      .ink-custom-swatch.active {
+        border-color: var(--ink-primary);
+      }
+
+      .ink-custom-swatch:focus-within {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .ink-custom-swatch-core {
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        background: var(--custom-color, var(--bg-bar));
+        color: var(--custom-icon-color, var(--ink-secondary));
+        border: 1px solid rgba(28, 25, 23, 0.22);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        transition: background-color 0.12s ease, color 0.12s ease;
+      }
+
+      .ink-custom-swatch-core svg {
+        width: 11px;
+        height: 11px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .ink-custom-swatch input[type="color"] {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+        border: 0;
+        padding: 0;
+      }
+
       /* Segmented width selector */
       .seg-group {
         display: inline-flex;
@@ -1330,6 +1394,142 @@
       #highlight-subtools.hidden {
         display: none;
       }
+      .hl-size-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 6px 0 4px;
+      }
+      .hl-color-anchor {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+      }
+      .hl-size-preview-btn {
+        appearance: none;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border-radius: 7px;
+        border: 1px solid transparent;
+        background: transparent;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: background-color 0.14s ease, border-color 0.14s ease;
+      }
+      .hl-size-preview-btn:hover,
+      .hl-size-preview-btn[aria-expanded="true"] {
+        background: rgba(28, 25, 23, 0.07);
+        border-color: var(--border-subtle);
+      }
+      .hl-size-dot {
+        display: block;
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: #facc15;
+        opacity: 0.86;
+        box-shadow: inset 0 0 0 1px rgba(28, 25, 23, 0.22);
+        transition: width 0.08s ease, height 0.08s ease, background-color 0.12s ease;
+      }
+      .hl-color-popover {
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 10px);
+        transform: translateX(-50%);
+        z-index: 45;
+        display: none;
+        align-items: center;
+        gap: 2px;
+        padding: 4px 6px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--border-strong);
+        box-shadow: var(--shadow-pop);
+        white-space: nowrap;
+      }
+      .hl-color-popover.open {
+        display: inline-flex;
+      }
+      .hl-color-popover.open-below {
+        bottom: auto;
+        top: calc(100% + 10px);
+      }
+      .hl-pop-divider {
+        width: 1px;
+        height: 18px;
+        background: var(--border-subtle);
+        margin: 0 3px;
+        flex-shrink: 0;
+      }
+      .hl-custom-color-btn {
+        position: relative;
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-bar);
+        color: var(--ink-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+      }
+      .hl-custom-color-btn:hover {
+        transform: scale(1.06);
+        border-color: var(--border-strong);
+        color: var(--ink-primary);
+      }
+      .hl-custom-color-btn.active {
+        border-color: var(--ink-primary);
+        box-shadow: 0 0 0 1.5px var(--ink-primary);
+        color: var(--ink-primary);
+      }
+      .hl-custom-color-btn input[type="color"] {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+        border: 0;
+        padding: 0;
+      }
+      .hl-custom-color-btn svg {
+        width: 15px;
+        height: 15px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        pointer-events: none;
+      }
+      .hl-size-slider {
+        width: 96px;
+        height: 20px;
+        margin: 0;
+        accent-color: #0f766e;
+        cursor: pointer;
+        touch-action: pan-x;
+      }
+      .hl-size-val {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--ink-secondary);
+        font-variant-numeric: tabular-nums;
+        min-width: 30px;
+        text-align: right;
+        white-space: nowrap;
+      }
 
       /* Responsive tuning: keep writing area maximized & touch targets comfortable on mobile */
       @media (max-width: 820px) {
@@ -1391,6 +1591,18 @@
           width: 19px;
           height: 19px;
         }
+        .ink-custom-swatch {
+          width: 32px;
+          height: 32px;
+        }
+        .ink-custom-swatch-core {
+          width: 21px;
+          height: 21px;
+        }
+        .ink-custom-swatch-core svg {
+          width: 13px;
+          height: 13px;
+        }
         #draw-zoom-dock {
           padding: 4px 5px;
           gap: 2px;
@@ -1423,6 +1635,13 @@
         .zoom-label-sm-hide,
         .snap-label-sm-hide {
           display: none;
+        }
+        .hl-size-control {
+          gap: 5px;
+          padding: 0 4px;
+        }
+        .hl-size-slider {
+          width: 78px;
         }
       }
 
@@ -1623,6 +1842,18 @@
             <button type="button" class="ink-swatch" data-hw-color="#dc2626" style="--swatch-color:#dc2626" aria-label="Mực đỏ" title="Mực đỏ"></button>
             <button type="button" class="ink-swatch" data-hw-color="#15803d" style="--swatch-color:#15803d" aria-label="Mực xanh lá" title="Mực xanh lá"></button>
             <button type="button" class="ink-swatch" data-hw-color="#7e22ce" style="--swatch-color:#7e22ce" aria-label="Mực tím" title="Mực tím"></button>
+            <label class="ink-custom-swatch" data-hw-custom-wrap title="Chọn màu mực tùy chọn">
+              <input type="color" id="bar-ink-custom-color" data-hw-custom-color value="#1d4ed8" aria-label="Chọn màu mực tùy chọn" />
+              <span class="ink-custom-swatch-core" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="13.5" cy="6.5" r="1.4" fill="currentColor" stroke="none" />
+                  <circle cx="17.5" cy="10.5" r="1.4" fill="currentColor" stroke="none" />
+                  <circle cx="8.5" cy="7.5" r="1.4" fill="currentColor" stroke="none" />
+                  <circle cx="6.5" cy="12.5" r="1.4" fill="currentColor" stroke="none" />
+                  <path d="M12 2a10 10 0 0 0 0 20 1.6 1.6 0 0 0 1.6-1.6c0-.4-.15-.78-.4-1.06a1.6 1.6 0 0 1 1.2-2.66H16a6 6 0 0 0 6-6c0-4.96-4.48-8.68-10-8.68Z" />
+                </svg>
+              </span>
+            </label>
           </div>
 
           <div class="ink-swatches hide-md hidden" id="bar-hl-swatches" role="group" aria-label="Màu tô sáng">
@@ -1631,6 +1862,18 @@
             <button type="button" class="ink-swatch" data-hl-color="#f472b6" style="--swatch-color:#f472b6" aria-label="Tô sáng hồng" title="Tô sáng hồng"></button>
             <button type="button" class="ink-swatch" data-hl-color="#60a5fa" style="--swatch-color:#60a5fa" aria-label="Tô sáng xanh dương" title="Tô sáng xanh dương"></button>
             <button type="button" class="ink-swatch" data-hl-color="#fb923c" style="--swatch-color:#fb923c" aria-label="Tô sáng cam" title="Tô sáng cam"></button>
+            <label class="ink-custom-swatch" data-hl-custom-wrap title="Chọn màu tô sáng tùy chọn">
+              <input type="color" id="bar-hl-custom-color" data-hl-custom-color value="#facc15" aria-label="Chọn màu tô sáng tùy chọn" />
+              <span class="ink-custom-swatch-core" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="13.5" cy="6.5" r="1.4" fill="currentColor" stroke="none" />
+                  <circle cx="17.5" cy="10.5" r="1.4" fill="currentColor" stroke="none" />
+                  <circle cx="8.5" cy="7.5" r="1.4" fill="currentColor" stroke="none" />
+                  <circle cx="6.5" cy="12.5" r="1.4" fill="currentColor" stroke="none" />
+                  <path d="M12 2a10 10 0 0 0 0 20 1.6 1.6 0 0 0 1.6-1.6c0-.4-.15-.78-.4-1.06a1.6 1.6 0 0 1 1.2-2.66H16a6 6 0 0 0 6-6c0-4.96-4.48-8.68-10-8.68Z" />
+                </svg>
+              </span>
+            </label>
           </div>
         </div>
 
@@ -1824,6 +2067,57 @@
               </svg>
               <span>Bắt dính</span>
             </button>
+            <div class="zoom-divider" aria-hidden="true"></div>
+            <div class="hl-size-control" title="Kéo thanh trượt để chỉnh kích thước nét tô sáng">
+              <div class="hl-color-anchor" id="hl-color-anchor">
+                <button
+                  type="button"
+                  class="hl-size-preview-btn"
+                  id="btn-hl-color-picker"
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                  aria-label="Chọn màu tô sáng"
+                  title="Nhấn để chọn màu tô sáng"
+                >
+                  <span class="hl-size-dot" id="hl-size-dot"></span>
+                </button>
+                <div
+                  class="hl-color-popover"
+                  id="hl-color-popover"
+                  role="dialog"
+                  aria-label="Bảng chọn màu tô sáng"
+                  aria-hidden="true"
+                >
+                  <button type="button" class="ink-swatch active" data-hl-color="#facc15" style="--swatch-color:#facc15" aria-label="Tô sáng vàng" title="Vàng"></button>
+                  <button type="button" class="ink-swatch" data-hl-color="#4ade80" style="--swatch-color:#4ade80" aria-label="Tô sáng xanh lá" title="Xanh lá"></button>
+                  <button type="button" class="ink-swatch" data-hl-color="#f472b6" style="--swatch-color:#f472b6" aria-label="Tô sáng hồng" title="Hồng"></button>
+                  <button type="button" class="ink-swatch" data-hl-color="#60a5fa" style="--swatch-color:#60a5fa" aria-label="Tô sáng xanh dương" title="Xanh dương"></button>
+                  <button type="button" class="ink-swatch" data-hl-color="#fb923c" style="--swatch-color:#fb923c" aria-label="Tô sáng cam" title="Cam"></button>
+                  <div class="hl-pop-divider" aria-hidden="true"></div>
+                  <label class="hl-custom-color-btn" id="hl-custom-color-wrap" title="Chọn màu tô sáng tùy chỉnh">
+                    <input type="color" id="hl-custom-color-input" value="#facc15" aria-label="Chọn màu tô sáng tùy chỉnh" />
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="13.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
+                      <circle cx="17.5" cy="10.5" r="1.2" fill="currentColor" stroke="none" />
+                      <circle cx="8.5" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
+                      <circle cx="6.5" cy="12.5" r="1.2" fill="currentColor" stroke="none" />
+                      <path d="M12 2a10 10 0 0 0 0 20 1.6 1.6 0 0 0 1.6-1.6c0-.4-.15-.78-.4-1.06a1.6 1.6 0 0 1 1.2-2.66H16a6 6 0 0 0 6-6c0-4.96-4.48-8.68-10-8.68Z" />
+                    </svg>
+                  </label>
+                </div>
+              </div>
+              <input
+                type="range"
+                id="hl-size-slider"
+                class="hl-size-slider"
+                min="10"
+                max="64"
+                step="2"
+                value="28"
+                aria-label="Kích thước nét tô sáng"
+              />
+              <span class="hl-size-val" id="hl-size-val">28px</span>
+            </div>
           </div>
         </div>
       </main>
@@ -1848,6 +2142,18 @@
             <button type="button" class="ink-swatch" data-hw-color="#dc2626" style="--swatch-color:#dc2626" aria-label="Mực đỏ"></button>
             <button type="button" class="ink-swatch" data-hw-color="#15803d" style="--swatch-color:#15803d" aria-label="Mực xanh lá"></button>
             <button type="button" class="ink-swatch" data-hw-color="#7e22ce" style="--swatch-color:#7e22ce" aria-label="Mực tím"></button>
+            <label class="ink-custom-swatch" data-hw-custom-wrap title="Chọn màu mực tùy chọn">
+              <input type="color" id="pop-ink-custom-color" data-hw-custom-color value="#1d4ed8" aria-label="Chọn màu mực tùy chọn" />
+              <span class="ink-custom-swatch-core" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="13.5" cy="6.5" r="1.4" fill="currentColor" stroke="none" />
+                  <circle cx="17.5" cy="10.5" r="1.4" fill="currentColor" stroke="none" />
+                  <circle cx="8.5" cy="7.5" r="1.4" fill="currentColor" stroke="none" />
+                  <circle cx="6.5" cy="12.5" r="1.4" fill="currentColor" stroke="none" />
+                  <path d="M12 2a10 10 0 0 0 0 20 1.6 1.6 0 0 0 1.6-1.6c0-.4-.15-.78-.4-1.06a1.6 1.6 0 0 1 1.2-2.66H16a6 6 0 0 0 6-6c0-4.96-4.48-8.68-10-8.68Z" />
+                </svg>
+              </span>
+            </label>
           </div>
           <div class="ink-swatches hidden" id="pop-hl-swatches" role="group" aria-label="Chọn màu tô sáng">
             <button type="button" class="ink-swatch active" data-hl-color="#facc15" style="--swatch-color:#facc15" aria-label="Tô sáng vàng"></button>
@@ -1855,6 +2161,18 @@
             <button type="button" class="ink-swatch" data-hl-color="#f472b6" style="--swatch-color:#f472b6" aria-label="Tô sáng hồng"></button>
             <button type="button" class="ink-swatch" data-hl-color="#60a5fa" style="--swatch-color:#60a5fa" aria-label="Tô sáng xanh dương"></button>
             <button type="button" class="ink-swatch" data-hl-color="#fb923c" style="--swatch-color:#fb923c" aria-label="Tô sáng cam"></button>
+            <label class="ink-custom-swatch" data-hl-custom-wrap title="Chọn màu tô sáng tùy chọn">
+              <input type="color" id="pop-hl-custom-color" data-hl-custom-color value="#facc15" aria-label="Chọn màu tô sáng tùy chọn" />
+              <span class="ink-custom-swatch-core" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="13.5" cy="6.5" r="1.4" fill="currentColor" stroke="none" />
+                  <circle cx="17.5" cy="10.5" r="1.4" fill="currentColor" stroke="none" />
+                  <circle cx="8.5" cy="7.5" r="1.4" fill="currentColor" stroke="none" />
+                  <circle cx="6.5" cy="12.5" r="1.4" fill="currentColor" stroke="none" />
+                  <path d="M12 2a10 10 0 0 0 0 20 1.6 1.6 0 0 0 1.6-1.6c0-.4-.15-.78-.4-1.06a1.6 1.6 0 0 1 1.2-2.66H16a6 6 0 0 0 6-6c0-4.96-4.48-8.68-10-8.68Z" />
+                </svg>
+              </span>
+            </label>
           </div>
         </div>
         <hr class="pop-hr" />
@@ -3798,7 +4116,8 @@
             smartThickThin: true,
             pauseMs: 800,
             mathSnap: true,
-            highlightSnap: true
+            highlightSnap: true,
+            highlightSize: 28
           };
         }
 
@@ -3841,7 +4160,10 @@
               smartThickThin: rawPref.smartThickThin !== false,
               pauseMs: normalizeHandwritingPauseMs(rawPref.pauseMs),
               mathSnap: rawPref.mathSnap !== false,
-              highlightSnap: rawPref.highlightSnap !== false
+              highlightSnap: rawPref.highlightSnap !== false,
+              highlightSize: (typeof rawPref.highlightSize === 'number' && Number.isFinite(rawPref.highlightSize))
+                ? hwClamp(Math.round(rawPref.highlightSize), 10, 64)
+                : defPref.highlightSize
             };
             const rawPages = Array.isArray(parsed.pages) ? parsed.pages : [];
             const pages = rawPages
@@ -6902,7 +7224,9 @@
           const isHighlight = options.type === 'highlight';
           const allowLineSnap = options.snapToLine !== false;
           const thickness = isHighlight
-            ? hwClamp(Math.round(lh * 0.64), 18, 52)
+            ? (typeof options.highlightSize === 'number' && Number.isFinite(options.highlightSize)
+                ? hwClamp(Math.round(options.highlightSize), 10, 64)
+                : hwClamp(Math.round(lh * 0.64), 18, 52))
             : hwClamp((options.baseWidth ?? 4.2) * 0.66, 2.0, 4.6);
 
           let minY = Infinity, maxY = -Infinity, sumY = 0;
@@ -7861,7 +8185,8 @@
               lineHeight: config.lineHeight,
               marginTop: config.marginTop,
               baseWidth: notebook.preferences.baseWidth,
-              snapToLine: notebook.preferences.highlightSnap !== false
+              snapToLine: notebook.preferences.highlightSnap !== false,
+              highlightSize: notebook.preferences.highlightSize
             });
             if (liveHl) drawPageAnnotation(ctx, liveHl, true);
           }
@@ -9386,6 +9711,59 @@
           syncSettingsUI();
         }
 
+        function setHighlightColorPopoverOpen(open) {
+          const pop = document.getElementById('hl-color-popover');
+          const btn = document.getElementById('btn-hl-color-picker');
+          if (!pop || !btn) return;
+          const next = Boolean(open);
+          pop.classList.toggle('open', next);
+          pop.setAttribute('aria-hidden', next ? 'false' : 'true');
+          btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+          if (next) {
+            pop.style.marginLeft = '0px';
+            const btnRect = btn.getBoundingClientRect();
+            const openBelow = btnRect.top < 115;
+            pop.classList.toggle('open-below', openBelow);
+            const popRect = pop.getBoundingClientRect();
+            const pad = 10;
+            if (popRect.right > window.innerWidth - pad) {
+              pop.style.marginLeft = Math.round(window.innerWidth - pad - popRect.right) + 'px';
+            } else if (popRect.left < pad) {
+              pop.style.marginLeft = Math.round(pad - popRect.left) + 'px';
+            }
+          }
+        }
+
+        function syncHighlightSizeUI() {
+          const pref = notebook.preferences;
+          const size = hwClamp(Math.round(pref.highlightSize ?? 28), 10, 64);
+          const color = pref.highlightColor || '#facc15';
+          const slider = document.getElementById('hl-size-slider');
+          const valEl = document.getElementById('hl-size-val');
+          const dotEl = document.getElementById('hl-size-dot');
+          const customInput = document.getElementById('hl-custom-color-input');
+          const customWrap = document.getElementById('hl-custom-color-wrap');
+          if (slider && String(slider.value) !== String(size)) {
+            slider.value = String(size);
+          }
+          if (valEl) valEl.textContent = size + 'px';
+          if (dotEl) {
+            const dotPx = Math.round(hwClamp(4 + ((size - 10) / (64 - 10)) * 14, 4, 18));
+            dotEl.style.width = dotPx + 'px';
+            dotEl.style.height = dotPx + 'px';
+            dotEl.style.backgroundColor = color;
+          }
+          if (customInput && /^#[0-9a-f]{6}$/i.test(color)) {
+            customInput.value = color;
+          }
+          if (customWrap) {
+            const presetColors = ['#facc15', '#4ade80', '#f472b6', '#60a5fa', '#fb923c'];
+            const isCustom = !presetColors.includes(color.toLowerCase());
+            customWrap.classList.toggle('active', isCustom);
+            customWrap.style.backgroundColor = isCustom ? color : '';
+          }
+        }
+
         function syncZoomUI() {
           const dock = document.getElementById('draw-zoom-dock');
           const subtools = document.getElementById('draw-subtools');
@@ -9404,6 +9782,7 @@
           if (dock) dock.classList.toggle('visible', isDraw || isHighlight);
           if (subtools) subtools.classList.toggle('hidden', !isDraw);
           if (hlSubtools) hlSubtools.classList.toggle('hidden', !isHighlight);
+          if (!isHighlight) setHighlightColorPopoverOpen(false);
 
           const showSnapToggle = isDraw && (runtime.drawTool === 'math' || runtime.drawTool === 'move');
           const snapOn = notebook.preferences.mathSnap !== false;
@@ -9422,6 +9801,7 @@
               ? 'Bắt dính dòng kẻ: Đang bật (tô thẳng trên dòng). Nhấn để tô tự do.'
               : 'Bắt dính dòng kẻ: Đang tắt (tô tự do). Nhấn để bật bắt dính dòng kẻ.';
           }
+          syncHighlightSizeUI();
 
           document.querySelectorAll('[data-draw-tool]').forEach(btn => {
             const active = btn.getAttribute('data-draw-tool') === runtime.drawTool && !runtime.drawPanTool;
@@ -9573,7 +9953,8 @@
               lineHeight: cfg.lineHeight,
               marginTop: cfg.marginTop,
               baseWidth: pref.baseWidth,
-              snapToLine: annType === 'highlight' ? (pref.highlightSnap !== false) : true
+              snapToLine: annType === 'highlight' ? (pref.highlightSnap !== false) : true,
+              highlightSize: annType === 'highlight' ? pref.highlightSize : undefined
             });
             if (ann) {
               page.annotations.push(ann);
@@ -9704,13 +10085,53 @@
 
           const activeInk = isUnderline ? (pref.underlineColor || '#dc2626') : (pref.inkColor || '#1d4ed8');
           const activeHl = pref.highlightColor || '#facc15';
+          const isLightHex = (hex) => {
+            if (typeof hex !== 'string' || !/^#[0-9a-f]{6}$/i.test(hex)) return true;
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return (0.299 * r + 0.587 * g + 0.114 * b) > 165;
+          };
+
+          const inkPresets = ['#1d4ed8', '#0f172a', '#dc2626', '#15803d', '#7e22ce'];
+          const hlPresets = ['#facc15', '#4ade80', '#f472b6', '#60a5fa', '#fb923c'];
+          const isCustomInk = !inkPresets.includes(activeInk.toLowerCase());
+          const isCustomHl = !hlPresets.includes(activeHl.toLowerCase());
 
           document.querySelectorAll('[data-hw-color]').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-hw-color') === activeInk);
+            btn.classList.toggle('active', btn.getAttribute('data-hw-color').toLowerCase() === activeInk.toLowerCase());
           });
+          document.querySelectorAll('[data-hw-custom-color]').forEach(input => {
+            if (/^#[0-9a-f]{6}$/i.test(activeInk)) input.value = activeInk;
+          });
+          document.querySelectorAll('[data-hw-custom-wrap]').forEach(wrap => {
+            wrap.classList.toggle('active', isCustomInk);
+            if (isCustomInk) {
+              wrap.style.setProperty('--custom-color', activeInk);
+              wrap.style.setProperty('--custom-icon-color', isLightHex(activeInk) ? '#1c1917' : '#ffffff');
+            } else {
+              wrap.style.removeProperty('--custom-color');
+              wrap.style.removeProperty('--custom-icon-color');
+            }
+          });
+
           document.querySelectorAll('[data-hl-color]').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-hl-color') === activeHl);
+            btn.classList.toggle('active', btn.getAttribute('data-hl-color').toLowerCase() === activeHl.toLowerCase());
           });
+          document.querySelectorAll('[data-hl-custom-color]').forEach(input => {
+            if (/^#[0-9a-f]{6}$/i.test(activeHl)) input.value = activeHl;
+          });
+          document.querySelectorAll('[data-hl-custom-wrap]').forEach(wrap => {
+            wrap.classList.toggle('active', isCustomHl);
+            if (isCustomHl) {
+              wrap.style.setProperty('--custom-color', activeHl);
+              wrap.style.setProperty('--custom-icon-color', isLightHex(activeHl) ? '#1c1917' : '#ffffff');
+            } else {
+              wrap.style.removeProperty('--custom-color');
+              wrap.style.removeProperty('--custom-icon-color');
+            }
+          });
+          syncHighlightSizeUI();
           document.querySelectorAll('[data-hw-width]').forEach(btn => {
             const bw = parseFloat(btn.getAttribute('data-hw-width'));
             btn.classList.toggle('active', Math.abs(bw - pref.baseWidth) < 0.75);
@@ -10891,6 +11312,59 @@
             });
           }
 
+          const hlColorBtn = document.getElementById('btn-hl-color-picker');
+          const hlColorPop = document.getElementById('hl-color-popover');
+          const hlColorAnchor = document.getElementById('hl-color-anchor');
+          if (hlColorBtn && hlColorPop) {
+            hlColorBtn.addEventListener('click', (e) => {
+              if (Date.now() < dockSuppressClickUntil) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+              }
+              e.stopPropagation();
+              setHighlightColorPopoverOpen(!hlColorPop.classList.contains('open'));
+            });
+            document.addEventListener('pointerdown', (e) => {
+              if (!hlColorPop.classList.contains('open')) return;
+              if (hlColorAnchor && hlColorAnchor.contains(e.target)) return;
+              setHighlightColorPopoverOpen(false);
+            });
+            document.addEventListener('keydown', (e) => {
+              if (e.key === 'Escape' && hlColorPop.classList.contains('open')) {
+                setHighlightColorPopoverOpen(false);
+              }
+            });
+          }
+
+          const hlCustomColorInput = document.getElementById('hl-custom-color-input');
+          if (hlCustomColorInput) {
+            const onCustomHlColor = () => {
+              if (hlCustomColorInput.value) {
+                notebook.preferences.highlightColor = hlCustomColorInput.value;
+                saveNotebookToStorage();
+                syncSettingsUI();
+              }
+            };
+            hlCustomColorInput.addEventListener('input', onCustomHlColor);
+            hlCustomColorInput.addEventListener('change', () => {
+              onCustomHlColor();
+              setHighlightColorPopoverOpen(false);
+            });
+          }
+
+          const hlSizeSlider = document.getElementById('hl-size-slider');
+          if (hlSizeSlider) {
+            const onHighlightSizeChange = () => {
+              const raw = parseInt(hlSizeSlider.value, 10);
+              notebook.preferences.highlightSize = hwClamp(Number.isFinite(raw) ? raw : 28, 10, 64);
+              syncHighlightSizeUI();
+              saveNotebookToStorage();
+            };
+            hlSizeSlider.addEventListener('input', onHighlightSizeChange);
+            hlSizeSlider.addEventListener('change', onHighlightSizeChange);
+          }
+
           const drawDock = document.getElementById('draw-zoom-dock');
           const paperStageEl = document.getElementById('paper-stage');
           let dockDrag = null;
@@ -10914,6 +11388,7 @@
           if (drawDock && paperStageEl) {
             drawDock.addEventListener('pointerdown', (e) => {
               if (e.pointerType === 'mouse' && e.button !== 0) return;
+              if (e.target && e.target.closest && e.target.closest('#hl-color-popover, input, select, textarea')) return;
               const stageRect = paperStageEl.getBoundingClientRect();
               const dockRect = drawDock.getBoundingClientRect();
               dockDrag = {
@@ -11042,12 +11517,39 @@
             });
           });
 
+          document.querySelectorAll('[data-hw-custom-color]').forEach(input => {
+            const onCustomInk = () => {
+              if (!input.value) return;
+              if (runtime.mode === 'underline') {
+                notebook.preferences.underlineColor = input.value;
+              } else {
+                notebook.preferences.inkColor = input.value;
+              }
+              saveNotebookToStorage();
+              syncSettingsUI();
+            };
+            input.addEventListener('input', onCustomInk);
+            input.addEventListener('change', onCustomInk);
+          });
+
           document.querySelectorAll('[data-hl-color]').forEach(btn => {
             btn.addEventListener('click', () => {
               notebook.preferences.highlightColor = btn.getAttribute('data-hl-color') || '#facc15';
               saveNotebookToStorage();
               syncSettingsUI();
+              setHighlightColorPopoverOpen(false);
             });
+          });
+
+          document.querySelectorAll('[data-hl-custom-color]').forEach(input => {
+            const onCustomHl = () => {
+              if (!input.value) return;
+              notebook.preferences.highlightColor = input.value;
+              saveNotebookToStorage();
+              syncSettingsUI();
+            };
+            input.addEventListener('input', onCustomHl);
+            input.addEventListener('change', onCustomHl);
           });
 
           document.querySelectorAll('[data-hw-width]').forEach(btn => {
@@ -11338,6 +11840,7 @@
               drawTool: runtime.drawTool,
               mathSnap: notebook.preferences.mathSnap !== false,
               highlightSnap: notebook.preferences.highlightSnap !== false,
+              highlightSize: hwClamp(Math.round(notebook.preferences.highlightSize ?? 28), 10, 64),
               zoom: runtime.zoom,
               inkColor: notebook.preferences.inkColor,
               highlightColor: notebook.preferences.highlightColor,
