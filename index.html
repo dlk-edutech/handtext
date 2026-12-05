@@ -56,12 +56,24 @@
         height: 100dvh;
         height: var(--app-height, 100dvh);
         overflow: hidden;
+        --bar-w: 56px;
+      }
+
+      #workspace-layout {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        min-width: 0;
+        width: 100%;
+        overflow: hidden;
       }
 
       /* Ultra-slim top bar so the writing page occupies ~94-95% of viewport */
       .topbar {
         position: relative;
-        z-index: 40;
+        z-index: 55;
         height: var(--bar-h);
         min-height: var(--bar-h);
         flex-shrink: 0;
@@ -73,6 +85,307 @@
         background: var(--bg-bar);
         border-bottom: 1px solid var(--border-subtle);
         user-select: none;
+      }
+
+      .topbar-drag-handle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 28px;
+        color: var(--ink-muted);
+        cursor: grab;
+        flex-shrink: 0;
+        border-radius: 5px;
+        touch-action: none;
+        transition: color 0.12s ease, background-color 0.12s ease;
+      }
+
+      .topbar-drag-handle:hover {
+        color: var(--ink-primary);
+        background: rgba(28, 25, 23, 0.06);
+      }
+
+      .topbar-drag-handle:active {
+        cursor: grabbing;
+      }
+
+      .topbar-drag-handle svg {
+        width: 12px;
+        height: 12px;
+        fill: currentColor;
+        stroke: none;
+      }
+
+      .tb-lang-btn {
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        min-width: 32px;
+        padding: 0 6px;
+        color: var(--ink-secondary);
+        border-color: var(--border-subtle);
+        background: var(--bg-surface);
+      }
+
+      .tb-lang-btn:hover {
+        color: var(--accent);
+        border-color: rgba(29, 78, 216, 0.28);
+      }
+
+      /* 4-edge dockable toolbar layout */
+      body[data-toolbar-edge="bottom"] #workspace-layout {
+        flex-direction: column;
+      }
+      body[data-toolbar-edge="bottom"] #paper-stage {
+        order: 1;
+      }
+      body[data-toolbar-edge="bottom"] .topbar {
+        order: 2;
+        border-bottom: none;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      body[data-toolbar-edge="left"] #workspace-layout,
+      body[data-toolbar-edge="right"] #workspace-layout {
+        flex-direction: row;
+      }
+      body[data-toolbar-edge="left"] .topbar {
+        order: 0;
+        border-right: 1px solid var(--border-subtle);
+      }
+      body[data-toolbar-edge="right"] .topbar {
+        order: 2;
+        border-left: 1px solid var(--border-subtle);
+      }
+      body[data-toolbar-edge="left"] #paper-stage,
+      body[data-toolbar-edge="right"] #paper-stage {
+        order: 1;
+        width: auto;
+        min-width: 0;
+      }
+
+      body[data-toolbar-edge="left"] .topbar,
+      body[data-toolbar-edge="right"] .topbar {
+        width: var(--bar-w);
+        min-width: var(--bar-w);
+        height: 100%;
+        min-height: 0;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 4px;
+        gap: 6px;
+        border-bottom: none;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: none;
+      }
+      body[data-toolbar-edge="left"] .topbar::-webkit-scrollbar,
+      body[data-toolbar-edge="right"] .topbar::-webkit-scrollbar {
+        display: none;
+      }
+      body[data-toolbar-edge="left"] .topbar .bar-group,
+      body[data-toolbar-edge="right"] .topbar .bar-group {
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        gap: 4px;
+      }
+      body[data-toolbar-edge="left"] .topbar .topbar-drag-handle,
+      body[data-toolbar-edge="right"] .topbar .topbar-drag-handle {
+        width: 28px;
+        height: 14px;
+      }
+      body[data-toolbar-edge="left"] .topbar .topbar-drag-handle svg,
+      body[data-toolbar-edge="right"] .topbar .topbar-drag-handle svg {
+        transform: rotate(90deg);
+      }
+      body[data-toolbar-edge="left"] .topbar .bar-divider,
+      body[data-toolbar-edge="right"] .topbar .bar-divider {
+        width: 28px;
+        height: 1px;
+        margin: 2px 0;
+      }
+      body[data-toolbar-edge="left"] .topbar .tb-pages-trigger,
+      body[data-toolbar-edge="right"] .topbar .tb-pages-trigger {
+        flex-direction: column;
+        width: 44px;
+        min-width: 44px;
+        max-width: 44px;
+        height: auto;
+        padding: 5px 2px;
+        gap: 2px;
+      }
+      body[data-toolbar-edge="left"] .topbar .tb-page-title,
+      body[data-toolbar-edge="right"] .topbar .tb-page-title {
+        display: none;
+      }
+      body[data-toolbar-edge="left"] .topbar .tb-page-counter,
+      body[data-toolbar-edge="right"] .topbar .tb-page-counter {
+        font-size: 10.5px;
+      }
+      body[data-toolbar-edge="left"] .topbar .tb-btn:not(.tb-pages-trigger):not(.tb-lang-btn),
+      body[data-toolbar-edge="right"] .topbar .tb-btn:not(.tb-pages-trigger):not(.tb-lang-btn) {
+        width: 38px;
+        min-width: 38px;
+        height: 34px;
+        padding: 0;
+      }
+      body[data-toolbar-edge="left"] .topbar .tb-btn:not(.tb-pages-trigger):not(.tb-lang-btn) > span,
+      body[data-toolbar-edge="right"] .topbar .tb-btn:not(.tb-pages-trigger):not(.tb-lang-btn) > span {
+        display: none;
+      }
+      body[data-toolbar-edge="left"] .topbar .tb-lang-btn,
+      body[data-toolbar-edge="right"] .topbar .tb-lang-btn {
+        width: 38px;
+        min-width: 38px;
+        height: 28px;
+        padding: 0;
+        font-size: 11px;
+      }
+      body[data-toolbar-edge="left"] .topbar .mode-switch,
+      body[data-toolbar-edge="right"] .topbar .mode-switch {
+        flex-direction: column;
+        width: 44px;
+        padding: 2px;
+        gap: 2px;
+      }
+      body[data-toolbar-edge="left"] .topbar .mode-btn,
+      body[data-toolbar-edge="right"] .topbar .mode-btn {
+        width: 100%;
+        height: 32px;
+        padding: 0;
+        justify-content: center;
+      }
+      body[data-toolbar-edge="left"] .topbar .mode-btn > span,
+      body[data-toolbar-edge="right"] .topbar .mode-btn > span {
+        display: none;
+      }
+      body[data-toolbar-edge="left"] .topbar .mode-btn svg,
+      body[data-toolbar-edge="right"] .topbar .mode-btn svg {
+        display: block !important;
+        width: 16px;
+        height: 16px;
+      }
+      body[data-toolbar-edge="left"] .topbar .ink-swatches,
+      body[data-toolbar-edge="right"] .topbar .ink-swatches {
+        display: grid;
+        grid-template-columns: repeat(2, 22px);
+        gap: 2px;
+        padding: 0;
+        justify-content: center;
+      }
+      body[data-toolbar-edge="left"] .topbar .ink-swatch,
+      body[data-toolbar-edge="right"] .topbar .ink-swatch,
+      body[data-toolbar-edge="left"] .topbar .ink-custom-swatch,
+      body[data-toolbar-edge="right"] .topbar .ink-custom-swatch {
+        width: 22px;
+        height: 22px;
+      }
+      body[data-toolbar-edge="left"] .topbar .ink-swatch::before,
+      body[data-toolbar-edge="right"] .topbar .ink-swatch::before {
+        width: 13px;
+        height: 13px;
+      }
+      body[data-toolbar-edge="left"] .topbar .ink-custom-swatch-core,
+      body[data-toolbar-edge="right"] .topbar .ink-custom-swatch-core {
+        width: 15px;
+        height: 15px;
+      }
+      body[data-toolbar-edge="left"] .topbar .ink-custom-swatch-core svg,
+      body[data-toolbar-edge="right"] .topbar .ink-custom-swatch-core svg {
+        width: 10px;
+        height: 10px;
+      }
+
+      /* Drop-zone preview while dragging the toolbar to a screen edge */
+      #toolbar-edge-preview {
+        position: fixed;
+        z-index: 90;
+        pointer-events: none;
+        display: none;
+        background: rgba(29, 78, 216, 0.14);
+        border: 2px dashed rgba(29, 78, 216, 0.62);
+        border-radius: 8px;
+        transition: all 0.1s ease;
+      }
+      #toolbar-edge-preview.visible {
+        display: block;
+      }
+      #toolbar-edge-preview[data-edge="top"] {
+        top: 4px;
+        left: 4px;
+        right: 4px;
+        height: var(--bar-h);
+      }
+      #toolbar-edge-preview[data-edge="bottom"] {
+        bottom: 28px;
+        left: 4px;
+        right: 4px;
+        height: var(--bar-h);
+      }
+      #toolbar-edge-preview[data-edge="left"] {
+        top: 4px;
+        bottom: 28px;
+        left: 4px;
+        width: var(--bar-w);
+      }
+      #toolbar-edge-preview[data-edge="right"] {
+        top: 4px;
+        bottom: 28px;
+        right: 4px;
+        width: var(--bar-w);
+      }
+
+      /* 4-edge selector inside Settings Popover */
+      .edge-picker-group {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 3px;
+        background: rgba(28, 25, 23, 0.05);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        padding: 2px;
+      }
+      .edge-btn {
+        appearance: none;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--ink-secondary);
+        font-family: var(--font-ui);
+        font-size: 11.5px;
+        font-weight: 500;
+        height: 28px;
+        padding: 0 5px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      }
+      .edge-btn:hover {
+        color: var(--ink-primary);
+      }
+      .edge-btn.active {
+        background: var(--bg-surface);
+        color: var(--accent);
+        border-color: rgba(29, 78, 216, 0.28);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
+      }
+      .edge-btn svg {
+        width: 13px;
+        height: 13px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
       }
 
       .bar-group {
@@ -887,10 +1200,7 @@
       /* Compact Settings Popover */
       .popover-backdrop {
         position: fixed;
-        top: var(--bar-h);
-        left: 0;
-        right: 0;
-        bottom: 0;
+        inset: 0;
         z-index: 50;
         display: none;
       }
@@ -905,7 +1215,7 @@
         right: 10px;
         z-index: 60;
         width: min(304px, calc(100vw - 20px));
-        max-height: calc(var(--app-height, 100dvh) - var(--bar-h) - 18px);
+        max-height: calc(var(--app-height, 100dvh) - var(--bar-h) - 24px);
         overflow-y: auto;
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
@@ -915,6 +1225,34 @@
         display: none;
         flex-direction: column;
         gap: 11px;
+      }
+
+      body[data-toolbar-edge="bottom"] #settings-popover {
+        top: auto;
+        bottom: calc(var(--bar-h) + 32px);
+        right: 10px;
+      }
+
+      body[data-toolbar-edge="left"] #settings-popover {
+        top: auto;
+        right: auto;
+        left: calc(var(--bar-w, 56px) + 8px);
+        bottom: 32px;
+        max-width: calc(100vw - var(--bar-w, 56px) - 16px);
+        max-height: calc(var(--app-height, 100dvh) - 44px);
+      }
+
+      body[data-toolbar-edge="right"] #settings-popover {
+        top: auto;
+        left: auto;
+        right: calc(var(--bar-w, 56px) + 8px);
+        bottom: 32px;
+        max-width: calc(100vw - var(--bar-w, 56px) - 16px);
+        max-height: calc(var(--app-height, 100dvh) - 44px);
+      }
+
+      body:not([data-toolbar-edge="top"]) #app-toast {
+        top: 12px;
       }
 
       #settings-popover.open {
@@ -1666,9 +2004,32 @@
         body[data-pen-mode="highlight"] #app-toast {
           top: calc(var(--bar-h) + 58px);
         }
+        body:not([data-toolbar-edge="top"])[data-pen-mode="draw"] #app-toast,
+        body:not([data-toolbar-edge="top"])[data-pen-mode="highlight"] #app-toast {
+          top: 58px;
+        }
         body[data-pen-mode="draw"] #hw-paper-hint,
         body[data-pen-mode="highlight"] #hw-paper-hint {
           top: 54%;
+        }
+      }
+      @media (max-width: 560px) {
+        #app-shell {
+          --bar-w: 48px;
+        }
+        body[data-toolbar-edge="left"] .topbar .tb-pages-trigger,
+        body[data-toolbar-edge="right"] .topbar .tb-pages-trigger,
+        body[data-toolbar-edge="left"] .topbar .mode-switch,
+        body[data-toolbar-edge="right"] .topbar .mode-switch {
+          width: 40px;
+          min-width: 40px;
+          max-width: 40px;
+        }
+        body[data-toolbar-edge="left"] .topbar .tb-btn:not(.tb-pages-trigger):not(.tb-lang-btn),
+        body[data-toolbar-edge="right"] .topbar .tb-btn:not(.tb-pages-trigger):not(.tb-lang-btn) {
+          width: 36px;
+          min-width: 36px;
+          height: 34px;
         }
       }
 
@@ -1725,10 +2086,21 @@
       }
     </style>
   </head>
-  <body data-pen-mode="write" data-draw-tool="pen" data-zoom="100" data-page-count="1" data-active-page-index="1" data-active-page-words="0" data-active-page-drawings="0" data-active-page-annotations="0">
+  <body data-lang="vi" data-toolbar-edge="top" data-pen-mode="write" data-draw-tool="pen" data-zoom="100" data-page-count="1" data-active-page-index="1" data-active-page-words="0" data-active-page-drawings="0" data-active-page-annotations="0">
     <div id="app-shell">
-      <header class="topbar" role="toolbar" aria-label="Thanh công cụ sổ viết tay">
+      <div id="workspace-layout">
+      <header class="topbar" id="main-topbar" role="toolbar" aria-label="Thanh công cụ sổ viết tay">
         <div class="bar-group">
+          <div class="topbar-drag-handle" id="topbar-drag-handle" aria-hidden="true" title="Kéo thanh công cụ về 1 trong 4 lề màn hình (Trên, Dưới, Trái, Phải)">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="5.5" cy="4" r="1.35" />
+              <circle cx="10.5" cy="4" r="1.35" />
+              <circle cx="5.5" cy="8" r="1.35" />
+              <circle cx="10.5" cy="8" r="1.35" />
+              <circle cx="5.5" cy="12" r="1.35" />
+              <circle cx="10.5" cy="12" r="1.35" />
+            </svg>
+          </div>
           <button
             type="button"
             id="btn-pages-drawer"
@@ -1756,7 +2128,7 @@
               <path d="M12 5v14" />
               <path d="M5 12h14" />
             </svg>
-            <span class="hide-md">Trang mới</span>
+            <span class="hide-md" id="label-new-page">Trang mới</span>
           </button>
         </div>
 
@@ -1905,6 +2277,14 @@
               <line x1="12" y1="9" x2="18" y2="15" />
             </svg>
           </button>
+
+          <button
+            type="button"
+            id="btn-lang-toggle"
+            class="tb-btn tb-lang-btn hide-sm"
+            aria-label="Chuyển đổi ngôn ngữ Việt / Anh"
+            title="Chuyển đổi ngôn ngữ Tiếng Việt / English"
+          >VI</button>
 
           <button
             type="button"
@@ -2121,13 +2501,15 @@
           </div>
         </div>
       </main>
+      </div>
 
       <footer class="app-copyright" aria-label="Thông tin bản quyền">
         <span class="app-copyright-text">
-          © <strong>Dlk Edu Tech</strong> - Phát triển bởi
+          © <strong>Dlk Edu Tech</strong> - <span id="footer-dev-label">Phát triển bởi</span>
           <a href="mailto:tranhongdan@tranphudlk.edu.vn">tranhongdan@tranphudlk.edu.vn</a>
         </span>
       </footer>
+      <div id="toolbar-edge-preview" aria-hidden="true"></div>
     </div>
 
     <!-- Settings Popover -->
@@ -2179,6 +2561,41 @@
       </div>
 
       <div class="pop-section">
+        <div class="pop-row">
+          <span class="pop-label" id="pop-lang-label">Ngôn ngữ</span>
+          <div class="seg-group" role="group" aria-label="Chọn ngôn ngữ">
+            <button type="button" class="seg-btn active" id="btn-lang-vi" data-set-lang="vi" aria-pressed="true">Tiếng Việt</button>
+            <button type="button" class="seg-btn" id="btn-lang-en" data-set-lang="en" aria-pressed="false">English</button>
+          </div>
+        </div>
+        <div>
+          <div class="pop-row" style="margin-bottom:5px">
+            <span class="pop-label" id="pop-edge-label">Vị trí thanh công cụ</span>
+          </div>
+          <div class="edge-picker-group" role="group" aria-label="Vị trí thanh công cụ theo 4 lề màn hình">
+            <button type="button" class="edge-btn active" data-toolbar-edge="top" aria-pressed="true" title="Đưa thanh công cụ lên lề trên">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="3" y1="8.5" x2="21" y2="8.5" /></svg>
+              <span>Trên</span>
+            </button>
+            <button type="button" class="edge-btn" data-toolbar-edge="bottom" aria-pressed="false" title="Đưa thanh công cụ xuống lề dưới">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="3" y1="15.5" x2="21" y2="15.5" /></svg>
+              <span>Dưới</span>
+            </button>
+            <button type="button" class="edge-btn" data-toolbar-edge="left" aria-pressed="false" title="Đưa thanh công cụ sang lề trái">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="8.5" y1="3" x2="8.5" y2="21" /></svg>
+              <span>Trái</span>
+            </button>
+            <button type="button" class="edge-btn" data-toolbar-edge="right" aria-pressed="false" title="Đưa thanh công cụ sang lề phải">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="15.5" y1="3" x2="15.5" y2="21" /></svg>
+              <span>Phải</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <hr class="pop-hr" />
+
+      <div class="pop-section">
         <div class="pop-action-grid">
           <button type="button" class="pop-btn" id="btn-prev-page" aria-label="Trang trước">← Trang trước</button>
           <button type="button" class="pop-btn" id="btn-next-page" aria-label="Trang sau">Trang sau →</button>
@@ -2193,7 +2610,7 @@
 
       <div class="pop-section">
         <div class="pop-row">
-          <span class="pop-label">Độ dày nét</span>
+          <span class="pop-label" id="pop-width-label">Độ dày nét</span>
           <div class="seg-group" role="group" aria-label="Chọn độ dày nét">
             <button type="button" class="seg-btn" data-hw-width="2.4">Mảnh</button>
             <button type="button" class="seg-btn active" data-hw-width="4.2">Vừa</button>
@@ -2202,12 +2619,12 @@
         </div>
 
         <div class="pop-row">
-          <span class="pop-label">Nét bút đậm nhạt</span>
+          <span class="pop-label" id="pop-calligraphy-label">Nét bút đậm nhạt</span>
           <button type="button" class="pop-btn active" id="hw-smart-calligraphy-btn" aria-pressed="true">Đang bật</button>
         </div>
 
         <div class="pop-row">
-          <span class="pop-label">Cỡ dòng</span>
+          <span class="pop-label" id="pop-line-height-label">Cỡ dòng</span>
           <div class="bar-group">
             <button type="button" class="pop-btn" id="btn-line-smaller" aria-label="Thu nhỏ cỡ dòng">A−</button>
             <span class="pop-value" id="line-height-val" style="min-width:36px;text-align:center">44</span>
@@ -2217,7 +2634,7 @@
 
         <div>
           <div class="pop-row">
-            <label class="pop-label" for="hw-pause-slider">Dừng tay để đưa vào dòng</label>
+            <label class="pop-label" id="pop-pause-label" for="hw-pause-slider">Dừng tay để đưa vào dòng</label>
             <span class="pop-value" id="hw-pause-value">0,8s</span>
           </div>
           <input
@@ -4107,6 +4524,14 @@
         // =========================================================================
         // MULTI-PAGE NOTEBOOK STATE & PERSISTENCE
         // =========================================================================
+        function normalizeNotebookLanguage(value) {
+          return value === 'en' ? 'en' : 'vi';
+        }
+
+        function normalizeToolbarEdge(value) {
+          return (value === 'bottom' || value === 'left' || value === 'right') ? value : 'top';
+        }
+
         function createDefaultPreferences() {
           return {
             inkColor: '#1d4ed8',
@@ -4117,15 +4542,20 @@
             pauseMs: 800,
             mathSnap: true,
             highlightSnap: true,
-            highlightSize: 28
+            highlightSize: 28,
+            language: 'vi',
+            toolbarEdge: 'top'
           };
         }
 
+        let notebook = null;
+
         function createPage(indexNumber, opts = {}) {
           const ts = opts.now ?? Date.now();
+          const defaultPrefix = (notebook && notebook.preferences && notebook.preferences.language === 'en') ? 'Page ' : 'Trang ';
           return {
             id: opts.id || ('page_' + ts + '_' + Math.floor(Math.random() * 10000)),
-            title: (opts.title && opts.title.trim()) ? opts.title.trim() : ('Trang ' + indexNumber),
+            title: (opts.title && opts.title.trim()) ? opts.title.trim() : (defaultPrefix + indexNumber),
             createdAt: ts,
             updatedAt: ts,
             lineHeight: hwClamp(opts.lineHeight ?? 44, 28, 84),
@@ -4163,7 +4593,9 @@
               highlightSnap: rawPref.highlightSnap !== false,
               highlightSize: (typeof rawPref.highlightSize === 'number' && Number.isFinite(rawPref.highlightSize))
                 ? hwClamp(Math.round(rawPref.highlightSize), 10, 64)
-                : defPref.highlightSize
+                : defPref.highlightSize,
+              language: normalizeNotebookLanguage(rawPref.language),
+              toolbarEdge: normalizeToolbarEdge(rawPref.toolbarEdge)
             };
             const rawPages = Array.isArray(parsed.pages) ? parsed.pages : [];
             const pages = rawPages
@@ -4206,7 +4638,7 @@
           }
         }
 
-        let notebook = loadNotebookFromStorage();
+        notebook = loadNotebookFromStorage();
 
         function saveNotebookToStorage() {
           try {
@@ -7931,7 +8363,7 @@
               runtime.targetBlankLine !== null);
           dock.classList.toggle('visible', isCustomLine);
           if (isCustomLine && label && runtime.lastLayout) {
-            label.textContent = 'Dòng ' + (runtime.lastLayout.cursorLine + 1);
+            label.textContent = (getLang() === 'en' ? 'Line ' : 'Dòng ') + (runtime.lastLayout.cursorLine + 1);
           }
         }
 
@@ -8831,9 +9263,9 @@
             if (customText) {
               txt.textContent = customText;
             } else if (runtime.isDrawing) {
-              txt.textContent = 'Đang viết... (dừng tay sẽ tự đưa về dòng)';
+              txt.textContent = t('liveWriting');
             } else {
-              txt.textContent = 'Đang chờ nét tiếp theo...';
+              txt.textContent = t('liveWaiting');
             }
           }
         }
@@ -9499,7 +9931,7 @@
               const saveBtn = document.createElement('button');
               saveBtn.type = 'button';
               saveBtn.className = 'page-act-btn';
-              saveBtn.textContent = 'Lưu';
+              saveBtn.textContent = t('save');
               saveBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 commitRenamePage(page.id, input.value);
@@ -9522,10 +9954,10 @@
             const metaEl = document.createElement('div');
             metaEl.className = 'page-meta';
             const countParts = [];
-            countParts.push(wordCount + ' từ');
-            if (drawCount > 0) countParts.push(drawCount + ' nét vẽ');
-            if (annCount > 0) countParts.push(annCount + ' đánh dấu');
-            if (imgCount > 0) countParts.push(imgCount + ' ảnh');
+            countParts.push(wordCount + ' ' + t('unitWords'));
+            if (drawCount > 0) countParts.push(drawCount + ' ' + t('unitDrawings'));
+            if (annCount > 0) countParts.push(annCount + ' ' + t('unitMarks'));
+            if (imgCount > 0) countParts.push(imgCount + ' ' + t('unitImages'));
             countParts.push(formatShortTime(page.updatedAt));
             metaEl.textContent = countParts.join(' · ');
             info.appendChild(metaEl);
@@ -9537,8 +9969,8 @@
               const renameBtn = document.createElement('button');
               renameBtn.type = 'button';
               renameBtn.className = 'page-act-btn';
-              renameBtn.textContent = 'Đổi tên';
-              renameBtn.setAttribute('aria-label', 'Đổi tên "' + page.title + '"');
+              renameBtn.textContent = t('rename');
+              renameBtn.setAttribute('aria-label', t('rename') + ' "' + page.title + '"');
               renameBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 runtime.renamingPageId = page.id;
@@ -9549,8 +9981,8 @@
               const dupBtn = document.createElement('button');
               dupBtn.type = 'button';
               dupBtn.className = 'page-act-btn';
-              dupBtn.textContent = 'Nhân bản';
-              dupBtn.setAttribute('aria-label', 'Nhân bản "' + page.title + '"');
+              dupBtn.textContent = t('duplicate');
+              dupBtn.setAttribute('aria-label', t('duplicate') + ' "' + page.title + '"');
               dupBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 duplicatePage(page.id);
@@ -9559,8 +9991,8 @@
               const delBtn = document.createElement('button');
               delBtn.type = 'button';
               delBtn.className = 'page-act-btn danger' + (isConfirmDel ? ' confirming' : '');
-              delBtn.textContent = isConfirmDel ? 'Xác nhận xóa?' : (notebook.pages.length <= 1 ? 'Làm mới' : 'Xóa');
-              delBtn.setAttribute('aria-label', 'Xóa "' + page.title + '"');
+              delBtn.textContent = isConfirmDel ? t('confirmDeleteShort') : (notebook.pages.length <= 1 ? t('resetPage') : t('delete'));
+              delBtn.setAttribute('aria-label', t('delete') + ' "' + page.title + '"');
               delBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 if (isConfirmDel) {
@@ -9797,9 +10229,7 @@
           if (hlSnapBtn) {
             hlSnapBtn.classList.toggle('snap-on', hlSnapOn);
             hlSnapBtn.setAttribute('aria-pressed', hlSnapOn ? 'true' : 'false');
-            hlSnapBtn.title = hlSnapOn
-              ? 'Bắt dính dòng kẻ: Đang bật (tô thẳng trên dòng). Nhấn để tô tự do.'
-              : 'Bắt dính dòng kẻ: Đang tắt (tô tự do). Nhấn để bật bắt dính dòng kẻ.';
+            hlSnapBtn.title = hlSnapOn ? t('hlSnapTitleOn') : t('hlSnapTitleOff');
           }
           syncHighlightSizeUI();
 
@@ -10060,6 +10490,362 @@
           renderHandwritingPage();
         }
 
+        // =========================================================================
+        // BILINGUAL (VI / EN) & 4-EDGE TOOLBAR DOCKING
+        // =========================================================================
+        const I18N = {
+          vi: {
+            appTitle: 'Sổ Viết Tay',
+            newPage: 'Trang mới',
+            modeWrite: 'Viết',
+            modeDraw: 'Vẽ',
+            modeHighlightFull: 'Tô<span class="hide-sm"> sáng</span>',
+            modeUnderlineFull: 'Gạch<span class="hide-sm"> chân</span>',
+            modeErase: 'Tẩy',
+            newline: 'Dòng',
+            topbarDragTitle: 'Kéo thanh công cụ về 1 trong 4 lề màn hình (Trên, Dưới, Trái, Phải)',
+            langToggleTitle: 'Chuyển đổi ngôn ngữ Tiếng Việt / English',
+            settingsTitle: 'Thêm công cụ, tùy chọn bút & xuất file',
+            drawFree: 'Tự do',
+            drawMath: 'Hình học',
+            drawMove: 'Di chuyển',
+            snap: 'Bắt dính',
+            hlSnapTitleOn: 'Bắt dính dòng kẻ: Đang bật (tô thẳng trên dòng). Nhấn để tô tự do.',
+            hlSnapTitleOff: 'Bắt dính dòng kẻ: Đang tắt (tô tự do). Nhấn để bật bắt dính dòng kẻ.',
+            hlColorBtnTitle: 'Nhấn để chọn màu tô sáng',
+            liveWriting: 'Đang viết... (dừng tay sẽ tự đưa về dòng)',
+            liveWaiting: 'Đang chờ nét tiếp theo...',
+            liveCommit: '↵ Vào dòng',
+            cancel: 'Hủy',
+            toEnd: 'Về cuối',
+            scrollingPage: 'Đang cuộn trang',
+            backToWrite: 'Quay lại viết',
+            cropImg: 'Cắt ảnh',
+            deleteImg: 'Xóa ảnh',
+            done: 'Xong',
+            applyCrop: 'Áp dụng cắt',
+            resetCrop: 'Đặt lại',
+            popLang: 'Ngôn ngữ',
+            popEdge: 'Vị trí thanh công cụ',
+            edgeTop: 'Trên',
+            edgeBottom: 'Dưới',
+            edgeLeft: 'Trái',
+            edgeRight: 'Phải',
+            colorInk: 'Màu mực',
+            colorHighlight: 'Màu tô sáng',
+            colorUnderline: 'Màu gạch chân',
+            prevPage: '← Trang trước',
+            nextPage: 'Trang sau →',
+            scrollPage: 'Cuộn trang',
+            insertSpace: 'Chèn khoảng cách',
+            strokeWidth: 'Độ dày nét',
+            widthThin: 'Mảnh',
+            widthMed: 'Vừa',
+            widthBold: 'Đậm',
+            calligraphy: 'Nét bút đậm nhạt',
+            on: 'Đang bật',
+            off: 'Đang tắt',
+            lineHeight: 'Cỡ dòng',
+            pauseLabel: 'Dừng tay để đưa vào dòng',
+            pasteImg: 'Dán ảnh (Ctrl+V)',
+            uploadImg: 'Chọn ảnh từ máy',
+            exportPng: 'Lưu ảnh PNG',
+            exportJson: 'Sao lưu JSON',
+            importJson: 'Nhập JSON',
+            downloadHtml: 'Tải file HTML',
+            clearAnn: 'Xóa đánh dấu',
+            clearAnnConfirm: 'Xác nhận xóa?',
+            clearDraw: 'Xóa hình vẽ',
+            clearDrawConfirm: 'Xác nhận xóa vẽ?',
+            clearPage: 'Xóa sạch trang',
+            clearPageConfirm: 'Xác nhận xóa trang?',
+            drawerTitle: 'Các trang ghi chú',
+            drawerAddPage: 'Thêm trang mới',
+            footerDev: 'Phát triển bởi',
+            save: 'Lưu',
+            rename: 'Đổi tên',
+            duplicate: 'Nhân bản',
+            delete: 'Xóa',
+            resetPage: 'Làm mới',
+            confirmDeleteShort: 'Xác nhận xóa?',
+            unitWords: 'từ',
+            unitDrawings: 'nét vẽ',
+            unitMarks: 'đánh dấu',
+            unitImages: 'ảnh',
+            toastLangChanged: 'Đã chuyển sang Tiếng Việt.',
+            toastEdgeChanged: {
+              top: 'Đã đưa thanh công cụ lên lề trên.',
+              bottom: 'Đã đưa thanh công cụ xuống lề dưới.',
+              left: 'Đã đưa thanh công cụ sang lề trái.',
+              right: 'Đã đưa thanh công cụ sang lề phải.'
+            },
+            toastHlSnapOn: 'Đã bật bắt dính dòng kẻ (tô theo dòng).',
+            toastHlSnapOff: 'Đã tắt bắt dính (tô sáng tự do).',
+            toastMathSnapOn: 'Đã bật bắt dính thông minh.',
+            toastMathSnapOff: 'Đã tắt bắt dính thông minh.',
+            guideWrite: '<strong>Viết tay:</strong> Viết tự do lên trang — dừng tay để tự đưa chữ vào dòng; viết <strong>\\\\</strong> hoặc nhấn <strong>Dòng</strong> để xuống dòng, chạm giữ lâu tại dòng bất kỳ để viết tiếp tại dòng đó.',
+            guideHighlight: '<strong>Tô sáng &amp; gạch chân:</strong> Chọn <strong>Tô sáng</strong> (bật/tắt <strong>Bắt dính</strong>, kéo chỉnh size, nhấn chấm màu để đổi màu) hoặc <strong>Gạch chân</strong> — nét không làm đẩy chữ.',
+            guideDraw: '<strong>Vẽ tự do &amp; Hình học:</strong> Chọn <strong>Vẽ</strong> rồi chọn <strong>Tự do</strong> để phác thảo, <strong>Hình học</strong> để tự nhận diện đường thẳng, đường tròn, elip, đa giác, đồ thị đa thức, hoặc <strong>Di chuyển</strong> để kéo rời rạc, chỉnh kích thước, xoay hướng với bắt dính thông minh.',
+            guideErase: '<strong>Tẩy xóa &amp; hoàn tác:</strong> Chọn <strong>Tẩy</strong> để xóa từng từ, nét vẽ, tô sáng hoặc gạch chân; nhấn <strong>Backspace / Ctrl+Z</strong> để hoàn tác nhanh.',
+            guideSettings: '<strong>Tùy chọn thêm trong ⋯:</strong> Đổi <strong>ngôn ngữ Việt/Anh</strong>, đặt <strong>thanh công cụ ở 4 lề</strong>, chỉnh <strong>độ dày nét</strong>, <strong>cỡ dòng</strong>, <strong>dán/cắt ảnh</strong> và xuất <strong>PNG / JSON / HTML</strong>.'
+          },
+          en: {
+            appTitle: 'Handwriting Notebook',
+            newPage: 'New page',
+            modeWrite: 'Write',
+            modeDraw: 'Draw',
+            modeHighlightFull: 'Hi<span class="hide-sm">ghlight</span>',
+            modeUnderlineFull: 'Under<span class="hide-sm">line</span>',
+            modeErase: 'Erase',
+            newline: 'Line',
+            topbarDragTitle: 'Drag toolbar to dock at Top, Bottom, Left, or Right edge',
+            langToggleTitle: 'Switch language: Vietnamese / English',
+            settingsTitle: 'More tools, pen settings & export',
+            drawFree: 'Free',
+            drawMath: 'Geometry',
+            drawMove: 'Move',
+            snap: 'Snap',
+            hlSnapTitleOn: 'Line snap: ON (straight along ruled lines). Click for freeform.',
+            hlSnapTitleOff: 'Line snap: OFF (freeform highlight). Click to snap to lines.',
+            hlColorBtnTitle: 'Click to pick highlight color',
+            liveWriting: 'Writing... (pause to auto-flow to line)',
+            liveWaiting: 'Waiting for next stroke...',
+            liveCommit: '↵ Flow',
+            cancel: 'Cancel',
+            toEnd: 'To end',
+            scrollingPage: 'Scrolling page',
+            backToWrite: 'Back to write',
+            cropImg: 'Crop',
+            deleteImg: 'Delete',
+            done: 'Done',
+            applyCrop: 'Apply crop',
+            resetCrop: 'Reset',
+            popLang: 'Language',
+            popEdge: 'Toolbar position',
+            edgeTop: 'Top',
+            edgeBottom: 'Bottom',
+            edgeLeft: 'Left',
+            edgeRight: 'Right',
+            colorInk: 'Ink color',
+            colorHighlight: 'Highlight color',
+            colorUnderline: 'Underline color',
+            prevPage: '← Prev page',
+            nextPage: 'Next page →',
+            scrollPage: 'Scroll page',
+            insertSpace: 'Insert space',
+            strokeWidth: 'Stroke width',
+            widthThin: 'Thin',
+            widthMed: 'Med',
+            widthBold: 'Bold',
+            calligraphy: 'Calligraphy ink',
+            on: 'On',
+            off: 'Off',
+            lineHeight: 'Line height',
+            pauseLabel: 'Auto-flow pause',
+            pasteImg: 'Paste image (Ctrl+V)',
+            uploadImg: 'Upload image',
+            exportPng: 'Export PNG',
+            exportJson: 'Backup JSON',
+            importJson: 'Import JSON',
+            downloadHtml: 'Download HTML',
+            clearAnn: 'Clear highlights',
+            clearAnnConfirm: 'Confirm clear?',
+            clearDraw: 'Clear drawings',
+            clearDrawConfirm: 'Confirm clear?',
+            clearPage: 'Clear entire page',
+            clearPageConfirm: 'Confirm clear page?',
+            drawerTitle: 'Notebook pages',
+            drawerAddPage: 'Add new page',
+            footerDev: 'Developed by',
+            save: 'Save',
+            rename: 'Rename',
+            duplicate: 'Duplicate',
+            delete: 'Delete',
+            resetPage: 'Reset',
+            confirmDeleteShort: 'Confirm?',
+            unitWords: 'words',
+            unitDrawings: 'drawings',
+            unitMarks: 'marks',
+            unitImages: 'images',
+            toastLangChanged: 'Switched to English.',
+            toastEdgeChanged: {
+              top: 'Toolbar docked to Top edge.',
+              bottom: 'Toolbar docked to Bottom edge.',
+              left: 'Toolbar docked to Left edge.',
+              right: 'Toolbar docked to Right edge.'
+            },
+            toastHlSnapOn: 'Line snap enabled (highlights snap to lines).',
+            toastHlSnapOff: 'Line snap disabled (freeform highlight).',
+            toastMathSnapOn: 'Smart snap enabled.',
+            toastMathSnapOff: 'Smart snap disabled.',
+            guideWrite: '<strong>Handwriting:</strong> Write anywhere on the page — pause to auto-flow onto the line; write <strong>\\\\</strong> or click <strong>Line</strong> for a new line, long-press any line to write there.',
+            guideHighlight: '<strong>Highlight &amp; Underline:</strong> Pick <strong>Highlight</strong> (toggle <strong>Snap</strong>, slide thickness, click color dot to change color) or <strong>Underline</strong> — marks never push text.',
+            guideDraw: '<strong>Freehand &amp; Geometry:</strong> Pick <strong>Draw</strong> then choose <strong>Free</strong> to sketch, <strong>Geometry</strong> to auto-recognize lines, circles, ellipses, polygons, and polynomial graphs, or <strong>Move</strong> to drag, resize, and rotate with smart snapping.',
+            guideErase: '<strong>Erase &amp; Undo:</strong> Pick <strong>Erase</strong> to remove words, strokes, highlights, or underlines; press <strong>Backspace / Ctrl+Z</strong> to undo.',
+            guideSettings: '<strong>More options in ⋯:</strong> Switch <strong>VI/EN language</strong>, dock the <strong>toolbar to any of 4 edges</strong>, tune <strong>stroke width</strong>, <strong>line height</strong>, <strong>paste/crop images</strong>, and export <strong>PNG / JSON / HTML</strong>.'
+          }
+        };
+
+        function getLang() {
+          return normalizeNotebookLanguage(notebook && notebook.preferences && notebook.preferences.language);
+        }
+
+        function t(key) {
+          const lang = getLang();
+          const dict = I18N[lang] || I18N.vi;
+          return dict[key] !== undefined ? dict[key] : (I18N.vi[key] !== undefined ? I18N.vi[key] : key);
+        }
+
+        function applyToolbarEdgeUI() {
+          const edge = normalizeToolbarEdge(notebook.preferences.toolbarEdge);
+          notebook.preferences.toolbarEdge = edge;
+          document.body.dataset.toolbarEdge = edge;
+          document.querySelectorAll('[data-toolbar-edge]').forEach(btn => {
+            const active = btn.getAttribute('data-toolbar-edge') === edge;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        }
+
+        function setToolbarEdge(nextEdge, silent = false) {
+          const edge = normalizeToolbarEdge(nextEdge);
+          const changed = notebook.preferences.toolbarEdge !== edge;
+          notebook.preferences.toolbarEdge = edge;
+          applyToolbarEdgeUI();
+          saveNotebookToStorage();
+          setHighlightColorPopoverOpen(false);
+          requestAnimationFrame(() => {
+            resizeAllCanvases();
+            const dock = document.getElementById('draw-zoom-dock');
+            if (dock && dock.classList.contains('custom-pos')) {
+              dock.classList.remove('custom-pos');
+              dock.style.left = '';
+              dock.style.top = '';
+            }
+          });
+          if (!silent && changed) {
+            const msgs = t('toastEdgeChanged');
+            showToast(msgs && msgs[edge] ? msgs[edge] : '');
+          }
+        }
+
+        function applyLanguageUI() {
+          const lang = getLang();
+          document.documentElement.lang = lang;
+          document.body.dataset.lang = lang;
+          document.title = t('appTitle');
+
+          const setText = (id, key) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = t(key);
+          };
+          const setSpan = (selector, key) => {
+            const el = document.querySelector(selector);
+            if (el) el.textContent = t(key);
+          };
+
+          const langBtn = document.getElementById('btn-lang-toggle');
+          if (langBtn) {
+            langBtn.textContent = lang.toUpperCase();
+            langBtn.title = t('langToggleTitle');
+          }
+          document.querySelectorAll('[data-set-lang]').forEach(btn => {
+            const active = btn.getAttribute('data-set-lang') === lang;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+
+          const dragHandle = document.getElementById('topbar-drag-handle');
+          if (dragHandle) dragHandle.title = t('topbarDragTitle');
+          const settingsBtn = document.getElementById('btn-settings');
+          if (settingsBtn) settingsBtn.title = t('settingsTitle');
+
+          setText('label-new-page', 'newPage');
+          setSpan('#btn-mode-write > span', 'modeWrite');
+          setSpan('#btn-mode-draw > span', 'modeDraw');
+          const hlSpan = document.querySelector('#btn-mode-highlight > span');
+          if (hlSpan) hlSpan.innerHTML = t('modeHighlightFull');
+          const ulSpan = document.querySelector('#btn-mode-underline > span');
+          if (ulSpan) ulSpan.innerHTML = t('modeUnderlineFull');
+          setSpan('#btn-mode-erase > span', 'modeErase');
+          setSpan('#btn-newline > span', 'newline');
+
+          setSpan('#btn-draw-pen > span', 'drawFree');
+          setSpan('#btn-draw-math > span', 'drawMath');
+          setSpan('#btn-draw-move > span', 'drawMove');
+          setSpan('#btn-math-snap > span', 'snap');
+          setSpan('#btn-highlight-snap > span', 'snap');
+
+          const hlColorBtn = document.getElementById('btn-hl-color-picker');
+          if (hlColorBtn) hlColorBtn.title = t('hlColorBtnTitle');
+
+          setText('hw-live-commit-btn', 'liveCommit');
+          setText('hw-live-cancel-btn', 'cancel');
+          setText('btn-cursor-to-end', 'toEnd');
+          setSpan('#scroll-mode-dock .scroll-dock-label', 'scrollingPage');
+          setText('btn-exit-scroll-mode', 'backToWrite');
+          setSpan('#btn-img-crop > span', 'cropImg');
+          setSpan('#btn-img-delete > span', 'deleteImg');
+          setText('btn-img-done', 'done');
+          setSpan('#btn-crop-apply > span', 'applyCrop');
+          setText('btn-crop-reset', 'resetCrop');
+          setText('btn-crop-cancel', 'cancel');
+
+          setText('pop-lang-label', 'popLang');
+          setText('pop-edge-label', 'popEdge');
+          setSpan('[data-toolbar-edge="top"] > span', 'edgeTop');
+          setSpan('[data-toolbar-edge="bottom"] > span', 'edgeBottom');
+          setSpan('[data-toolbar-edge="left"] > span', 'edgeLeft');
+          setSpan('[data-toolbar-edge="right"] > span', 'edgeRight');
+          setText('btn-prev-page', 'prevPage');
+          setText('btn-next-page', 'nextPage');
+          setText('btn-mode-scroll', 'scrollPage');
+          setText('btn-space', 'insertSpace');
+          setText('pop-width-label', 'strokeWidth');
+          setSpan('[data-hw-width="2.4"]', 'widthThin');
+          setSpan('[data-hw-width="4.2"]', 'widthMed');
+          setSpan('[data-hw-width="6.4"]', 'widthBold');
+          setText('pop-calligraphy-label', 'calligraphy');
+          setText('pop-line-height-label', 'lineHeight');
+          setText('pop-pause-label', 'pauseLabel');
+          setText('pop-paste-image', 'pasteImg');
+          setText('pop-upload-image', 'uploadImg');
+          setText('btn-export-png', 'exportPng');
+          setText('btn-export-json', 'exportJson');
+          setText('btn-import-json', 'importJson');
+          setText('btn-download-html', 'downloadHtml');
+          setSpan('#pages-drawer .drawer-title', 'drawerTitle');
+          setSpan('#btn-drawer-new-page > span', 'drawerAddPage');
+          setText('footer-dev-label', 'footerDev');
+
+          const guideMap = {
+            write: 'guideWrite',
+            highlight: 'guideHighlight',
+            draw: 'guideDraw',
+            erase: 'guideErase',
+            settings: 'guideSettings'
+          };
+          Object.keys(guideMap).forEach(k => {
+            const li = document.querySelector('#hw-paper-hint [data-guide-mode="' + k + '"]');
+            if (li) li.innerHTML = t(guideMap[k]);
+          });
+        }
+
+        function setLanguage(nextLang, silent = false) {
+          const lang = normalizeNotebookLanguage(nextLang);
+          const changed = notebook.preferences.language !== lang;
+          notebook.preferences.language = lang;
+          saveNotebookToStorage();
+          applyLanguageUI();
+          syncSettingsUI();
+          syncZoomUI();
+          syncLineCursorUI();
+          if (runtime.drawerOpen) renderPagesList();
+          if (!silent && changed) {
+            showToast(t('toastLangChanged'));
+          }
+        }
+
         function syncSettingsUI() {
           const pref = notebook.preferences;
           const page = getActivePage();
@@ -10074,13 +10860,13 @@
 
           if (barInk) {
             barInk.classList.toggle('hidden', isHighlight);
-            barInk.setAttribute('aria-label', isUnderline ? 'Màu gạch chân' : 'Màu mực');
+            barInk.setAttribute('aria-label', isUnderline ? t('colorUnderline') : t('colorInk'));
           }
           if (barHl) barHl.classList.toggle('hidden', !isHighlight);
           if (popInk) popInk.classList.toggle('hidden', isHighlight);
           if (popHl) popHl.classList.toggle('hidden', !isHighlight);
           if (popColorLabel) {
-            popColorLabel.textContent = isHighlight ? 'Màu tô sáng' : isUnderline ? 'Màu gạch chân' : 'Màu mực';
+            popColorLabel.textContent = isHighlight ? t('colorHighlight') : isUnderline ? t('colorUnderline') : t('colorInk');
           }
 
           const activeInk = isUnderline ? (pref.underlineColor || '#dc2626') : (pref.inkColor || '#1d4ed8');
@@ -10142,7 +10928,7 @@
             const on = pref.smartThickThin !== false;
             smartBtn.classList.toggle('active', on);
             smartBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-            smartBtn.textContent = on ? 'Đang bật' : 'Đang tắt';
+            smartBtn.textContent = on ? t('on') : t('off');
           }
 
           const lhVal = document.getElementById('line-height-val');
@@ -10152,14 +10938,17 @@
           const pauseVal = document.getElementById('hw-pause-value');
           const normPause = normalizeHandwritingPauseMs(pref.pauseMs);
           if (pauseSlider) pauseSlider.value = String(normPause);
-          if (pauseVal) pauseVal.textContent = formatHandwritingPauseSeconds(normPause);
+          if (pauseVal) {
+            const formattedPause = formatHandwritingPauseSeconds(normPause);
+            pauseVal.textContent = getLang() === 'en' ? formattedPause.replace(',', '.') : formattedPause;
+          }
 
           const clearAnnBtn = document.getElementById('btn-clear-annotations');
           if (clearAnnBtn) {
             const hasAnns = Array.isArray(page.annotations) && page.annotations.length > 0;
             clearAnnBtn.disabled = !hasAnns;
             clearAnnBtn.classList.toggle('confirming', runtime.confirmClearAnnotations);
-            clearAnnBtn.textContent = runtime.confirmClearAnnotations ? 'Xác nhận xóa?' : 'Xóa đánh dấu';
+            clearAnnBtn.textContent = runtime.confirmClearAnnotations ? t('clearAnnConfirm') : t('clearAnn');
           }
 
           const clearDrawBtn = document.getElementById('btn-clear-drawings');
@@ -10167,13 +10956,13 @@
             const hasDrawings = Array.isArray(page.drawings) && page.drawings.length > 0;
             clearDrawBtn.disabled = !hasDrawings;
             clearDrawBtn.classList.toggle('confirming', runtime.confirmClearDrawings);
-            clearDrawBtn.textContent = runtime.confirmClearDrawings ? 'Xác nhận xóa vẽ?' : 'Xóa hình vẽ';
+            clearDrawBtn.textContent = runtime.confirmClearDrawings ? t('clearDrawConfirm') : t('clearDraw');
           }
 
           const clearBtn = document.getElementById('btn-clear-page');
           if (clearBtn) {
             clearBtn.classList.toggle('confirming', runtime.confirmClearPage);
-            clearBtn.textContent = runtime.confirmClearPage ? 'Xác nhận xóa trang?' : 'Xóa sạch trang';
+            clearBtn.textContent = runtime.confirmClearPage ? t('clearPageConfirm') : t('clearPage');
           }
         }
 
@@ -10200,6 +10989,8 @@
         }
 
         function syncAllUI() {
+          applyToolbarEdgeUI();
+          applyLanguageUI();
           syncHeaderUI();
           syncSettingsUI();
           syncZoomUI();
@@ -11292,7 +12083,7 @@
               saveNotebookToStorage();
               syncZoomUI();
               renderHandwritingPage();
-              showToast(notebook.preferences.mathSnap ? 'Đã bật bắt dính thông minh.' : 'Đã tắt bắt dính thông minh.');
+              showToast(notebook.preferences.mathSnap ? t('toastMathSnapOn') : t('toastMathSnapOff'));
             });
           }
 
@@ -11308,8 +12099,83 @@
               saveNotebookToStorage();
               syncZoomUI();
               renderHandwritingPage();
-              showToast(notebook.preferences.highlightSnap ? 'Đã bật bắt dính dòng kẻ (tô theo dòng).' : 'Đã tắt bắt dính (tô sáng tự do).');
+              showToast(notebook.preferences.highlightSnap ? t('toastHlSnapOn') : t('toastHlSnapOff'));
             });
+          }
+
+          const langToggleBtn = document.getElementById('btn-lang-toggle');
+          if (langToggleBtn) {
+            langToggleBtn.addEventListener('click', () => {
+              setLanguage(getLang() === 'vi' ? 'en' : 'vi');
+            });
+          }
+          document.querySelectorAll('[data-set-lang]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              setLanguage(btn.getAttribute('data-set-lang'));
+            });
+          });
+          document.querySelectorAll('[data-toolbar-edge]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              setToolbarEdge(btn.getAttribute('data-toolbar-edge'));
+            });
+          });
+
+          // Drag main toolbar grip directly toward any of the 4 screen edges to dock
+          const topbarEl = document.getElementById('main-topbar');
+          const topbarDragHandle = document.getElementById('topbar-drag-handle');
+          const edgePreviewEl = document.getElementById('toolbar-edge-preview');
+          if (topbarEl && topbarDragHandle && edgePreviewEl) {
+            let tbDrag = null;
+            const resolveNearestEdge = (clientX, clientY) => {
+              const w = Math.max(1, window.innerWidth);
+              const h = Math.max(1, window.innerHeight);
+              const dTop = clientY / h;
+              const dBottom = (h - clientY) / h;
+              const dLeft = clientX / w;
+              const dRight = (w - clientX) / w;
+              let best = 'top';
+              let minD = dTop;
+              if (dBottom < minD) { minD = dBottom; best = 'bottom'; }
+              if (dLeft < minD) { minD = dLeft; best = 'left'; }
+              if (dRight < minD) { minD = dRight; best = 'right'; }
+              return best;
+            };
+            const startTopbarDrag = (e) => {
+              if (e.pointerType === 'mouse' && e.button !== 0) return;
+              e.preventDefault();
+              tbDrag = {
+                pointerId: e.pointerId,
+                startX: e.clientX,
+                startY: e.clientY,
+                active: false,
+                targetEdge: normalizeToolbarEdge(notebook.preferences.toolbarEdge)
+              };
+              try { topbarDragHandle.setPointerCapture(e.pointerId); } catch (err) {}
+            };
+            topbarDragHandle.addEventListener('pointerdown', startTopbarDrag);
+            topbarDragHandle.addEventListener('pointermove', (e) => {
+              if (!tbDrag || e.pointerId !== tbDrag.pointerId) return;
+              const moved = Math.hypot(e.clientX - tbDrag.startX, e.clientY - tbDrag.startY);
+              if (!tbDrag.active && moved < 8) return;
+              tbDrag.active = true;
+              const nextEdge = resolveNearestEdge(e.clientX, e.clientY);
+              tbDrag.targetEdge = nextEdge;
+              edgePreviewEl.dataset.edge = nextEdge;
+              edgePreviewEl.classList.add('visible');
+            });
+            const endTopbarDrag = (e) => {
+              if (!tbDrag || e.pointerId !== tbDrag.pointerId) return;
+              const wasActive = tbDrag.active;
+              const chosenEdge = tbDrag.targetEdge;
+              tbDrag = null;
+              edgePreviewEl.classList.remove('visible');
+              try { topbarDragHandle.releasePointerCapture(e.pointerId); } catch (err) {}
+              if (wasActive) {
+                setToolbarEdge(chosenEdge);
+              }
+            };
+            topbarDragHandle.addEventListener('pointerup', endTopbarDrag);
+            topbarDragHandle.addEventListener('pointercancel', endTopbarDrag);
           }
 
           const hlColorBtn = document.getElementById('btn-hl-color-picker');
@@ -11841,6 +12707,8 @@
               mathSnap: notebook.preferences.mathSnap !== false,
               highlightSnap: notebook.preferences.highlightSnap !== false,
               highlightSize: hwClamp(Math.round(notebook.preferences.highlightSize ?? 28), 10, 64),
+              language: getLang(),
+              toolbarEdge: normalizeToolbarEdge(notebook.preferences.toolbarEdge),
               zoom: runtime.zoom,
               inkColor: notebook.preferences.inkColor,
               highlightColor: notebook.preferences.highlightColor,
