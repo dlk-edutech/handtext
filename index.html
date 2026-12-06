@@ -2902,7 +2902,18 @@
 
         function detectHandwritingBaseline(strokes, bounds) {
           if (!strokes || strokes.length === 0 || bounds.height < 14) {
-            return { baselineY: bounds.maxY, hasDescenderOrUnderDot: false };
+            return {
+              baselineY: bounds.maxY,
+              hasDescenderOrUnderDot: false,
+              bodyMinY: bounds.minY,
+              bodyMaxY: bounds.maxY,
+              bodyWidth: bounds.width,
+              hasBodyDescender: false,
+              hasUpperDiacritic: false,
+              hasInternalAscender: false,
+              isBlockAngular: true,
+              isFlatLowercaseBody: false
+            };
           }
 
           const metas = [];
@@ -2928,7 +2939,18 @@
           }
 
           if (metas.length === 0) {
-            return { baselineY: bounds.maxY, hasDescenderOrUnderDot: false };
+            return {
+              baselineY: bounds.maxY,
+              hasDescenderOrUnderDot: false,
+              bodyMinY: bounds.minY,
+              bodyMaxY: bounds.maxY,
+              bodyWidth: bounds.width,
+              hasBodyDescender: false,
+              hasUpperDiacritic: false,
+              hasInternalAscender: false,
+              isBlockAngular: true,
+              isFlatLowercaseBody: false
+            };
           }
 
           // Step 1: Identify isolated below-body dots (dấu nặng) and above-body small accents
@@ -3639,7 +3661,134 @@
           detectedBaselineY = hwClamp(detectedBaselineY, minAllowedBaseline, bounds.maxY);
 
           const hasDescenderOrUnderDot = bounds.maxY - detectedBaselineY > Math.max(3, bounds.height * 0.06);
-          return { baselineY: detectedBaselineY, hasDescenderOrUnderDot };
+
+          // --- Upper-profile & stroke-character analysis for lowercase x-height vs cap/ascender height ---
+          const bodyAboveH = Math.max(8, detectedBaselineY - bodyBounds.minY);
+          const bodyAspectAbove = bodyW / bodyAboveH;
+          const hasBodyDescender = (bodyBounds.maxY - detectedBaselineY) >= Math.max(8, bodyAboveH * 0.24);
+          const hasUpperDiacritic = removedUpperDotCount > 0 || (bodyBounds.minY - bounds.minY) >= Math.max(4, bodyAboveH * 0.08);
+
+          const aboveColMinY = new Array(numCols).fill(Infinity);
+          const aboveColMaxY = new Array(numCols).fill(-Infinity);
+          const topBandMask = new Uint8Array(numCols);
+          const midBandMask = new Uint8Array(numCols);
+          const activeAboveMask = new Uint8Array(numCols);
+          const baselineCutoffY = detectedBaselineY + bodyAboveH * 0.08;
+
+          for (const rPts of resampledStrokes) {
+            for (let i = 0; i < rPts.length; i++) {
+              const p = rPts[i];
+              if (p.y > baselineCutoffY) continue;
+              const col = Math.min(numCols - 1, Math.max(0, Math.floor(((p.x - bodyBounds.minX) / bodyW) * numCols)));
+              const clampedY = Math.min(p.y, detectedBaselineY);
+              if (clampedY < aboveColMinY[col]) aboveColMinY[col] = clampedY;
+              if (clampedY > aboveColMaxY[col]) aboveColMaxY[col] = clampedY;
+              activeAboveMask[col] = 1;
+              const relY = hwClamp((clampedY - bodyBounds.minY) / bodyAboveH, 0, 1);
+              if (relY <= 0.24) topBandMask[col] = 1;
+              if (relY >= 0.42 && relY <= 0.92) midBandMask[col] = 1;
+            }
+          }
+
+          let activeAboveCols = 0, topBandCols = 0, midBandCols = 0, maxColSpan = 0;
+          const aboveGroundedCols = [];
+          for (let c = 0; c < numCols; c++) {
+            if (!activeAboveMask[c]) continue;
+            activeAboveCols++;
+            if (topBandMask[c]) topBandCols++;
+            if (midBandMask[c]) midBandCols++;
+            if (aboveColMaxY[c] === -Infinity) continue;
+            const span = Math.max(0, aboveColMaxY[c] - aboveColMinY[c]);
+            if (span > maxColSpan) maxColSpan = span;
+            const relBot = hwClamp((aboveColMaxY[c] - bodyBounds.minY) / bodyAboveH, 0, 1);
+            const relTop = hwClamp((aboveColMinY[c] - bodyBounds.minY) / bodyAboveH, 0, 1);
+            if (relBot >= 0.58 && span >= bodyAboveH * 0.2) {
+              aboveGroundedCols.push({ relTop, span });
+            }
+          }
+          activeAboveCols = Math.max(1, activeAboveCols);
+          const topOcc = topBandCols / activeAboveCols;
+          const midOcc = midBandCols / activeAboveCols;
+
+          let hasInternalAscender = false;
+          if (aboveGroundedCols.length >= 6 && maxColSpan > 0) {
+            const sortedTops = aboveGroundedCols.map(g => g.relTop).sort((a, b) => a - b);
+            const p70Top = sortedTops[Math.min(sortedTops.length - 1, Math.floor(sortedTops.length * 0.7))];
+            let tallCount = 0, shortCount = 0;
+            for (const g of aboveGroundedCols) {
+              if (g.relTop <= 0.16 && g.span >= maxColSpan * 0.76) tallCount++;
+              if (g.relTop >= 0.26 && g.relTop <= 0.72 && g.span <= maxColSpan * 0.74) shortCount++;
+            }
+            const tallFrac = tallCount / aboveGroundedCols.length;
+            const shortFrac = shortCount / aboveGroundedCols.length;
+            if (
+              tallCount >= 1 &&
+              shortCount >= 2 &&
+              tallFrac >= 0.05 &&
+              tallFrac <= 0.74 &&
+              shortFrac >= 0.22 &&
+              p70Top >= 0.26 &&
+              topOcc / Math.max(0.05, midOcc) <= 0.78
+            ) {
+              hasInternalAscender = true;
+            }
+          }
+
+          let totalBodyArcLen = 0, straightStrokeArcLen = 0;
+          let totalTurnSamples = 0, smoothCurvedSamples = 0;
+          for (let sIdx = 0; sIdx < bodyMetas.length; sIdx++) {
+            const meta = bodyMetas[sIdx];
+            const pts = meta.stroke.points;
+            const rPts = resampledStrokes[sIdx];
+            if (!pts || pts.length < 2) continue;
+            const arc = Math.max(1, meta.arcLen);
+            totalBodyArcLen += arc;
+            const chord = Math.hypot(pts[pts.length - 1].x - pts[0].x, pts[pts.length - 1].y - pts[0].y);
+            if (chord / arc >= 0.85) straightStrokeArcLen += arc;
+            if (rPts && rPts.length >= 7) {
+              const step = Math.max(2, Math.min(5, Math.round((bodyAboveH * 0.1) / resampleStep)));
+              for (let i = step; i < rPts.length - step; i++) {
+                const v1x = rPts[i].x - rPts[i - step].x;
+                const v1y = rPts[i].y - rPts[i - step].y;
+                const v2x = rPts[i + step].x - rPts[i].x;
+                const v2y = rPts[i + step].y - rPts[i].y;
+                const l1 = Math.hypot(v1x, v1y);
+                const l2 = Math.hypot(v2x, v2y);
+                if (l1 < 1e-3 || l2 < 1e-3) continue;
+                const cosA = hwClamp((v1x * v2x + v1y * v2y) / (l1 * l2), -1, 1);
+                const deg = (Math.acos(cosA) * 180) / Math.PI;
+                totalTurnSamples++;
+                if (deg >= 10 && deg <= 62) smoothCurvedSamples++;
+              }
+            }
+          }
+          const straightStrokeLenFrac = totalBodyArcLen > 0 ? straightStrokeArcLen / totalBodyArcLen : 1;
+          const smoothCurvedFrac = totalTurnSamples > 0 ? smoothCurvedSamples / totalTurnSamples : 0;
+
+          const isBlockAngular =
+            straightStrokeLenFrac >= 0.58 ||
+            (straightStrokeLenFrac >= 0.34 && smoothCurvedFrac < 0.22) ||
+            (totalTurnSamples >= 4 && smoothCurvedFrac < 0.12);
+
+          const isFlatLowercaseBody =
+            !hasInternalAscender &&
+            !hasBodyDescender &&
+            !isBlockAngular &&
+            bodyAspectAbove >= 1.15 &&
+            bodyAboveH >= 14;
+
+          return {
+            baselineY: detectedBaselineY,
+            hasDescenderOrUnderDot,
+            bodyMinY: bodyBounds.minY,
+            bodyMaxY: bodyBounds.maxY,
+            bodyWidth: bodyW,
+            hasBodyDescender,
+            hasUpperDiacritic,
+            hasInternalAscender,
+            isBlockAngular,
+            isFlatLowercaseBody
+          };
         }
 
         function detectHandwritingNewlineGesture(strokes) {
@@ -3725,12 +3874,42 @@
           return true;
         }
 
-        function normalizeHandwritingClusterToWord(strokes, lineHeight, id) {
+        function computeWriterReferenceCapHeight(words) {
+          if (!Array.isArray(words) || words.length === 0) return null;
+          const samples = [];
+          for (let i = words.length - 1; i >= 0 && samples.length < 6; i--) {
+            const w = words[i];
+            if (!w || w.isLineBreak || w.isSpace) continue;
+            if (w.verticalAlign !== 'baseline') continue;
+            if (typeof w.rawBodyAboveH !== 'number' || !Number.isFinite(w.rawBodyAboveH) || w.rawBodyAboveH < 16) continue;
+            const recencyWeight = Math.pow(0.78, samples.length);
+            if (w.heightClass === 'xheight') {
+              samples.push({ capH: w.rawBodyAboveH / 0.62, weight: recencyWeight * 0.45 });
+            } else {
+              samples.push({ capH: w.rawBodyAboveH, weight: recencyWeight * 1.0 });
+            }
+          }
+          if (samples.length === 0) return null;
+          const latest = samples[0];
+          let sumVal = 0, sumW = 0;
+          for (const s of samples) {
+            const ratio = s.capH / Math.max(1, latest.capH);
+            const compatWeight = (ratio > 1.85 || ratio < 0.54) ? s.weight * 0.2 : s.weight;
+            sumVal += s.capH * compatWeight;
+            sumW += compatWeight;
+          }
+          return sumW > 0 ? sumVal / sumW : latest.capH;
+        }
+
+        function normalizeHandwritingClusterToWord(strokes, lineHeight, id, context) {
           const bounds = computeStrokesBoundingBox(strokes);
           if (!bounds) return null;
 
           const safeLineH = hwClamp(lineHeight || 44, 24, 96);
-          const targetAboveBaseH = safeLineH * 0.68;
+          const targetCapH = safeLineH * 0.68;
+          const targetXHeight = safeLineH * 0.42;
+          const minXHeight = safeLineH * 0.34;
+          const maxXHeight = safeLineH * 0.47;
           const maxAboveBaseH = safeLineH * 0.78;
           const maxBelowBaseH = safeLineH * 0.46;
 
@@ -3740,6 +3919,8 @@
           let scale;
           let verticalAlign = 'baseline';
           let detectedBaselineY = bounds.maxY;
+          let rawBodyAboveH;
+          let heightClass;
 
           if (isTinyDot) {
             const desiredDotH = safeLineH * 0.16;
@@ -3753,10 +3934,41 @@
             const baseInfo = detectHandwritingBaseline(strokes, bounds);
             detectedBaselineY = baseInfo.baselineY;
             const aboveBaselineH = Math.max(12, detectedBaselineY - bounds.minY);
+            const bodyAboveH = Math.max(12, detectedBaselineY - baseInfo.bodyMinY);
             const belowBaselineH = Math.max(0, bounds.maxY - detectedBaselineY);
+            rawBodyAboveH = bodyAboveH;
 
-            const rawScale = targetAboveBaseH / aboveBaselineH;
-            scale = hwClamp(rawScale, 0.06, 1.35);
+            const refCapH = (context && typeof context.referenceCapHeight === 'number' && Number.isFinite(context.referenceCapHeight) && context.referenceCapHeight >= 16)
+              ? context.referenceCapHeight
+              : null;
+            const relToRef = refCapH !== null ? bodyAboveH / refCapH : null;
+
+            if (baseInfo.hasInternalAscender) {
+              heightClass = 'tall';
+              scale = hwClamp(targetCapH / aboveBaselineH, 0.06, 1.35);
+            } else if (baseInfo.hasBodyDescender) {
+              heightClass = 'xheight';
+              const desiredBodyH = (refCapH !== null && relToRef !== null && relToRef >= 0.35 && relToRef <= 0.85)
+                ? hwClamp(bodyAboveH * (targetCapH / refCapH), minXHeight, maxXHeight)
+                : targetXHeight;
+              scale = hwClamp(desiredBodyH / bodyAboveH, 0.06, 1.35);
+            } else if (relToRef !== null && relToRef <= 0.78) {
+              heightClass = 'xheight';
+              const naturalH = bodyAboveH * (targetCapH / refCapH);
+              const minAllowH = relToRef < 0.45 ? safeLineH * 0.3 : minXHeight;
+              const desiredBodyH = hwClamp(naturalH, minAllowH, maxXHeight);
+              scale = hwClamp(desiredBodyH / bodyAboveH, 0.06, 1.35);
+            } else if (baseInfo.isFlatLowercaseBody) {
+              heightClass = 'xheight';
+              const desiredBodyH = (refCapH !== null && relToRef !== null && relToRef <= 0.88)
+                ? hwClamp(bodyAboveH * (targetCapH / refCapH), minXHeight, maxXHeight)
+                : targetXHeight;
+              scale = hwClamp(desiredBodyH / bodyAboveH, 0.06, 1.35);
+            } else {
+              heightClass = 'tall';
+              scale = hwClamp(targetCapH / aboveBaselineH, 0.06, 1.35);
+            }
+
             if (aboveBaselineH * scale > maxAboveBaseH) {
               scale = maxAboveBaseH / aboveBaselineH;
             }
@@ -3798,16 +4010,20 @@
             }))
           }));
 
+          const wordObj = {
+            id: id || ('hw_' + Date.now() + '_' + Math.floor(Math.random() * 10000)),
+            strokes: normalizedStrokes,
+            normWidth: Math.max(3, bounds.width * scale),
+            normHeight: Math.max(3, bounds.height * scale),
+            normBaselineY: Math.max(1, (detectedBaselineY - bounds.minY) * scale),
+            refLineHeight: safeLineH,
+            verticalAlign
+          };
+          if (rawBodyAboveH !== undefined) wordObj.rawBodyAboveH = rawBodyAboveH;
+          if (heightClass !== undefined) wordObj.heightClass = heightClass;
+
           return {
-            word: {
-              id: id || ('hw_' + Date.now() + '_' + Math.floor(Math.random() * 10000)),
-              strokes: normalizedStrokes,
-              normWidth: Math.max(3, bounds.width * scale),
-              normHeight: Math.max(3, bounds.height * scale),
-              normBaselineY: Math.max(1, (detectedBaselineY - bounds.minY) * scale),
-              refLineHeight: safeLineH,
-              verticalAlign
-            },
+            word: wordObj,
             sourceBounds: bounds,
             appliedScale: scale
           };
@@ -9468,7 +9684,8 @@
             return true;
           }
 
-          const normalized = normalizeHandwritingClusterToWord(cluster, page.lineHeight || 44);
+          const refCapHeight = computeWriterReferenceCapHeight(page.words);
+          const normalized = normalizeHandwritingClusterToWord(cluster, page.lineHeight || 44, undefined, { referenceCapHeight: refCapHeight });
           if (!normalized) return false;
 
           const ins = insertWordsAtCursor(page.words, [normalized.word], getCursorState(), prevLayout.endCursorLine || 0, page.lineHeight || 44);
