@@ -704,6 +704,13 @@
         font-weight: 600;
       }
 
+      .mode-btn.active[data-mode="type"] {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: rgba(29, 78, 216, 0.30);
+        font-weight: 600;
+      }
+
       .mode-btn.active[data-mode="draw"] {
         background: #f0fdfa;
         color: #0f766e;
@@ -740,8 +747,12 @@
         font-weight: 600;
       }
 
-      body:not([data-pen-mode="write"]) #btn-newline {
+      body:not([data-pen-mode="write"]):not([data-pen-mode="type"]) #btn-newline {
         display: none;
+      }
+
+      body[data-pen-mode="type"] #handwriting-page-canvas {
+        cursor: text;
       }
 
       .mode-btn:focus-visible {
@@ -980,6 +991,118 @@
         font-weight: 600;
         color: var(--ink-secondary);
         white-space: nowrap;
+      }
+
+      /* Floating touch-safe keyboard input dock (visible in type mode) */
+      #keyboard-input-dock {
+        position: absolute;
+        left: 50%;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        transform: translateX(-50%);
+        z-index: 33;
+        display: none;
+        align-items: center;
+        gap: 6px;
+        width: min(560px, calc(100% - 20px));
+        padding: 5px 6px 5px 10px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(29, 78, 216, 0.28);
+        box-shadow: 0 8px 26px rgba(28, 25, 23, 0.16);
+      }
+
+      #keyboard-input-dock.visible {
+        display: flex;
+      }
+
+      #keyboard-input-dock:focus-within {
+        border-color: rgba(29, 78, 216, 0.52);
+        box-shadow: 0 8px 28px rgba(29, 78, 216, 0.18);
+      }
+
+      .kb-dock-icon {
+        width: 17px;
+        height: 17px;
+        stroke: var(--accent);
+        stroke-width: 1.9;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+        opacity: 0.85;
+      }
+
+      .kb-text-input {
+        flex: 1;
+        min-width: 0;
+        height: 34px;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: var(--ink-primary);
+        font-family: var(--font-ui);
+        font-size: 16px;
+        line-height: 1.3;
+        padding: 0 2px;
+      }
+
+      .kb-text-input::placeholder {
+        color: var(--ink-muted);
+        font-size: 13.5px;
+      }
+
+      .kb-dock-btn {
+        appearance: none;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-surface);
+        color: var(--ink-secondary);
+        font-family: var(--font-ui);
+        font-size: 12.5px;
+        font-weight: 500;
+        height: 32px;
+        min-width: 34px;
+        padding: 0 9px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      }
+
+      .kb-dock-btn:hover {
+        background: rgba(28, 25, 23, 0.05);
+        color: var(--ink-primary);
+      }
+
+      .kb-dock-btn.primary {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: rgba(29, 78, 216, 0.26);
+        font-weight: 600;
+      }
+
+      .kb-dock-btn.primary:hover {
+        background: rgba(29, 78, 216, 0.16);
+      }
+
+      .kb-dock-btn svg {
+        width: 15px;
+        height: 15px;
+        stroke: currentColor;
+        stroke-width: 2;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      body[data-pen-mode="type"] #line-cursor-dock {
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
       }
 
       .zoom-btn {
@@ -1896,30 +2019,43 @@
           padding: 0 4px;
         }
         .tb-pages-trigger {
-          padding: 0 5px;
-          max-width: 96px;
+          padding: 0 4px;
+          max-width: 78px;
           gap: 3px;
         }
         .tb-page-title {
-          max-width: 50px;
-          font-size: 11.5px;
+          max-width: 40px;
+          font-size: 11px;
         }
         .tb-page-counter {
-          font-size: 10.5px;
+          font-size: 10px;
         }
         .mode-switch {
           gap: 1px;
         }
         .mode-btn {
           height: 31px;
-          padding: 0 4.5px;
-          font-size: 11px;
+          padding: 0 3.8px;
+          font-size: 10.8px;
         }
         .mode-btn svg {
           display: none;
         }
         .hide-sm {
           display: none !important;
+        }
+        #keyboard-input-dock {
+          width: calc(100% - 14px);
+          padding: 4px 5px 4px 8px;
+          gap: 4px;
+        }
+        .kb-dock-icon {
+          display: none;
+        }
+        .kb-dock-btn {
+          height: 34px;
+          padding: 0 8px;
+          font-size: 12px;
         }
         .ink-swatch {
           width: 32px;
@@ -2150,6 +2286,28 @@
             </button>
             <button
               type="button"
+              id="btn-mode-type"
+              class="mode-btn"
+              data-mode="type"
+              aria-pressed="false"
+              title="Nhập văn bản từ bàn phím (hỗ trợ bàn phím ảo cảm ứng)"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="2" />
+                <line x1="6" y1="9" x2="6.01" y2="9" />
+                <line x1="10" y1="9" x2="10.01" y2="9" />
+                <line x1="14" y1="9" x2="14.01" y2="9" />
+                <line x1="18" y1="9" x2="18.01" y2="9" />
+                <line x1="6" y1="13" x2="6.01" y2="13" />
+                <line x1="10" y1="13" x2="10.01" y2="13" />
+                <line x1="14" y1="13" x2="14.01" y2="13" />
+                <line x1="18" y1="13" x2="18.01" y2="13" />
+                <line x1="7" y1="16" x2="17" y2="16" />
+              </svg>
+              <span>Gõ</span>
+            </button>
+            <button
+              type="button"
               id="btn-mode-draw"
               class="mode-btn"
               data-mode="draw"
@@ -2314,6 +2472,9 @@
             <li class="hw-hint-line is-active" data-guide-mode="write">
               <strong>Viết tay:</strong> Viết tự do lên trang — dừng tay để tự đưa chữ vào dòng; viết <strong>\\</strong> hoặc nhấn <strong>Dòng</strong> để xuống dòng, chạm giữ lâu tại dòng bất kỳ để viết tiếp tại dòng đó.
             </li>
+            <li class="hw-hint-line" data-guide-mode="type">
+              <strong>Gõ bàn phím:</strong> Chọn <strong>Gõ</strong> để nhập chữ từ bàn phím máy tính hoặc bàn phím ảo cảm ứng — chạm bất kỳ dòng kẻ nào để đặt vị trí gõ, nhấn <strong>Space</strong> để chốt từ và <strong>Enter</strong> để xuống dòng.
+            </li>
             <li class="hw-hint-line" data-guide-mode="highlight">
               <strong>Tô sáng &amp; gạch chân:</strong> Chọn <strong>Tô sáng</strong> (bật/tắt <strong>Bắt dính</strong> để tô thẳng theo dòng kẻ hoặc tô tự do) hoặc <strong>Gạch chân</strong> — nét không làm đẩy chữ.
             </li>
@@ -2357,6 +2518,50 @@
           <span class="scroll-dock-label">Đang cuộn trang</span>
           <div class="zoom-divider" aria-hidden="true"></div>
           <button type="button" class="line-cursor-btn" id="btn-exit-scroll-mode" title="Quay lại chế độ viết tay">Quay lại viết</button>
+        </div>
+
+        <div id="keyboard-input-dock" data-testid="keyboard-input-dock" role="region" aria-label="Khung nhập từ bàn phím">
+          <svg class="kb-dock-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <line x1="6" y1="9" x2="6.01" y2="9" />
+            <line x1="10" y1="9" x2="10.01" y2="9" />
+            <line x1="14" y1="9" x2="14.01" y2="9" />
+            <line x1="18" y1="9" x2="18.01" y2="9" />
+            <line x1="7" y1="15" x2="17" y2="15" />
+          </svg>
+          <input
+            type="text"
+            id="kb-text-input"
+            class="kb-text-input"
+            data-testid="kb-text-input"
+            autocomplete="off"
+            autocorrect="on"
+            autocapitalize="sentences"
+            spellcheck="false"
+            enterkeyhint="enter"
+            placeholder="Nhập từ bàn phím..."
+            aria-label="Nhập văn bản từ bàn phím"
+          />
+          <button
+            type="button"
+            class="kb-dock-btn primary"
+            id="kb-commit-btn"
+            data-testid="kb-commit-btn"
+            title="Chốt từ & xuống dòng (Enter)"
+            aria-label="Xuống dòng"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="9 10 4 15 9 20" />
+              <path d="M20 4v7a4 4 0 0 1-4 4H4" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="kb-dock-btn"
+            id="kb-done-btn"
+            data-testid="kb-done-btn"
+            title="Đóng bàn phím và quay lại viết tay"
+          >Xong</button>
         </div>
 
         <div id="image-crop-bar" data-testid="image-crop-bar" role="toolbar" aria-label="Công cụ chỉnh sửa và cắt ảnh">
@@ -2902,7 +3107,18 @@
 
         function detectHandwritingBaseline(strokes, bounds) {
           if (!strokes || strokes.length === 0 || bounds.height < 14) {
-            return { baselineY: bounds.maxY, hasDescenderOrUnderDot: false };
+            return {
+              baselineY: bounds.maxY,
+              hasDescenderOrUnderDot: false,
+              bodyMinY: bounds.minY,
+              bodyMaxY: bounds.maxY,
+              bodyWidth: bounds.width,
+              hasBodyDescender: false,
+              hasUpperDiacritic: false,
+              hasInternalAscender: false,
+              isBlockAngular: true,
+              isFlatLowercaseBody: false
+            };
           }
 
           const metas = [];
@@ -2928,7 +3144,18 @@
           }
 
           if (metas.length === 0) {
-            return { baselineY: bounds.maxY, hasDescenderOrUnderDot: false };
+            return {
+              baselineY: bounds.maxY,
+              hasDescenderOrUnderDot: false,
+              bodyMinY: bounds.minY,
+              bodyMaxY: bounds.maxY,
+              bodyWidth: bounds.width,
+              hasBodyDescender: false,
+              hasUpperDiacritic: false,
+              hasInternalAscender: false,
+              isBlockAngular: true,
+              isFlatLowercaseBody: false
+            };
           }
 
           // Step 1: Identify isolated below-body dots (dấu nặng) and above-body small accents
@@ -3281,6 +3508,21 @@
               if (!hasSharpCliff) continue;
 
               if (descMaxOcc > avgBodyOcc * 0.86 && occDropRatio > 0.45) continue;
+              if (1.0 - r < 0.23) {
+                let deepColCount = 0;
+                for (const c of groundedCols) {
+                  if (c.relBot > r + 0.05) deepColCount++;
+                }
+                const deepColFrac = deepColCount / totalActiveCols;
+                if (
+                  deepColFrac > 0.26 ||
+                  occDropRatio > 0.24 ||
+                  avgDescOcc > 0.15 ||
+                  descMaxOcc > 0.20
+                ) {
+                  continue;
+                }
+              }
 
               const nearCols = new Set();
               let kdeScore = 0;
@@ -3335,7 +3577,22 @@
                 }
               }
               const refinedRel = sumW > 0 ? sumY / sumW : bestCandidateRel;
-              if (1.0 - refinedRel >= 0.13 && (1.0 - refinedRel) * bodyH >= 9) {
+              let passesRefinedSlantGuard = true;
+              if (1.0 - refinedRel < 0.24) {
+                let deepColCount = 0;
+                for (const c of groundedCols) {
+                  if (c.relBot > refinedRel + 0.05) deepColCount++;
+                }
+                const deepColFrac = deepColCount / totalActiveCols;
+                const rd0 = Math.min(occBins - 1, Math.floor(Math.min(0.95, refinedRel + 0.06) * occBins));
+                let rDescOcc = 0;
+                for (let b = rd0; b < occBins; b++) rDescOcc += smoothOcc[b];
+                rDescOcc /= Math.max(1, occBins - rd0);
+                if (deepColFrac > 0.26 || rDescOcc > 0.16) {
+                  passesRefinedSlantGuard = false;
+                }
+              }
+              if (passesRefinedSlantGuard && 1.0 - refinedRel >= 0.13 && (1.0 - refinedRel) * bodyH >= 9) {
                 detectedBaselineY = bodyBounds.minY + Math.min(0.92, refinedRel + 0.012) * bodyH;
               }
             }
@@ -3357,7 +3614,21 @@
               return false;
             };
 
-            if (aspectRatio <= 1.50) {
+            const otherLetterExtendsBelow = (skipIdx, candidateRel) => {
+              const refMeta = bodyMetas[skipIdx];
+              for (let s = 0; s < bodyMetas.length; s++) {
+                if (s === skipIdx) continue;
+                const m = bodyMetas[s];
+                const overlapX = Math.max(0, Math.min(refMeta.maxX, m.maxX) - Math.max(refMeta.minX, m.minX));
+                const minW = Math.max(1, Math.min(refMeta.width, m.width));
+                const isSeparateLetter = overlapX / minW < 0.35 && m.width >= bodyW * 0.22;
+                const mMaxRel = (m.maxY - bodyBounds.minY) / bodyH;
+                if (isSeparateLetter && mMaxRel > candidateRel + 0.14) return true;
+              }
+              return false;
+            };
+
+            if (aspectRatio <= 1.15 && bodyMetas.length <= 3) {
               for (let sIdx = 0; sIdx < resampledStrokes.length; sIdx++) {
                 const rPts = resampledStrokes[sIdx];
                 if (rPts.length < 10) continue;
@@ -3375,13 +3646,21 @@
                 let preValleyMinX = rPts[0].x;
                 let runningMinX = rPts[0].x;
 
-                for (let i = 0; i < rPts.length - win * 2; i++) {
+                for (let p0 = 0; p0 < Math.min(win, rPts.length); p0++) {
+                  const p0RelY = (rPts[p0].y - bodyBounds.minY) / bodyH;
+                  if (p0RelY > runningMaxRelY) runningMaxRelY = p0RelY;
+                  if (p0RelY < preValleyMinRelY) { preValleyMinRelY = p0RelY; preValleyMinX = rPts[p0].x; }
+                  if (rPts[p0].x < runningMinX) runningMinX = rPts[p0].x;
+                }
+
+                for (let i = win; i < rPts.length - win * 2; i++) {
                   const relY = (rPts[i].y - bodyBounds.minY) / bodyH;
                   if (relY > runningMaxRelY) runningMaxRelY = relY;
                   if (relY < preValleyMinRelY) { preValleyMinRelY = relY; preValleyMinX = rPts[i].x; }
                   if (rPts[i].x < runningMinX) runningMinX = rPts[i].x;
 
                   if (relY < 0.26 || relY > 0.68) continue;
+                  if (relY - preValleyMinRelY < 0.10) continue;
 
                   let isLocalMax = true;
                   const kStart = Math.max(0, i - win);
@@ -3441,7 +3720,10 @@
 
                   const hasRightwardQTick = maxXAfterDeep - rPts[deepIdx].x >= bodyW * 0.18;
 
-                  if (hasBottomLoopOrHook || isOpenYCup || hasRightwardQTick) {
+                  if (
+                    (hasBottomLoopOrHook || isOpenYCup || hasRightwardQTick) &&
+                    !otherLetterExtendsBelow(sIdx, relY)
+                  ) {
                     trajectoryBaselineRel = relY;
                   }
                 }
@@ -3586,18 +3868,20 @@
                 const dropIntoLoop = (rPts[deepIdx].y - minBeforeY) / bodyH;
                 const riseOutOfLoop = (rPts[deepIdx].y - minAfterY) / bodyH;
                 const loopsLeftward = entryX - minLoopX >= Math.max(6, bodyH * 0.06);
-                if (dropIntoLoop >= 0.45 && riseOutOfLoop >= 0.14 && loopsLeftward) {
+                const startsHighEnough = (minBeforeY - bodyBounds.minY) / bodyH <= 0.48;
+                const isNotSimpleOval = riseOutOfLoop <= dropIntoLoop * 0.78;
+                if (dropIntoLoop >= 0.45 && riseOutOfLoop >= 0.14 && loopsLeftward && startsHighEnough && isNotSimpleOval) {
                   hasClearDescenderLoop = true;
                   break;
                 }
               }
 
               if (hasClearDescenderLoop) {
-                const upperAnchors = bottomAnchors.filter(a => a.relY >= 0.30 && a.relY <= 0.78);
+                const upperAnchors = bottomAnchors.filter(a => a.relY >= 0.30 && a.relY <= 0.75);
                 if (upperAnchors.length >= 2) {
                   let bestR = -1, bestScore = -1;
                   const sig2 = 2 * 0.06 * 0.06;
-                  for (let pct = 30; pct <= 78; pct++) {
+                  for (let pct = 30; pct <= 75; pct++) {
                     const r = pct / 100;
                     const b0 = Math.max(0, Math.floor(Math.max(0, r - 0.30) * occBins));
                     const b1 = Math.min(occBins - 1, Math.floor(Math.max(0.05, r - 0.02) * occBins));
@@ -3610,7 +3894,7 @@
                     let descO = 0;
                     for (let b = d0; b < occBins; b++) descO += smoothOcc[b];
                     descO /= Math.max(1, occBins - d0);
-                    if (bodyV < 0.13 || descO > bodyO * 0.78) continue;
+                    if (bodyV < 0.13 || descO > bodyO * 0.48 || descO > 0.26) continue;
 
                     let sc = 0;
                     const cols = new Set();
@@ -3624,7 +3908,9 @@
                   if (bestR > 0) {
                     const near = upperAnchors.filter(a => Math.abs(a.relY - bestR) <= 0.085);
                     const avgRel = near.reduce((acc, a) => acc + a.relY, 0) / Math.max(1, near.length);
-                    trajectoryBaselineRel = avgRel;
+                    if (1.0 - avgRel >= 0.24) {
+                      trajectoryBaselineRel = avgRel;
+                    }
                   }
                 }
               }
@@ -3639,7 +3925,166 @@
           detectedBaselineY = hwClamp(detectedBaselineY, minAllowedBaseline, bounds.maxY);
 
           const hasDescenderOrUnderDot = bounds.maxY - detectedBaselineY > Math.max(3, bounds.height * 0.06);
-          return { baselineY: detectedBaselineY, hasDescenderOrUnderDot };
+
+          // --- Upper-profile & stroke-character analysis for lowercase x-height vs cap/ascender height ---
+          const bodyAboveH = Math.max(8, detectedBaselineY - bodyBounds.minY);
+          const bodyAspectAbove = bodyW / bodyAboveH;
+          const hasBodyDescender = (bodyBounds.maxY - detectedBaselineY) >= Math.max(8, bodyAboveH * 0.24);
+          const hasUpperDiacritic = removedUpperDotCount > 0 || (bodyBounds.minY - bounds.minY) >= Math.max(4, bodyAboveH * 0.08);
+
+          const aboveColMinY = new Array(numCols).fill(Infinity);
+          const aboveColMaxY = new Array(numCols).fill(-Infinity);
+          const topBandMask = new Uint8Array(numCols);
+          const midBandMask = new Uint8Array(numCols);
+          const activeAboveMask = new Uint8Array(numCols);
+          const baselineCutoffY = hasBodyDescender
+            ? detectedBaselineY + bodyAboveH * 0.08
+            : bodyBounds.maxY + 2;
+
+          for (const rPts of resampledStrokes) {
+            for (let i = 0; i < rPts.length; i++) {
+              const p = rPts[i];
+              if (p.y > baselineCutoffY) continue;
+              const col = Math.min(numCols - 1, Math.max(0, Math.floor(((p.x - bodyBounds.minX) / bodyW) * numCols)));
+              const clampedY = hasBodyDescender ? Math.min(p.y, detectedBaselineY) : p.y;
+              if (clampedY < aboveColMinY[col]) aboveColMinY[col] = clampedY;
+              if (clampedY > aboveColMaxY[col]) aboveColMaxY[col] = clampedY;
+              activeAboveMask[col] = 1;
+              const relY = hwClamp((clampedY - bodyBounds.minY) / bodyAboveH, 0, 1);
+              if (relY <= 0.24) topBandMask[col] = 1;
+              if (relY >= 0.42 && relY <= 0.92) midBandMask[col] = 1;
+            }
+          }
+
+          let activeAboveCols = 0, topBandCols = 0, midBandCols = 0;
+          for (let c = 0; c < numCols; c++) {
+            if (!activeAboveMask[c]) continue;
+            activeAboveCols++;
+            if (topBandMask[c]) topBandCols++;
+            if (midBandMask[c]) midBandCols++;
+          }
+          activeAboveCols = Math.max(1, activeAboveCols);
+          const topOcc = topBandCols / activeAboveCols;
+          const midOcc = midBandCols / activeAboveCols;
+
+          let maxColSpan = 0;
+          const aboveGroundedCols = [];
+          for (let c = 0; c < numCols; c++) {
+            if (!activeAboveMask[c] || aboveColMaxY[c] === -Infinity) continue;
+            let locMinY = aboveColMinY[c];
+            let locMaxY = aboveColMaxY[c];
+            for (let k = Math.max(0, c - 1); k <= Math.min(numCols - 1, c + 1); k++) {
+              if (aboveColMinY[k] < locMinY) locMinY = aboveColMinY[k];
+            }
+            for (let k = Math.max(0, c - 2); k <= Math.min(numCols - 1, c + 2); k++) {
+              if (aboveColMaxY[k] > locMaxY) locMaxY = aboveColMaxY[k];
+            }
+            const rawSpan = Math.max(0, aboveColMaxY[c] - aboveColMinY[c]);
+            const localSpan = Math.max(rawSpan, locMaxY - locMinY);
+            if (localSpan > maxColSpan) maxColSpan = localSpan;
+            const relBot = hwClamp((locMaxY - bodyBounds.minY) / bodyAboveH, 0, 1);
+            const relTop = hwClamp((aboveColMinY[c] - bodyBounds.minY) / bodyAboveH, 0, 1);
+            if (relBot >= 0.58 && localSpan >= bodyAboveH * 0.2) {
+              aboveGroundedCols.push({ relTop, span: localSpan });
+            }
+          }
+
+          let hasInternalAscender = false;
+          if (aboveGroundedCols.length >= 6 && maxColSpan > 0) {
+            const sortedTops = aboveGroundedCols.map(g => g.relTop).sort((a, b) => a - b);
+            const p70Top = sortedTops[Math.min(sortedTops.length - 1, Math.floor(sortedTops.length * 0.7))];
+            let tallCount = 0, shortCount = 0;
+            for (const g of aboveGroundedCols) {
+              if (g.relTop <= 0.16 && g.span >= maxColSpan * 0.78) tallCount++;
+              if (g.relTop >= 0.32 && g.relTop <= 0.74 && g.span <= maxColSpan * 0.68) shortCount++;
+            }
+            const tallFrac = tallCount / aboveGroundedCols.length;
+            const shortFrac = shortCount / aboveGroundedCols.length;
+            if (
+              tallCount >= 1 &&
+              shortCount >= 2 &&
+              tallFrac >= 0.05 &&
+              tallFrac <= 0.68 &&
+              shortFrac >= 0.24 &&
+              p70Top >= 0.32 &&
+              topOcc / Math.max(0.05, midOcc) <= 0.64
+            ) {
+              hasInternalAscender = true;
+            }
+          }
+
+          let totalBodyArcLen = 0, straightStrokeArcLen = 0;
+          let totalTurnSamples = 0, smoothCurvedSamples = 0;
+          let hasFullHeightStraightLeftStem = false;
+          for (let sIdx = 0; sIdx < bodyMetas.length; sIdx++) {
+            const meta = bodyMetas[sIdx];
+            const pts = meta.stroke.points;
+            const rPts = resampledStrokes[sIdx];
+            if (!pts || pts.length < 2) continue;
+            const arc = Math.max(1, meta.arcLen);
+            totalBodyArcLen += arc;
+            const dx = pts[pts.length - 1].x - pts[0].x;
+            const dy = pts[pts.length - 1].y - pts[0].y;
+            const chord = Math.hypot(dx, dy);
+            const isStraight = chord / arc >= 0.85;
+            if (isStraight) {
+              straightStrokeArcLen += arc;
+              const strokeCenterRelX = ((meta.minX + meta.maxX) * 0.5 - bodyBounds.minX) / bodyW;
+              if (
+                bodyAspectAbove < 1.15 &&
+                bodyMetas.length >= 2 &&
+                strokeCenterRelX <= 0.32 &&
+                Math.abs(dy) >= bodyAboveH * 0.76 &&
+                Math.abs(dx) <= Math.abs(dy) * 0.32
+              ) {
+                hasFullHeightStraightLeftStem = true;
+              }
+            }
+            if (rPts && rPts.length >= 7) {
+              const step = Math.max(2, Math.min(5, Math.round((bodyAboveH * 0.1) / resampleStep)));
+              for (let i = step; i < rPts.length - step; i++) {
+                const v1x = rPts[i].x - rPts[i - step].x;
+                const v1y = rPts[i].y - rPts[i - step].y;
+                const v2x = rPts[i + step].x - rPts[i].x;
+                const v2y = rPts[i + step].y - rPts[i].y;
+                const l1 = Math.hypot(v1x, v1y);
+                const l2 = Math.hypot(v2x, v2y);
+                if (l1 < 1e-3 || l2 < 1e-3) continue;
+                const cosA = hwClamp((v1x * v2x + v1y * v2y) / (l1 * l2), -1, 1);
+                const deg = (Math.acos(cosA) * 180) / Math.PI;
+                totalTurnSamples++;
+                if (deg >= 10 && deg <= 62) smoothCurvedSamples++;
+              }
+            }
+          }
+          const straightStrokeLenFrac = totalBodyArcLen > 0 ? straightStrokeArcLen / totalBodyArcLen : 1;
+          const smoothCurvedFrac = totalTurnSamples > 0 ? smoothCurvedSamples / totalTurnSamples : 0;
+
+          const isBlockAngular =
+            straightStrokeLenFrac >= 0.58 ||
+            hasFullHeightStraightLeftStem ||
+            (straightStrokeLenFrac >= 0.34 && smoothCurvedFrac < 0.22) ||
+            (totalTurnSamples >= 4 && smoothCurvedFrac < 0.12);
+
+          const isFlatLowercaseBody =
+            !hasInternalAscender &&
+            !hasBodyDescender &&
+            !isBlockAngular &&
+            bodyAspectAbove >= 0.55 &&
+            bodyAboveH >= 14;
+
+          return {
+            baselineY: detectedBaselineY,
+            hasDescenderOrUnderDot,
+            bodyMinY: bodyBounds.minY,
+            bodyMaxY: bodyBounds.maxY,
+            bodyWidth: bodyW,
+            hasBodyDescender,
+            hasUpperDiacritic,
+            hasInternalAscender,
+            isBlockAngular,
+            isFlatLowercaseBody
+          };
         }
 
         function detectHandwritingNewlineGesture(strokes) {
@@ -3725,12 +4170,48 @@
           return true;
         }
 
-        function normalizeHandwritingClusterToWord(strokes, lineHeight, id) {
+        function computeWriterReferenceCapHeight(words) {
+          if (!Array.isArray(words) || words.length === 0) return null;
+          const tallSamples = [];
+          const xheightSamples = [];
+          let seenWords = 0;
+          for (let i = words.length - 1; i >= 0 && seenWords < 10; i--) {
+            const w = words[i];
+            if (!w || w.isLineBreak || w.isSpace) continue;
+            if (w.verticalAlign !== 'baseline') continue;
+            if (typeof w.rawBodyAboveH !== 'number' || !Number.isFinite(w.rawBodyAboveH) || w.rawBodyAboveH < 16) continue;
+            const recencyWeight = Math.pow(0.82, seenWords);
+            seenWords++;
+            if (w.heightClass === 'xheight') {
+              if (xheightSamples.length < 4) {
+                xheightSamples.push({ capH: w.rawBodyAboveH / 0.62, weight: recencyWeight * 0.45 });
+              }
+            } else if (tallSamples.length < 6) {
+              tallSamples.push({ capH: w.rawBodyAboveH, weight: recencyWeight * 1.0 });
+            }
+          }
+          const samples = tallSamples.length > 0 ? tallSamples : xheightSamples;
+          if (samples.length === 0) return null;
+          const latest = samples[0];
+          let sumVal = 0, sumW = 0;
+          for (const s of samples) {
+            const ratio = s.capH / Math.max(1, latest.capH);
+            const compatWeight = (ratio > 1.85 || ratio < 0.54) ? s.weight * 0.2 : s.weight;
+            sumVal += s.capH * compatWeight;
+            sumW += compatWeight;
+          }
+          return sumW > 0 ? sumVal / sumW : latest.capH;
+        }
+
+        function normalizeHandwritingClusterToWord(strokes, lineHeight, id, context) {
           const bounds = computeStrokesBoundingBox(strokes);
           if (!bounds) return null;
 
           const safeLineH = hwClamp(lineHeight || 44, 24, 96);
-          const targetAboveBaseH = safeLineH * 0.68;
+          const targetCapH = safeLineH * 0.68;
+          const targetXHeight = safeLineH * 0.42;
+          const minXHeight = safeLineH * 0.34;
+          const maxXHeight = safeLineH * 0.47;
           const maxAboveBaseH = safeLineH * 0.78;
           const maxBelowBaseH = safeLineH * 0.46;
 
@@ -3740,6 +4221,8 @@
           let scale;
           let verticalAlign = 'baseline';
           let detectedBaselineY = bounds.maxY;
+          let rawBodyAboveH;
+          let heightClass;
 
           if (isTinyDot) {
             const desiredDotH = safeLineH * 0.16;
@@ -3753,10 +4236,41 @@
             const baseInfo = detectHandwritingBaseline(strokes, bounds);
             detectedBaselineY = baseInfo.baselineY;
             const aboveBaselineH = Math.max(12, detectedBaselineY - bounds.minY);
+            const bodyAboveH = Math.max(12, detectedBaselineY - baseInfo.bodyMinY);
             const belowBaselineH = Math.max(0, bounds.maxY - detectedBaselineY);
+            rawBodyAboveH = bodyAboveH;
 
-            const rawScale = targetAboveBaseH / aboveBaselineH;
-            scale = hwClamp(rawScale, 0.06, 1.35);
+            const refCapH = (context && typeof context.referenceCapHeight === 'number' && Number.isFinite(context.referenceCapHeight) && context.referenceCapHeight >= 16)
+              ? context.referenceCapHeight
+              : null;
+            const relToRef = refCapH !== null ? bodyAboveH / refCapH : null;
+
+            if (baseInfo.hasInternalAscender) {
+              heightClass = 'tall';
+              scale = hwClamp(targetCapH / aboveBaselineH, 0.06, 1.35);
+            } else if (baseInfo.hasBodyDescender) {
+              heightClass = 'xheight';
+              const desiredBodyH = (refCapH !== null && relToRef !== null && relToRef >= 0.35 && relToRef <= 0.85)
+                ? hwClamp(bodyAboveH * (targetCapH / refCapH), minXHeight, maxXHeight)
+                : targetXHeight;
+              scale = hwClamp(desiredBodyH / bodyAboveH, 0.06, 1.35);
+            } else if (relToRef !== null && relToRef <= (baseInfo.isBlockAngular ? 0.62 : 0.78)) {
+              heightClass = 'xheight';
+              const naturalH = bodyAboveH * (targetCapH / refCapH);
+              const minAllowH = relToRef < 0.45 ? safeLineH * 0.3 : minXHeight;
+              const desiredBodyH = hwClamp(naturalH, minAllowH, maxXHeight);
+              scale = hwClamp(desiredBodyH / bodyAboveH, 0.06, 1.35);
+            } else if (baseInfo.isFlatLowercaseBody) {
+              heightClass = 'xheight';
+              const desiredBodyH = (refCapH !== null && relToRef !== null && relToRef <= 0.88)
+                ? hwClamp(bodyAboveH * (targetCapH / refCapH), minXHeight, maxXHeight)
+                : targetXHeight;
+              scale = hwClamp(desiredBodyH / bodyAboveH, 0.06, 1.35);
+            } else {
+              heightClass = 'tall';
+              scale = hwClamp(targetCapH / aboveBaselineH, 0.06, 1.35);
+            }
+
             if (aboveBaselineH * scale > maxAboveBaseH) {
               scale = maxAboveBaseH / aboveBaselineH;
             }
@@ -3798,16 +4312,20 @@
             }))
           }));
 
+          const wordObj = {
+            id: id || ('hw_' + Date.now() + '_' + Math.floor(Math.random() * 10000)),
+            strokes: normalizedStrokes,
+            normWidth: Math.max(3, bounds.width * scale),
+            normHeight: Math.max(3, bounds.height * scale),
+            normBaselineY: Math.max(1, (detectedBaselineY - bounds.minY) * scale),
+            refLineHeight: safeLineH,
+            verticalAlign
+          };
+          if (rawBodyAboveH !== undefined) wordObj.rawBodyAboveH = rawBodyAboveH;
+          if (heightClass !== undefined) wordObj.heightClass = heightClass;
+
           return {
-            word: {
-              id: id || ('hw_' + Date.now() + '_' + Math.floor(Math.random() * 10000)),
-              strokes: normalizedStrokes,
-              normWidth: Math.max(3, bounds.width * scale),
-              normHeight: Math.max(3, bounds.height * scale),
-              normBaselineY: Math.max(1, (detectedBaselineY - bounds.minY) * scale),
-              refLineHeight: safeLineH,
-              verticalAlign
-            },
+            word: wordObj,
             sourceBounds: bounds,
             appliedScale: scale
           };
@@ -4407,6 +4925,179 @@
           }
           base.pop();
           return { words: base, cursor: { cursorIndex: null, targetBlankLine: null }, didChange: true };
+        }
+
+        const TYPED_FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+        let _typedMeasureCtx = null;
+        function measureTypedTextWidth(text, fontSize, fontWeight = 500) {
+          if (!text) return 0;
+          if (!_typedMeasureCtx) {
+            const c = document.createElement('canvas');
+            _typedMeasureCtx = c.getContext('2d');
+          }
+          if (_typedMeasureCtx) {
+            _typedMeasureCtx.font = fontWeight + ' ' + fontSize + 'px ' + TYPED_FONT_FAMILY;
+            const w = _typedMeasureCtx.measureText(text).width;
+            if (Number.isFinite(w) && w > 0) return w;
+          }
+          return estimateTypedTextWidth(text, fontSize);
+        }
+
+        function mapPenWidthToFontWeight(baseWidth) {
+          if (typeof baseWidth !== 'number' || !Number.isFinite(baseWidth)) return 500;
+          if (baseWidth <= 3.0) return 400;
+          if (baseWidth >= 5.4) return 600;
+          return 500;
+        }
+
+        function estimateTypedTextWidth(text, fontSize) {
+          let width = 0;
+          for (const ch of Array.from(text)) {
+            if (/[ilI1.,!;:''|()\[\]]/.test(ch)) {
+              width += fontSize * 0.32;
+            } else if (/[mwMW@]/.test(ch)) {
+              width += fontSize * 0.84;
+            } else if (/[A-ZÀ-ÝĐ]/.test(ch)) {
+              width += fontSize * 0.66;
+            } else {
+              width += fontSize * 0.56;
+            }
+          }
+          return Math.max(fontSize * 0.34, width);
+        }
+
+        let _typedWordSeq = 0;
+
+        function buildTypedWordItem(rawToken, options) {
+          const safeLineH = hwClamp((options && options.lineHeight) || 44, 24, 96);
+          const fontSize = safeLineH * 0.58;
+          const fontWeight = (options && typeof options.fontWeight === 'number' && Number.isFinite(options.fontWeight))
+            ? hwClamp(Math.round(options.fontWeight), 300, 800)
+            : mapPenWidthToFontWeight(options && options.baseWidth);
+          const text = String(rawToken);
+          const measured = (options && typeof options.measureTextWidth === 'function')
+            ? options.measureTextWidth(text, fontSize, fontWeight)
+            : measureTypedTextWidth(text, fontSize, fontWeight);
+          const normWidth = Math.max(4, Number.isFinite(measured) ? measured : estimateTypedTextWidth(text, fontSize));
+          const normBaselineY = safeLineH * 0.62;
+          const normHeight = safeLineH * 0.78;
+          _typedWordSeq++;
+          const prefix = (options && options.idPrefix) || 'kb_w';
+          return {
+            id: prefix + '_' + Date.now() + '_' + _typedWordSeq,
+            strokes: [],
+            text,
+            textColor: (options && options.color) || '#1d4ed8',
+            fontWeight,
+            normWidth,
+            normHeight,
+            normBaselineY,
+            refLineHeight: safeLineH,
+            verticalAlign: 'baseline'
+          };
+        }
+
+        function parseTypedTextToWordItems(rawText, options) {
+          if (typeof rawText !== 'string' || rawText.length === 0) return [];
+          const safeLineH = hwClamp((options && options.lineHeight) || 44, 24, 96);
+          const normalized = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+          const lines = normalized.split('\n');
+          const items = [];
+
+          for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
+            if (lineIdx > 0) {
+              _typedWordSeq++;
+              items.push({
+                id: 'kb_br_' + Date.now() + '_' + _typedWordSeq,
+                strokes: [],
+                normWidth: 0,
+                normHeight: 0,
+                refLineHeight: safeLineH,
+                verticalAlign: 'baseline',
+                isLineBreak: true
+              });
+            }
+            const line = lines[lineIdx];
+            if (!line) continue;
+
+            const parts = line.match(/(\S+|\s+)/g) || [];
+            let hadTokenOnLine = false;
+            for (let pIdx = 0; pIdx < parts.length; pIdx++) {
+              const part = parts[pIdx];
+              if (/^\s+$/.test(part)) {
+                const spaceCount = part.replace(/\t/g, '  ').length;
+                const nextIsToken = pIdx + 1 < parts.length && !/^\s+$/.test(parts[pIdx + 1]);
+                const extraSpaces = hadTokenOnLine && nextIsToken ? Math.max(0, spaceCount - 1) : spaceCount;
+                for (let s = 0; s < extraSpaces; s++) {
+                  _typedWordSeq++;
+                  items.push({
+                    id: 'kb_sp_' + Date.now() + '_' + _typedWordSeq,
+                    strokes: [],
+                    normWidth: 0,
+                    normHeight: 0,
+                    refLineHeight: safeLineH,
+                    verticalAlign: 'baseline',
+                    isSpace: true
+                  });
+                }
+              } else {
+                items.push(buildTypedWordItem(part, options));
+                hadTokenOnLine = true;
+              }
+            }
+          }
+          return items;
+        }
+
+        function deleteCharOrWordAtCursor(words, cursorState, endCursorLine, options) {
+          const base = (words || []).slice();
+          if (
+            cursorState &&
+            typeof cursorState.targetBlankLine === 'number' &&
+            Number.isFinite(cursorState.targetBlankLine) &&
+            cursorState.targetBlankLine > endCursorLine
+          ) {
+            const res = deleteWordAtCursor(base, cursorState, endCursorLine);
+            return { ...res, deletedChar: false };
+          }
+
+          const hasCustomIdx =
+            cursorState &&
+            typeof cursorState.cursorIndex === 'number' &&
+            Number.isFinite(cursorState.cursorIndex);
+          const targetIdx = hasCustomIdx
+            ? hwClamp(Math.floor(cursorState.cursorIndex), 0, base.length) - 1
+            : base.length - 1;
+
+          if (targetIdx >= 0 && targetIdx < base.length) {
+            const prevItem = base[targetIdx];
+            if (prevItem && typeof prevItem.text === 'string' && prevItem.text.length > 0) {
+              const chars = Array.from(prevItem.text);
+              if (chars.length > 1) {
+                const shortened = chars.slice(0, -1).join('');
+                const rebuilt = buildTypedWordItem(shortened, {
+                  lineHeight: prevItem.refLineHeight || (options && options.lineHeight) || 44,
+                  color: prevItem.textColor || (options && options.color) || '#1d4ed8',
+                  fontWeight: prevItem.fontWeight,
+                  measureTextWidth: options && options.measureTextWidth
+                });
+                rebuilt.id = prevItem.id;
+                base[targetIdx] = rebuilt;
+                return {
+                  words: base,
+                  cursor: {
+                    cursorIndex: hasCustomIdx ? targetIdx + 1 : null,
+                    targetBlankLine: null
+                  },
+                  didChange: true,
+                  deletedChar: true
+                };
+              }
+            }
+          }
+
+          const res = deleteWordAtCursor(base, cursorState, endCursorLine);
+          return { ...res, deletedChar: false };
         }
 
         function drawCalligraphicStroke(ctx, stroke, offsetX = 0, offsetY = 0, scale = 1, widthMultiplier = 1) {
@@ -7530,18 +8221,22 @@
               continue;
             }
             let hitWord = false;
-            for (const st of entry.item.strokes || []) {
-              const worldStroke = {
-                baseWidth: (st.baseWidth || 2.5) * entry.scaleFromRef,
-                points: (st.points || []).map(pt => ({
-                  x: entry.x + pt.x * entry.scaleFromRef,
-                  y: entry.y + pt.y * entry.scaleFromRef,
-                  width: (pt.width || st.baseWidth || 2.5) * entry.scaleFromRef
-                }))
-              };
-              if (doesStrokeHitPoint(worldStroke, px, py, eraserRadius)) {
-                hitWord = true;
-                break;
+            if (typeof entry.item.text === 'string' && entry.item.text.length > 0) {
+              hitWord = true;
+            } else {
+              for (const st of entry.item.strokes || []) {
+                const worldStroke = {
+                  baseWidth: (st.baseWidth || 2.5) * entry.scaleFromRef,
+                  points: (st.points || []).map(pt => ({
+                    x: entry.x + pt.x * entry.scaleFromRef,
+                    y: entry.y + pt.y * entry.scaleFromRef,
+                    width: (pt.width || st.baseWidth || 2.5) * entry.scaleFromRef
+                  }))
+                };
+                if (doesStrokeHitPoint(worldStroke, px, py, eraserRadius)) {
+                  hitWord = true;
+                  break;
+                }
               }
             }
             if (hitWord) erasedWordIdSet.add(entry.item.id);
@@ -7818,9 +8513,12 @@
         // RUNTIME STATE
         // =========================================================================
         const runtime = {
-          mode: 'write', // 'write' | 'draw' | 'highlight' | 'underline' | 'erase' | 'scroll'
+          mode: 'write', // 'write' | 'type' | 'draw' | 'highlight' | 'underline' | 'erase' | 'scroll'
           drawTool: 'pen', // 'pen' | 'math' | 'move'
           zoom: 1,
+          kbDraftText: '',
+          kbComposing: false,
+          kbTapStart: null,
           drawPanTool: false,
           spaceHeld: false,
           isDrawing: false,
@@ -8358,7 +9056,7 @@
           const page = getActivePage();
           const wordsLen = Array.isArray(page.words) ? page.words.length : 0;
           const isCustomLine =
-            runtime.mode === 'write' &&
+            (runtime.mode === 'write' || runtime.mode === 'type') &&
             ((runtime.cursorIndex !== null && runtime.cursorIndex < wordsLen) ||
               runtime.targetBlankLine !== null);
           dock.classList.toggle('visible', isCustomLine);
@@ -8496,15 +9194,15 @@
         }
 
         function renderPaperToContext(ctx, cssW, cssH, page, config, layout, showActiveGuides) {
-          const isWriteMode = runtime.mode === 'write';
+          const isWriteMode = runtime.mode === 'write' || runtime.mode === 'type';
 
           // Warm ruled notebook paper fill
           ctx.fillStyle = '#fffef8';
           ctx.fillRect(0, 0, cssW, cssH);
 
-          // Active line subtle tint & left-margin indicator bar (only in write or scroll mode)
+          // Active line subtle tint & left-margin indicator bar (in write, type, or scroll mode)
           const activeLineTop = config.marginTop + layout.cursorLine * config.lineHeight;
-          if (showActiveGuides && (runtime.mode === 'write' || runtime.mode === 'scroll')) {
+          if (showActiveGuides && (isWriteMode || runtime.mode === 'scroll')) {
             ctx.fillStyle = isWriteMode ? 'rgba(29, 78, 216, 0.055)' : 'rgba(120, 113, 108, 0.045)';
             ctx.fillRect(0, activeLineTop, cssW, config.lineHeight);
             if (isWriteMode) {
@@ -8908,11 +9606,26 @@
             if (liveUl) drawPageAnnotation(ctx, liveUl, true);
           }
 
-          // Render committed handwritten words (automatically laid out outside drawn & image zones)
+          // Render committed handwritten & keyboard-typed words (automatically laid out outside drawn & image zones)
           for (const entry of layout.placed) {
             if (showActiveGuides && runtime.flyingWordId && entry.item.id === runtime.flyingWordId) continue;
-            for (const st of entry.item.strokes || []) {
-              drawCalligraphicStroke(ctx, st, entry.x, entry.y, entry.scaleFromRef, 1);
+            if (typeof entry.item.text === 'string' && entry.item.text.length > 0) {
+              const fontSize = Math.max(12, config.lineHeight * 0.58);
+              const fontWeight = entry.item.fontWeight || 500;
+              const baselineOffset = (typeof entry.item.normBaselineY === 'number' && Number.isFinite(entry.item.normBaselineY))
+                ? entry.item.normBaselineY * entry.scaleFromRef
+                : entry.height * 0.80;
+              ctx.save();
+              ctx.font = fontWeight + ' ' + fontSize + 'px ' + TYPED_FONT_FAMILY;
+              ctx.fillStyle = entry.item.textColor || '#1d4ed8';
+              ctx.textBaseline = 'alphabetic';
+              ctx.textAlign = 'left';
+              ctx.fillText(entry.item.text, entry.x, entry.y + baselineOffset);
+              ctx.restore();
+            } else {
+              for (const st of entry.item.strokes || []) {
+                drawCalligraphicStroke(ctx, st, entry.x, entry.y, entry.scaleFromRef, 1);
+              }
             }
           }
 
@@ -9050,11 +9763,45 @@
             ctx.restore();
           }
 
-          // Blinking caret on active line in write mode
+          // Live in-progress keyboard draft preview (supports IME composition)
+          let caretRenderX = layout.cursorX;
+          let caretRenderLineTop = activeLineTop;
+          if (showActiveGuides && runtime.mode === 'type' && runtime.kbDraftText) {
+            const draftText = runtime.kbDraftText;
+            const fontSize = Math.max(12, config.lineHeight * 0.58);
+            const fontWeight = mapPenWidthToFontWeight(notebook.preferences.baseWidth);
+            const draftWidth = measureTypedTextWidth(draftText, fontSize, fontWeight);
+            const rightLimit = config.pageWidth - config.marginRight;
+            let draftX = layout.cursorX;
+            let draftLineTop = activeLineTop;
+            if (draftX + draftWidth > rightLimit && draftX > config.marginLeft + 1) {
+              draftX = config.marginLeft;
+              draftLineTop = config.marginTop + (layout.cursorLine + 1) * config.lineHeight;
+            }
+            const draftBaselineY = draftLineTop + config.lineHeight * 0.80;
+            ctx.save();
+            ctx.font = fontWeight + ' ' + fontSize + 'px ' + TYPED_FONT_FAMILY;
+            ctx.fillStyle = notebook.preferences.inkColor || '#1d4ed8';
+            ctx.textBaseline = 'alphabetic';
+            ctx.textAlign = 'left';
+            ctx.fillText(draftText, draftX, draftBaselineY);
+            ctx.strokeStyle = 'rgba(29, 78, 216, 0.35)';
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(draftX, draftBaselineY + 3);
+            ctx.lineTo(draftX + draftWidth, draftBaselineY + 3);
+            ctx.stroke();
+            ctx.restore();
+            caretRenderX = draftX + draftWidth + 1.5;
+            caretRenderLineTop = draftLineTop;
+          }
+
+          // Blinking caret on active line in write or type mode
           if (showActiveGuides && isWriteMode && runtime.cursorVisible) {
-            const caretX = Math.round(layout.cursorX) + 0.5;
-            const caretTop = activeLineTop + config.lineHeight * 0.16;
-            const caretBottom = activeLineTop + config.lineHeight * 0.80;
+            const caretX = Math.round(caretRenderX) + 0.5;
+            const caretTop = caretRenderLineTop + config.lineHeight * 0.16;
+            const caretBottom = caretRenderLineTop + config.lineHeight * 0.80;
             ctx.save();
             ctx.strokeStyle = '#1d4ed8';
             ctx.lineWidth = 2;
@@ -9090,7 +9837,8 @@
           if (hintEl) {
             const hasItems = page.words.length > 0 || page.drawings.length > 0 || page.images.length > 0 ||
               page.annotations.length > 0 || runtime.pendingStrokes.length > 0 || runtime.isDrawing ||
-              runtime.isFreehandDrawing || runtime.isAnnotating || runtime.targetBlankLine !== null;
+              runtime.isFreehandDrawing || runtime.isAnnotating || runtime.targetBlankLine !== null ||
+              Boolean(runtime.kbDraftText);
             hintEl.classList.toggle('hidden', hasItems);
           }
 
@@ -9101,7 +9849,8 @@
           if (runtime.croppingImage && runtime.croppingImage.fullFrame) {
             extraCropBottom = runtime.croppingImage.fullFrame.y + runtime.croppingImage.fullFrame.height + 64;
           }
-          const contentH = Math.max(config.marginTop + layout.totalLines * config.lineHeight + 48, extraCropBottom);
+          const extraTypeBottom = runtime.mode === 'type' ? 96 : 0;
+          const contentH = Math.max(config.marginTop + layout.totalLines * config.lineHeight + 48 + extraTypeBottom, extraCropBottom);
           const baseCssH = Math.max(minCssH, contentH);
 
           const scaledW = Math.max(1, Math.round(baseCssW * zoom));
@@ -9231,7 +9980,8 @@
           const scrollEl = document.getElementById('hw-paper-scroll');
           if (!scrollEl || !runtime.lastLayout) return;
           const cfg = getPageLayoutConfig();
-          const activeBottom = cfg.marginTop + (runtime.lastLayout.cursorLine + 1) * cfg.lineHeight + 24;
+          const dockPad = runtime.mode === 'type' ? 84 : 24;
+          const activeBottom = cfg.marginTop + (runtime.lastLayout.cursorLine + 1) * cfg.lineHeight + dockPad;
           const activeTop = cfg.marginTop + runtime.lastLayout.cursorLine * cfg.lineHeight - 10;
           if (activeBottom > scrollEl.scrollTop + scrollEl.clientHeight) {
             scrollEl.scrollTop = activeBottom - scrollEl.clientHeight;
@@ -9321,9 +10071,105 @@
           runtime.activePointerId = null;
           runtime.activeRawPoints = [];
           runtime.pendingStrokes = [];
+          runtime.kbDraftText = '';
+          runtime.kbComposing = false;
+          const kbInput = document.getElementById('kb-text-input');
+          if (kbInput) kbInput.value = '';
           updateLivePill(false, 0);
           renderLiveHandwritingCapture();
           renderHandwritingPage();
+        }
+
+        function focusKeyboardInput() {
+          const kbInput = document.getElementById('kb-text-input');
+          if (!kbInput) return;
+          try {
+            kbInput.focus({ preventScroll: true });
+          } catch (err) {
+            kbInput.focus();
+          }
+        }
+
+        function commitKeyboardText(rawText, appendNewline = false) {
+          const page = getActivePage();
+          const pref = notebook.preferences;
+          const safeLineH = page.lineHeight || 44;
+          const items = rawText
+            ? parseTypedTextToWordItems(rawText, {
+                lineHeight: safeLineH,
+                color: pref.inkColor || '#1d4ed8',
+                baseWidth: pref.baseWidth,
+                measureTextWidth: measureTypedTextWidth
+              })
+            : [];
+          if (appendNewline) {
+            _typedWordSeq++;
+            items.push({
+              id: 'kb_br_' + Date.now() + '_' + _typedWordSeq,
+              strokes: [],
+              normWidth: 0,
+              normHeight: 0,
+              refLineHeight: safeLineH,
+              verticalAlign: 'baseline',
+              isLineBreak: true
+            });
+          }
+          if (items.length === 0) return false;
+
+          const cfg = getPageLayoutConfig();
+          const prevLayout = runtime.lastLayout || layoutHandwritingPage(page.words, cfg, page.drawings || [], getCursorState(), page.images || []);
+          const ins = insertWordsAtCursor(page.words, items, getCursorState(), prevLayout.endCursorLine || 0, safeLineH);
+          page.words = ins.words;
+          runtime.cursorIndex = ins.cursor.cursorIndex;
+          runtime.targetBlankLine = ins.cursor.targetBlankLine;
+          page.updatedAt = Date.now();
+          runtime.cursorVisible = true;
+          runtime.lastBlinkAt = performance.now();
+          saveNotebookToStorage();
+          renderHandwritingPage();
+          scrollActiveLineIntoView();
+          if (runtime.drawerOpen) renderPagesList();
+          return true;
+        }
+
+        function commitKeyboardDraft(appendNewline = false) {
+          const kbInput = document.getElementById('kb-text-input');
+          const raw = kbInput ? kbInput.value : runtime.kbDraftText;
+          if (kbInput) kbInput.value = '';
+          runtime.kbDraftText = '';
+          runtime.kbComposing = false;
+          if (!raw && !appendNewline) return false;
+          let cleaned = raw;
+          if (/\S/.test(cleaned) && / $/.test(cleaned)) {
+            cleaned = cleaned.slice(0, -1);
+          }
+          return commitKeyboardText(cleaned, appendNewline);
+        }
+
+        function handleKeyboardInputValue() {
+          const kbInput = document.getElementById('kb-text-input');
+          if (!kbInput) return;
+          const val = kbInput.value;
+          runtime.kbDraftText = val;
+          runtime.cursorVisible = true;
+          runtime.lastBlinkAt = performance.now();
+
+          if (!runtime.kbComposing && /\s/.test(val)) {
+            const match = val.match(/^([\s\S]*\s)(\S*)$/);
+            if (match) {
+              let toCommit = match[1];
+              const remainder = match[2] || '';
+              if (/\S/.test(toCommit) && / $/.test(toCommit)) {
+                toCommit = toCommit.slice(0, -1);
+              }
+              kbInput.value = remainder;
+              runtime.kbDraftText = remainder;
+              commitKeyboardText(toCommit, false);
+              return;
+            }
+          }
+          renderHandwritingPage();
+          scrollActiveLineIntoView();
         }
 
         function animateFlyToLine(wordItem, sourceBounds, placedEntry) {
@@ -9410,6 +10256,9 @@
         }
 
         function commitPendingHandwritingNow(skipAnimation = false) {
+          if (runtime.kbDraftText) {
+            commitKeyboardDraft(false);
+          }
           cancelPauseTimer();
           const page = getActivePage();
           const pref = notebook.preferences;
@@ -9468,7 +10317,8 @@
             return true;
           }
 
-          const normalized = normalizeHandwritingClusterToWord(cluster, page.lineHeight || 44);
+          const refCapHeight = computeWriterReferenceCapHeight(page.words);
+          const normalized = normalizeHandwritingClusterToWord(cluster, page.lineHeight || 44, undefined, { referenceCapHeight: refCapHeight });
           if (!normalized) return false;
 
           const ins = insertWordsAtCursor(page.words, [normalized.word], getCursorState(), prevLayout.endCursorLine || 0, page.lineHeight || 44);
@@ -9617,6 +10467,17 @@
             return;
           }
 
+          if (runtime.mode === 'type' && runtime.kbDraftText) {
+            const chars = Array.from(runtime.kbDraftText);
+            chars.pop();
+            const nextDraft = chars.join('');
+            runtime.kbDraftText = nextDraft;
+            const kbInput = document.getElementById('kb-text-input');
+            if (kbInput) kbInput.value = nextDraft;
+            renderHandwritingPage();
+            return;
+          }
+
           if (runtime.pendingStrokes.length > 0) {
             runtime.pendingStrokes.pop();
             if (runtime.pendingStrokes.length === 0) {
@@ -9632,7 +10493,13 @@
 
           const cfg = getPageLayoutConfig();
           const prevLayout = runtime.lastLayout || layoutHandwritingPage(page.words, cfg, page.drawings || [], getCursorState(), page.images || []);
-          const del = deleteWordAtCursor(page.words, getCursorState(), prevLayout.endCursorLine || 0);
+          const del = runtime.mode === 'type'
+            ? deleteCharOrWordAtCursor(page.words, getCursorState(), prevLayout.endCursorLine || 0, {
+                lineHeight: page.lineHeight || 44,
+                color: notebook.preferences.inkColor || '#1d4ed8',
+                measureTextWidth: measureTypedTextWidth
+              })
+            : deleteWordAtCursor(page.words, getCursorState(), prevLayout.endCursorLine || 0);
           if (!del.didChange) return;
           page.words = del.words;
           runtime.cursorIndex = del.cursor.cursorIndex;
@@ -10398,13 +11265,18 @@
         }
 
         function setMode(nextMode) {
-          const validModes = ['write', 'draw', 'highlight', 'underline', 'erase', 'scroll'];
+          const validModes = ['write', 'type', 'draw', 'highlight', 'underline', 'erase', 'scroll'];
           const validMode = validModes.includes(nextMode) ? nextMode : 'write';
           const prevInteractive = runtime.mode === 'draw' || runtime.mode === 'erase';
           const nextInteractive = validMode === 'draw' || validMode === 'erase';
 
           if (runtime.mode === 'write' && validMode !== 'write') {
             commitPendingHandwritingNow(true);
+          }
+          if (runtime.mode === 'type' && validMode !== 'type') {
+            commitKeyboardDraft(false);
+            const kbInput = document.getElementById('kb-text-input');
+            if (kbInput) kbInput.blur();
           }
           if (runtime.mode === 'draw' && validMode !== 'draw') {
             finalizeFreehandStroke();
@@ -10454,6 +11326,9 @@
           const scrollDock = document.getElementById('scroll-mode-dock');
           if (scrollDock) scrollDock.classList.toggle('visible', validMode === 'scroll');
 
+          const kbDock = document.getElementById('keyboard-input-dock');
+          if (kbDock) kbDock.classList.toggle('visible', validMode === 'type');
+
           const undoBtn = document.getElementById('btn-undo');
           if (undoBtn) {
             if (validMode === 'erase') {
@@ -10468,6 +11343,9 @@
             } else if (validMode === 'underline') {
               undoBtn.setAttribute('aria-label', 'Hoàn tác nét gạch chân');
               undoBtn.title = 'Xóa nét gạch chân vừa vẽ (Backspace / Ctrl+Z)';
+            } else if (validMode === 'type') {
+              undoBtn.setAttribute('aria-label', 'Xóa ký tự vừa gõ');
+              undoBtn.title = 'Xóa ký tự / từ cuối (Backspace)';
             } else {
               undoBtn.setAttribute('aria-label', 'Xóa từ vừa viết');
               undoBtn.title = 'Xóa nét / từ cuối (Backspace)';
@@ -10486,8 +11364,12 @@
           syncSettingsUI();
           syncZoomUI();
           syncLineCursorUI();
-          startOrStopCaretBlink(validMode === 'write');
+          startOrStopCaretBlink(validMode === 'write' || validMode === 'type');
           renderHandwritingPage();
+          if (validMode === 'type') {
+            focusKeyboardInput();
+            scrollActiveLineIntoView();
+          }
         }
 
         // =========================================================================
@@ -10498,6 +11380,8 @@
             appTitle: 'Sổ Viết Tay',
             newPage: 'Trang mới',
             modeWrite: 'Viết',
+            modeType: 'Gõ',
+            modeTypeTitle: 'Nhập văn bản từ bàn phím (hỗ trợ bàn phím ảo cảm ứng)',
             modeDraw: 'Vẽ',
             modeHighlightFull: 'Tô<span class="hide-sm"> sáng</span>',
             modeUnderlineFull: 'Gạch<span class="hide-sm"> chân</span>',
@@ -10583,7 +11467,11 @@
             toastHlSnapOff: 'Đã tắt bắt dính (tô sáng tự do).',
             toastMathSnapOn: 'Đã bật bắt dính thông minh.',
             toastMathSnapOff: 'Đã tắt bắt dính thông minh.',
+            kbPlaceholder: 'Nhập từ bàn phím...',
+            kbCommitTitle: 'Chốt từ & xuống dòng (Enter)',
+            kbDoneTitle: 'Đóng bàn phím và quay lại viết tay',
             guideWrite: '<strong>Viết tay:</strong> Viết tự do lên trang — dừng tay để tự đưa chữ vào dòng; viết <strong>\\\\</strong> hoặc nhấn <strong>Dòng</strong> để xuống dòng, chạm giữ lâu tại dòng bất kỳ để viết tiếp tại dòng đó.',
+            guideType: '<strong>Gõ bàn phím:</strong> Chọn <strong>Gõ</strong> để nhập chữ từ bàn phím máy tính hoặc bàn phím ảo cảm ứng — chạm bất kỳ dòng kẻ nào để đặt vị trí gõ, nhấn <strong>Space</strong> để chốt từ và <strong>Enter</strong> để xuống dòng.',
             guideHighlight: '<strong>Tô sáng &amp; gạch chân:</strong> Chọn <strong>Tô sáng</strong> (bật/tắt <strong>Bắt dính</strong>, kéo chỉnh size, nhấn chấm màu để đổi màu) hoặc <strong>Gạch chân</strong> — nét không làm đẩy chữ.',
             guideDraw: '<strong>Vẽ tự do &amp; Hình học:</strong> Chọn <strong>Vẽ</strong> rồi chọn <strong>Tự do</strong> để phác thảo, <strong>Hình học</strong> để tự nhận diện đường thẳng, đường tròn, elip, đa giác, đồ thị đa thức, hoặc <strong>Di chuyển</strong> để kéo rời rạc, chỉnh kích thước, xoay hướng với bắt dính thông minh.',
             guideErase: '<strong>Tẩy xóa &amp; hoàn tác:</strong> Chọn <strong>Tẩy</strong> để xóa từng từ, nét vẽ, tô sáng hoặc gạch chân; nhấn <strong>Backspace / Ctrl+Z</strong> để hoàn tác nhanh.',
@@ -10593,6 +11481,8 @@
             appTitle: 'Handwriting Notebook',
             newPage: 'New page',
             modeWrite: 'Write',
+            modeType: 'Type',
+            modeTypeTitle: 'Type from device keyboard (supports touch virtual keyboard)',
             modeDraw: 'Draw',
             modeHighlightFull: 'Hi<span class="hide-sm">ghlight</span>',
             modeUnderlineFull: 'Under<span class="hide-sm">line</span>',
@@ -10678,7 +11568,11 @@
             toastHlSnapOff: 'Line snap disabled (freeform highlight).',
             toastMathSnapOn: 'Smart snap enabled.',
             toastMathSnapOff: 'Smart snap disabled.',
+            kbPlaceholder: 'Type with keyboard...',
+            kbCommitTitle: 'Commit word & new line (Enter)',
+            kbDoneTitle: 'Close keyboard and return to handwriting',
             guideWrite: '<strong>Handwriting:</strong> Write anywhere on the page — pause to auto-flow onto the line; write <strong>\\\\</strong> or click <strong>Line</strong> for a new line, long-press any line to write there.',
+            guideType: '<strong>Keyboard typing:</strong> Pick <strong>Type</strong> to type with a hardware or touch virtual keyboard — tap any ruled line to place the cursor, press <strong>Space</strong> to commit a word and <strong>Enter</strong> for a new line.',
             guideHighlight: '<strong>Highlight &amp; Underline:</strong> Pick <strong>Highlight</strong> (toggle <strong>Snap</strong>, slide thickness, click color dot to change color) or <strong>Underline</strong> — marks never push text.',
             guideDraw: '<strong>Freehand &amp; Geometry:</strong> Pick <strong>Draw</strong> then choose <strong>Free</strong> to sketch, <strong>Geometry</strong> to auto-recognize lines, circles, ellipses, polygons, and polynomial graphs, or <strong>Move</strong> to drag, resize, and rotate with smart snapping.',
             guideErase: '<strong>Erase &amp; Undo:</strong> Pick <strong>Erase</strong> to remove words, strokes, highlights, or underlines; press <strong>Backspace / Ctrl+Z</strong> to undo.',
@@ -10762,6 +11656,9 @@
 
           setText('label-new-page', 'newPage');
           setSpan('#btn-mode-write > span', 'modeWrite');
+          setSpan('#btn-mode-type > span', 'modeType');
+          const typeBtn = document.getElementById('btn-mode-type');
+          if (typeBtn) typeBtn.title = t('modeTypeTitle');
           setSpan('#btn-mode-draw > span', 'modeDraw');
           const hlSpan = document.querySelector('#btn-mode-highlight > span');
           if (hlSpan) hlSpan.innerHTML = t('modeHighlightFull');
@@ -10769,6 +11666,16 @@
           if (ulSpan) ulSpan.innerHTML = t('modeUnderlineFull');
           setSpan('#btn-mode-erase > span', 'modeErase');
           setSpan('#btn-newline > span', 'newline');
+
+          const kbInputEl = document.getElementById('kb-text-input');
+          if (kbInputEl) kbInputEl.placeholder = t('kbPlaceholder');
+          const kbCommitEl = document.getElementById('kb-commit-btn');
+          if (kbCommitEl) kbCommitEl.title = t('kbCommitTitle');
+          const kbDoneEl = document.getElementById('kb-done-btn');
+          if (kbDoneEl) {
+            kbDoneEl.textContent = t('done');
+            kbDoneEl.title = t('kbDoneTitle');
+          }
 
           setSpan('#btn-draw-pen > span', 'drawFree');
           setSpan('#btn-draw-math > span', 'drawMath');
@@ -10820,6 +11727,7 @@
 
           const guideMap = {
             write: 'guideWrite',
+            type: 'guideType',
             highlight: 'guideHighlight',
             draw: 'guideDraw',
             erase: 'guideErase',
@@ -11010,7 +11918,7 @@
           }
           runtime.lastBlinkAt = performance.now();
           const blinkLoop = (now) => {
-            if (runtime.mode !== 'write') {
+            if (runtime.mode !== 'write' && runtime.mode !== 'type') {
               runtime.cursorBlinkRafId = null;
               return;
             }
@@ -12380,6 +13288,10 @@
               }
               saveNotebookToStorage();
               syncSettingsUI();
+              if (runtime.mode === 'type') {
+                renderHandwritingPage();
+                focusKeyboardInput();
+              }
             });
           });
 
@@ -12393,6 +13305,7 @@
               }
               saveNotebookToStorage();
               syncSettingsUI();
+              if (runtime.mode === 'type') renderHandwritingPage();
             };
             input.addEventListener('input', onCustomInk);
             input.addEventListener('change', onCustomInk);
@@ -12424,15 +13337,145 @@
               notebook.preferences.baseWidth = hwClamp(w || 4.2, 2.0, 8.0);
               saveNotebookToStorage();
               syncSettingsUI();
+              if (runtime.mode === 'type') renderHandwritingPage();
             });
           });
 
           document.getElementById('btn-space').addEventListener('click', () => {
             insertSpace();
             setSettingsOpen(false);
+            if (runtime.mode === 'type') focusKeyboardInput();
           });
-          document.getElementById('btn-newline').addEventListener('click', insertLineBreak);
-          document.getElementById('btn-undo').addEventListener('click', deleteLastWord);
+          document.getElementById('btn-newline').addEventListener('click', () => {
+            insertLineBreak();
+            if (runtime.mode === 'type') focusKeyboardInput();
+          });
+          const undoBtnEl = document.getElementById('btn-undo');
+          undoBtnEl.addEventListener('pointerdown', (e) => {
+            if (runtime.mode === 'type') e.preventDefault();
+          });
+          undoBtnEl.addEventListener('click', () => {
+            deleteLastWord();
+            if (runtime.mode === 'type') focusKeyboardInput();
+          });
+
+          // Device keyboard & touch virtual keyboard input dock wiring
+          const kbInputEl = document.getElementById('kb-text-input');
+          const kbCommitBtn = document.getElementById('kb-commit-btn');
+          const kbDoneBtn = document.getElementById('kb-done-btn');
+
+          if (kbInputEl) {
+            kbInputEl.addEventListener('compositionstart', () => {
+              runtime.kbComposing = true;
+            });
+            kbInputEl.addEventListener('compositionend', () => {
+              runtime.kbComposing = false;
+              handleKeyboardInputValue();
+            });
+            kbInputEl.addEventListener('input', () => {
+              handleKeyboardInputValue();
+            });
+            kbInputEl.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' && !runtime.kbComposing && !e.isComposing) {
+                e.preventDefault();
+                commitKeyboardDraft(true);
+              } else if (e.key === 'Backspace' && kbInputEl.value === '' && !runtime.kbComposing && !e.isComposing) {
+                e.preventDefault();
+                deleteLastWord();
+              } else if (e.key === 'Escape') {
+                e.preventDefault();
+                commitKeyboardDraft(false);
+                kbInputEl.blur();
+                setMode('write');
+              } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && kbInputEl.value === '') {
+                e.preventDefault();
+                deleteLastWord();
+              }
+            });
+            kbInputEl.addEventListener('paste', (e) => {
+              const dt = e.clipboardData;
+              if (!dt) return;
+              const pastedText = dt.getData('text/plain');
+              if (pastedText && /[\s\r\n]/.test(pastedText)) {
+                e.preventDefault();
+                commitKeyboardDraft(false);
+                commitKeyboardText(pastedText, false);
+                return;
+              }
+              if (!pastedText && dt.items && dt.items.length > 0) {
+                for (let i = 0; i < dt.items.length; i++) {
+                  const it = dt.items[i];
+                  if (it && it.type && it.type.startsWith('image/')) {
+                    const blob = it.getAsFile();
+                    if (blob) {
+                      e.preventDefault();
+                      insertImageFromBlob(blob);
+                      return;
+                    }
+                  }
+                }
+              }
+            });
+            kbInputEl.addEventListener('blur', () => {
+              if (!runtime.kbComposing && runtime.kbDraftText) {
+                commitKeyboardDraft(false);
+              }
+            });
+          }
+
+          if (kbCommitBtn) {
+            kbCommitBtn.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+            });
+            kbCommitBtn.addEventListener('mousedown', (e) => {
+              e.preventDefault();
+            });
+            kbCommitBtn.addEventListener('click', () => {
+              commitKeyboardDraft(true);
+              focusKeyboardInput();
+            });
+          }
+
+          if (kbDoneBtn) {
+            kbDoneBtn.addEventListener('click', () => {
+              commitKeyboardDraft(false);
+              if (kbInputEl) kbInputEl.blur();
+              setMode('write');
+            });
+          }
+
+          // Tap/click any ruled line in Type mode to position cursor and open touch keyboard
+          if (pageCv) {
+            pageCv.addEventListener('pointerdown', (e) => {
+              if (runtime.mode !== 'type') return;
+              runtime.kbTapStart = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
+            });
+            pageCv.addEventListener('click', (e) => {
+              if (runtime.mode !== 'type') return;
+              if (runtime.settingsOpen) setSettingsOpen(false);
+              if (runtime.kbTapStart) {
+                const dist = Math.hypot(e.clientX - runtime.kbTapStart.x, e.clientY - runtime.kbTapStart.y);
+                runtime.kbTapStart = null;
+                if (dist > 10) return;
+              }
+              commitKeyboardDraft(false);
+              const page = getActivePage();
+              const pageRect = pageCv.getBoundingClientRect();
+              const cfg = getPageLayoutConfig();
+              const targetLine = getLineIndexFromPageY(e.clientY - pageRect.top, cfg);
+              const baseLayout = layoutHandwritingPage(page.words, cfg, page.drawings || [], null, page.images || []);
+              const sel = resolveLineSelection(page.words, baseLayout, targetLine);
+              runtime.cursorIndex = sel.cursorIndex;
+              runtime.targetBlankLine = sel.targetBlankLine;
+              runtime.cursorVisible = true;
+              runtime.lastBlinkAt = performance.now();
+              focusKeyboardInput();
+              renderHandwritingPage();
+              scrollActiveLineIntoView();
+              syncLineCursorUI();
+              triggerLineSelectionFlash(sel.resolvedLine);
+            });
+          }
 
           document.getElementById('hw-live-commit-btn').addEventListener('click', () => commitPendingHandwritingNow(false));
           document.getElementById('hw-live-cancel-btn').addEventListener('click', discardPendingHandwriting);
@@ -12626,6 +13669,21 @@
               return;
             }
 
+            if (runtime.mode === 'type') {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                commitKeyboardDraft(true);
+                focusKeyboardInput();
+              } else if (e.key === 'Backspace') {
+                e.preventDefault();
+                deleteLastWord();
+                focusKeyboardInput();
+              } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                focusKeyboardInput();
+              }
+              return;
+            }
+
             if (runtime.mode !== 'write') return;
 
             if (e.key === 'Enter') {
@@ -12682,6 +13740,7 @@
               syncViewportHeight();
               resizeAllCanvases();
               clampDockCustomPosition();
+              if (runtime.mode === 'type') scrollActiveLineIntoView();
             });
           }
 
@@ -12704,6 +13763,9 @@
             return {
               mode: runtime.mode,
               drawTool: runtime.drawTool,
+              kbDraftText: runtime.kbDraftText,
+              typedWordsCount: (page.words || []).filter(w => typeof w.text === 'string' && w.text.length > 0).length,
+              typedTexts: (page.words || []).filter(w => typeof w.text === 'string' && w.text.length > 0).map(w => w.text),
               mathSnap: notebook.preferences.mathSnap !== false,
               highlightSnap: notebook.preferences.highlightSnap !== false,
               highlightSize: hwClamp(Math.round(notebook.preferences.highlightSize ?? 28), 10, 64),
